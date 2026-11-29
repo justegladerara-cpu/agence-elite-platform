@@ -1,3 +1,5 @@
+import { particulesSucces } from './Futuriste.jsx';
+
 // Petits effets de la nouvelle version : coche verte et son léger après un encaissement, bip de présence.
 // Aucun fichier son à télécharger (connexion lente au Congo) : les sons sont fabriqués par le navigateur.
 
@@ -56,6 +58,8 @@ export function cocheVerte(texte = 'Encaissé') {
   el.innerHTML = `<div class="xp-coche-rond"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="none"/><path fill="none" d="M15 27l7 7 15-16"/></svg></div><strong></strong>`;
   el.querySelector('strong').textContent = texte;
   document.body.appendChild(el);
+  // Style futuriste : onde verte et particules autour de la coche (rien en effets réduits).
+  particulesSucces(el.querySelector('.xp-coche-rond'));
   setTimeout(() => el.classList.add('sortie'), reduit() ? 500 : 750);
   setTimeout(() => el.remove(), reduit() ? 700 : 1100);
 }

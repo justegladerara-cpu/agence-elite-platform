@@ -436,3 +436,17 @@
 .xp-badge-marque { color: var(--badge-accent, #D4AF37); }
 .xp-badge-role { color: var(--badge-accent, #F3D98B); }
 .xp-badge .xp-photo { box-shadow: 0 0 0 3px var(--badge-fond, #0B0B0D), 0 0 0 4px var(--badge-accent, #D4AF37); }
+
+/* Paramètres › Apparence : petit aperçu de chaque style (2026-11-29). */
+.xp-styles { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.xp-style-apercu { display: flex; align-items: flex-end; gap: 5px; height: 54px; padding: 8px; margin-bottom: 6px; border-radius: 11px; overflow: hidden; }
+.xp-style-apercu i { flex: 1; border-radius: 5px; }
+.xp-style-apercu i:nth-child(1) { height: 45%; }
+.xp-style-apercu i:nth-child(2) { height: 80%; }
+.xp-style-apercu i:nth-child(3) { height: 60%; }
+.xp-style-futuriste .xp-style-apercu { background: radial-gradient(120px 60px at 85% 0%, #0E1A44, transparent), radial-gradient(100px 60px at 0% 100%, #1A0B33, transparent), #070A15;
+  box-shadow: inset 0 0 0 1px rgba(150, 175, 255, 0.14); }
+.xp-style-futuriste .xp-style-apercu i { background: linear-gradient(180deg, #22E4FF, #2E6BFF 50%, rgba(139, 92, 255, 0.6)); box-shadow: 0 0 10px rgba(34, 228, 255, 0.5); }
+.xp-style-futuriste .xp-style-apercu i:nth-child(2) { background: linear-gradient(180deg, #FFC0F0, #FF3DC8, #8B5CFF); box-shadow: 0 0 10px rgba(255, 61, 200, 0.5); }
+.xp-style-dream .xp-style-apercu { background: #0B0B0D; box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.25); }
+.xp-style-dream .xp-style-apercu i { background: linear-gradient(180deg, #F3D98B, #D4AF37 48%, #9C7A2B); }
