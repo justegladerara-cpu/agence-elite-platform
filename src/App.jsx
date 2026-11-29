@@ -2,8 +2,9 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react
 import { demarrerDonnees } from './noyau/donnees/index.js';
 import { FournisseurEspace, nomUtilisateur, useEspace } from './noyau/espace.jsx';
 import { nomLieu } from './noyau/lieux.js';
-import { appliquerMarque } from './noyau/marque.js';
+import { appliquerMarque, marqueValide } from './noyau/marque.js';
 import { ambianceDe, appliquerAmbiance } from './modules/experience/ambiance.js';
+import { FondFuturiste, OuvertureFuturiste, useGestesFuturistes } from './modules/experience/Futuriste.jsx';
 import { configAuth, marqueAuth, texteAuth } from './noyau/pagesAuth.js';
 import { Marque } from './ui/Marque.jsx';
 import {
@@ -653,9 +654,12 @@ function Coquille() {
   const cleAmbiance = ambiance ? JSON.stringify(ambiance) : '';
   useEffect(() => {
     appliquerMarque(marque, titrePage);
-    appliquerAmbiance(surEditeur ? null : ambiance);
+    appliquerAmbiance(surEditeur ? null : ambiance, undefined, marqueValide(marque).couleur_accent);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marque, titrePage, cleAmbiance, surEditeur]);
+  // Style futuriste : décor vivant et gestes lumineux, seulement là où il est choisi (jamais dans l'espace éditeur).
+  const futuriste = !surEditeur && ambiance?.theme === 'futuriste';
+  useGestesFuturistes(futuriste);
   const filDefaut = surEditeur
     ? [{ libelle: nomEditeur }]
     : [{ libelle: nomEtablissement ?? '' }, ...(espace.hub && espace.multiHub ? [{ libelle: espace.hub.nom }] : []), { libelle: page?.libelle ?? '' }];
@@ -663,6 +667,8 @@ function Coquille() {
   return (
     <FournisseurFil>
       {etablissement && <VerrouCaisse />}
+      {futuriste && <FondFuturiste />}
+      {futuriste && <OuvertureFuturiste nom={nomEtablissement} />}
       <div className={`coquille ${page?.pleinEcran ? 'plein-ecran' : ''}`}>
         <aside className={`menu ${menuOuvert ? 'ouvert' : ''}`} aria-label="Navigation principale">
           <Marque marque={marque} sousTitre={surEditeur ? 'Espace éditeur' : undefined} />

@@ -3,7 +3,7 @@ import { useEspace } from '../../noyau/espace.jsx';
 import { Bouton, Champ, Chargement, Erreur, Icone } from '../../ui/composants.jsx';
 import { ChampEnPlace, EnteteXp, Interrupteur, Segments, Tuile } from './communs.jsx';
 import { identifiantMoyen, lireMoyens, MODES_BASE } from './moyens.js';
-import { nomPoliceValide, POLICES, policesDe } from './ambiance.js';
+import { clePolices, nomPoliceValide, POLICES, policesDe, THEMES } from './ambiance.js';
 
 // Les écrans complets de réglages (entreprise, caisse, ticket, applications, sécurité…) sont montrés ici même.
 const Parametres = lazy(() => import('../etablissement/Parametres.jsx'));
@@ -66,8 +66,9 @@ function AccueilReglages({ naviguer }) {
         <Tuile icone="caisse" titre="Ma caisse" valeur={{ normale: 'Soirée normale', grosse: 'Grosse soirée', happy: 'Happy hour' }[caisse.ma_caisse?.modele] ?? 'Soirée normale'}
           pourquoi={`« Qui a servi ? » : ${{ non: 'pas demandé', rappel: 'proposé', obligatoire: 'obligatoire' }[caisse.qui_a_servi ?? 'rappel']} · présence : ${caisse.presence_controle ? `toutes les ${caisse.presence_minutes ?? 40} min` : 'non'}`}
           conseil="Régler l’écran de la caissière" onClick={() => naviguer('reglages/caisse')} />
-        <Tuile icone="palette" titre="Apparence" valeur={apparence.mode === 'jour' ? 'Jour (ivoire et or)' : apparence.mode === 'auto' ? 'Automatique' : 'Nuit (noir et or)'}
-          pourquoi="Couleurs, polices et taille du texte sur tous les écrans." conseil="Changer" onClick={() => naviguer('reglages/apparence')} />
+        <Tuile icone="palette" titre="Apparence"
+          valeur={apparence.theme === 'futuriste' ? (apparence.effets === 'reduits' ? 'Futuriste (effets réduits)' : 'Futuriste') : apparence.mode === 'jour' ? 'Jour (ivoire et or)' : apparence.mode === 'auto' ? 'Automatique' : 'Nuit (noir et or)'}
+          pourquoi="Style, couleurs, polices et taille du texte sur tous les écrans." conseil="Changer" onClick={() => naviguer('reglages/apparence')} />
         <Tuile icone="cible" titre="Objectif de la soirée"
           valeur={<ChampEnPlace type="number" min={0} libelle="objectif de la soirée" desactive={!modifiable} valeur={etab.objectif_jour ?? null} format={(v) => montant(v)}
             onEnregistrer={(v) => enregistrer('etablissement', { objectif_jour: Number(v) || 0 }, 'Objectif enregistré')} />}
@@ -178,31 +179,81 @@ function ReglagesApparence({ naviguer }) {
   const { reglagesFonctions, peut, etablissement } = useEspace();
   const enregistrer = useEnregistrer();
   const apparence = reglagesFonctions.etablissement?.apparence ?? {};
+  // Style en cours : « futuriste » ou « dream » (noir et or). Un style inconnu se lit comme le noir et or.
+  const theme = THEMES.includes(apparence.theme) ? apparence.theme : 'dream';
+  const futur = theme === 'futuriste';
   const mode = apparence.mode ?? 'nuit';
   const modifiable = peut('etablissement.modifier');
-  const polices = policesDe(apparence);
+  const polices = policesDe(apparence, theme);
   const [autre, setAutre] = useState({});
-  const sauver = (m, message = 'Apparence enregistrée') => enregistrer('etablissement', { apparence: { ...apparence, theme: 'dream', ...m } }, message).catch(() => {});
+  const sauver = (m, message = 'Apparence enregistrée') => enregistrer('etablissement', { apparence: { ...apparence, theme, ...m } }, message).catch(() => {});
   const choisirPolice = (role, nom, libelle) => {
     if (!nomPoliceValide(nom)) return;
-    sauver({ polices: { ...polices, [role]: nom.trim() } }, `Police des ${libelle.toLowerCase()} : ${nom.trim()}`);
+    sauver({ [clePolices(theme)]: { ...polices, [role]: nom.trim() } }, `Police des ${libelle.toLowerCase()} : ${nom.trim()}`);
   };
   return (
     <div className="xp-page">
       {RETOUR(naviguer)}
-      <EnteteXp titre="Apparence" sousTitre="Couleurs, polices et taille du texte. Le changement se voit tout de suite, sur tous les appareils du bar." />
+      <EnteteXp titre="Apparence" sousTitre="Style, couleurs, polices et taille du texte. Le changement se voit tout de suite, sur tous les appareils du bar." />
 
       <section className="xp-section">
-        <h2 className="xp-section-titre">Couleurs</h2>
-        <div className="xp-modeles">
-          {[['nuit', 'Nuit', 'Noir et or : pour le bar, le soir.'], ['jour', 'Jour', 'Ivoire et or : pour le bureau, en journée.'], ['auto', 'Automatique', 'Nuit dès 18 h, jour le matin.']].map(([id, titre, texte]) => (
-            <button key={id} type="button" className={`xp-modele ${mode === id ? 'actif' : ''}`} disabled={!modifiable} onClick={() => sauver({ mode: id })}>
+        <h2 className="xp-section-titre">Style</h2>
+        <div className="xp-modeles xp-styles">
+          {[
+            ['futuriste', 'Futuriste', 'Fond de nuit qui bouge, néons bleu et violet, cartes en verre qui s’allument.'],
+            ['dream', 'Noir et or', 'Le style classique de The Dream : noir, or et ivoire.'],
+          ].map(([id, titre, texte]) => (
+            <button key={id} type="button" className={`xp-modele xp-style-${id} ${theme === id ? 'actif' : ''}`} disabled={!modifiable}
+              aria-pressed={theme === id} onClick={() => theme !== id && sauver({ theme: id }, `Style « ${titre} » choisi`)}>
+              <span className="xp-style-apercu" aria-hidden="true"><i /><i /><i /></span>
               <strong>{titre}</strong>
               <small>{texte}</small>
             </button>
           ))}
         </div>
       </section>
+
+      {futur ? (
+        <>
+          <section className="xp-section">
+            <h2 className="xp-section-titre">Couleur des néons</h2>
+            <div className="xp-modeles">
+              {[['neon', 'Néon', 'Cyan, bleu, violet et rose : les couleurs du style.'], ['marque', 'Couleur du bar', 'Les néons partent de la couleur choisie pour votre établissement.']].map(([id, titre, texte]) => (
+                <button key={id} type="button" className={`xp-modele ${(apparence.signature === 'marque' ? 'marque' : 'neon') === id ? 'actif' : ''}`} disabled={!modifiable}
+                  onClick={() => sauver({ signature: id }, `Couleur des néons : ${titre}`)}>
+                  <strong>{titre}</strong>
+                  <small>{texte}</small>
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="xp-section">
+            <h2 className="xp-section-titre">Effets <small>lumières et mouvements</small></h2>
+            <div className="xp-modeles">
+              {[['complets', 'Complets', 'Tout bouge et brille : le plus beau.'], ['reduits', 'Réduits', 'Mêmes couleurs, sans mouvement : pour une tablette lente ou une batterie faible.']].map(([id, titre, texte]) => (
+                <button key={id} type="button" className={`xp-modele ${(apparence.effets === 'reduits' ? 'reduits' : 'complets') === id ? 'actif' : ''}`} disabled={!modifiable}
+                  onClick={() => sauver({ effets: id }, `Effets ${titre.toLowerCase()}`)}>
+                  <strong>{titre}</strong>
+                  <small>{texte}</small>
+                </button>
+              ))}
+            </div>
+            <p className="xp-sous-titre" style={{ margin: 0 }}>Si un téléphone demande « moins d’animations » dans ses réglages, il n’aura aucun mouvement, même ici sur « Complets ».</p>
+          </section>
+        </>
+      ) : (
+        <section className="xp-section">
+          <h2 className="xp-section-titre">Couleurs</h2>
+          <div className="xp-modeles">
+            {[['nuit', 'Nuit', 'Noir et or : pour le bar, le soir.'], ['jour', 'Jour', 'Ivoire et or : pour le bureau, en journée.'], ['auto', 'Automatique', 'Nuit dès 18 h, jour le matin.']].map(([id, titre, texte]) => (
+              <button key={id} type="button" className={`xp-modele ${mode === id ? 'actif' : ''}`} disabled={!modifiable} onClick={() => sauver({ mode: id })}>
+                <strong>{titre}</strong>
+                <small>{texte}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="xp-section">
         <h2 className="xp-section-titre">Polices</h2>
@@ -235,7 +286,7 @@ function ReglagesApparence({ naviguer }) {
               </Champ>
             </div>
             {modifiable && (
-              <div><Bouton onClick={() => sauver({ polices: {}, taille_texte: 'normal' }, 'Polices d’origine remises')}>Remettre les polices d’origine</Bouton></div>
+              <div><Bouton onClick={() => sauver({ [clePolices(theme)]: {}, taille_texte: 'normal' }, 'Polices d’origine remises')}>Remettre les polices d’origine</Bouton></div>
             )}
           </div>
           <div className="xp-carte xp-apercu-polices" aria-label="Aperçu">

@@ -59,7 +59,7 @@ begin
     'mentions_recu', 'Merci de votre visite. Démonstration : ce reçu est fictif.', 'couleur_principale', '#b45309'));
   perform public.enregistrer_parametres_module(etab, 'etablissement', jsonb_build_object(
     'nouvelle_version', true, 'objectif_jour', 450000, 'suggestions_actives', true,
-    'apparence', jsonb_build_object('theme', 'dream', 'mode', 'nuit')));
+    'apparence', jsonb_build_object('theme', 'futuriste', 'mode', 'nuit', 'effets', 'complets')));
   perform public.enregistrer_parametres_module(etab, 'caisse', jsonb_build_object(
     'stock_negatif', true, 'qui_a_servi', 'rappel', 'presence_controle', true, 'presence_minutes', 40,
     'moyens_encaissement', jsonb_build_array(

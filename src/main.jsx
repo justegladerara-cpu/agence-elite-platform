@@ -9,6 +9,8 @@ import './styles.css';
 import './motion/motion.css';
 // Nouvelle version (The Dream) : formes des écrans en tuiles et ambiance noir et or (inactives ailleurs).
 import './modules/experience/experience.css';
+// Style « Futuriste » de la nouvelle version (actif seulement avec data-look="futuriste").
+import './modules/experience/futuriste.css';
 
 // Thème, taille du texte, contraste et gros boutons choisis sur cet appareil (avant le premier affichage).
 appliquerAffichage();
