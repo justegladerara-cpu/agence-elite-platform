@@ -225,7 +225,14 @@ describe('demandes de renouvellement et Mon abonnement', () => {
   test('Mon abonnement : détail pour le responsable, l’essentiel pour l’équipe, rien pour un inconnu', async () => {
     const g = await valeur(gerant, 'select mon_abonnement($1)', [etab]);
     expect(g.responsable).toBe(true);
-    expect(g.licence.etat).toBe('a_jour');
+    // Un mois de plus : selon la longueur du mois (30 ou 31 jours), l'échéance tombe juste avant ou après le palier
+    // max (30 j). On vérifie l'état attendu pour l'échéance réelle, sans dépendre de la date du jour.
+    const { j, palier } = (await db.query(
+      `select l.echeance - current_date j,
+              coalesce((select max(x) from licence_alertes_reglages r, unnest(r.paliers) x where r.id), 30) palier
+       from licences l where l.id = $1`, [licence])).rows[0];
+    expect(g.licence.etat).toBe(j > palier ? 'a_jour' : 'bientot');
+    expect(j).toBeGreaterThan(7);
     expect(Number(g.licence.tarifs.mensuel)).toBeGreaterThanOrEqual(0);
     expect(g.historique.some((h) => h.reference === 'FICTIF-MM-002')).toBe(true);
     expect(g.demandes[0].statut).toBe('traitee');
