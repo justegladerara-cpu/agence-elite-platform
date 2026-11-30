@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDonnees, useEspace } from '../noyau/espace.jsx';
-import { lienQr, TYPES_QR } from '../noyau/qr.js';
+import { lienQr, lienQrImprime, TYPES_QR } from '../noyau/qr.js';
 import { ImageQr } from '../modules/caisse/qrOutils.jsx';
 import { Bouton, EmptyState, Erreur, Squelette } from '../ui/composants.jsx';
 
@@ -35,7 +35,7 @@ export default function PagesMobiles({ naviguer }) {
           return (
             <article key={q.id} className={`qp-carte qp-page ${q.actif ? '' : 'inactive'}`}>
               <div className="qp-telephone" aria-hidden="true">
-                <div className="qp-qr-blanc"><ImageQr texte={lienQr(q.jeton)} libelle={q.nom} style={q.style} /></div>
+                <div className="qp-qr-blanc"><ImageQr texte={lienQrImprime(q.jeton)} libelle={q.nom} style={q.style} /></div>
               </div>
               <div className="qp-page-corps">
                 <strong>{q.nom}</strong>

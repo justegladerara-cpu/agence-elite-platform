@@ -5,6 +5,7 @@ import { useDonnees, useEspace } from '../../noyau/espace.jsx';
 import { Bouton, Champ, Erreur, Icone, Modale, PageHeader, Squelette } from '../../ui/composants.jsx';
 import { PageQr } from '../../public/PageQr.jsx';
 import { MODELES_PAGES, blocsModele, resteDesExemples } from '../../qrpoint/modelesPages.js';
+import { EXEMPLE_CODE, MAX_CSS, MAX_HTML, refusCode } from '../../qrpoint/codePage.js';
 import { ACTIONS_BOUTON, ajouter, CLE_SANS_RAYON, deplacer, deplacerVers, dupliquer, MAX_BLOCS, pageDeDepart, RESEAUX, retirer, titreCarteParDefaut, TYPES_BLOCS } from './pageQr.js';
 import '../recus/recu.css';
 
@@ -190,12 +191,18 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
   // QR Point : pas de catalogue d'articles (refusé par la base), donc pas de bloc « Menu » tiré des articles.
   const sansArticles = etablissement.solution_id === 'qrpoint';
   const { donnees, chargement, erreur } = useDonnees(async () => {
-    const [pages, articles, categories] = await Promise.all([
+    const [pages, articles, categories, codes, codePermis] = await Promise.all([
       api.lire('pages_qr', { eq: { qr_code_id: qr.id } }).catch(() => []),
       api.lire('articles', { eq: { etablissement_id: etablissement.id, actif: true, visible_menu: true }, ordre: ['nom'], limite: 300 }).catch(() => []),
       api.lire('categories_articles', { eq: { etablissement_id: etablissement.id }, ordre: ['ordre'] }).catch(() => []),
+      // Mode code (QR Point seulement) : null si la base ne le connaît pas encore (le panneau ne s'affiche pas).
+      sansArticles ? api.lire('pages_qr_code', { eq: { qr_code_id: qr.id } }).catch(() => null) : null,
+      sansArticles ? api.rpc('qrpoint_fonction_permise', { p_etablissement_id: etablissement.id, p_fonction: 'pages.code' }).catch(() => false) : false,
     ]);
-    return { page: pages[0] ?? null, menu: menuApercu(articles, categories.filter((c) => !c.archivee_le)) };
+    return {
+      page: pages[0] ?? null, menu: menuApercu(articles, categories.filter((c) => !c.archivee_le)),
+      code: codes ? (codes[0] ?? { html: '', css: '', actif: false }) : null, codePermis: codePermis === true,
+    };
   }, [qr.id]);
   const [etat, setEtat] = useState(null);
   const [ouvert, setOuvert] = useState(0);
@@ -206,6 +213,7 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
   const [survol, setSurvol] = useState(null);
   const [modeles, setModeles] = useState(false);
   const [avantModele, setAvantModele] = useState(null);
+  const [code, setCode] = useState(null);
   if (donnees && !etat) {
     const p = donnees.page;
     setEtat({
@@ -213,14 +221,19 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
       couleur: p?.couleur ?? etablissement.identite?.couleur_principale ?? '#1F6FEB',
       blocs: p?.blocs?.length ? p.blocs : pageDeDepart(qr, etablissement.identite?.nom_commercial || etablissement.nom, { sansArticles }),
     });
+    if (donnees.code) setCode({ html: donnees.code.html ?? '', css: donnees.code.css ?? '', actif: Boolean(donnees.code.actif) });
   }
+  const refus = code ? refusCode(code.html, code.css) : null;
+  const codeChange = code && donnees?.code && (code.html !== (donnees.code.html ?? '') || code.css !== (donnees.code.css ?? '') || code.actif !== Boolean(donnees.code.actif));
   const changerBloc = (i, changement) => setEtat((e) => ({ ...e, blocs: e.blocs.map((b, k) => (k === i ? { ...b, ...changement } : b)) }));
   const enregistrer = async (e) => {
     e.preventDefault();
     setEnvoi(true);
     setErreurEnvoi('');
     try {
+      if (codeChange && refus) throw new Error(refus);
       await api.rpc('enregistrer_page_qr', { p_qr_code_id: qr.id, p: etat });
+      if (codeChange && donnees.codePermis) await api.rpc('enregistrer_code_page_qr', { p_qr_code_id: qr.id, p: code });
       onFait(etat.active ? `Page de « ${qr.nom} » enregistrée : les clients la voient en scannant` : `Page de « ${qr.nom} » enregistrée (éteinte)`);
     } catch (err) {
       setErreurEnvoi(err.message);
@@ -304,6 +317,27 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
                 </li>
               ))}
             </ol>
+            {code && (
+              <details className="mode-code">
+                <summary><strong>Mode code</strong> <small className="texte-doux">HTML et CSS, sous vos blocs</small>{!donnees.codePermis && <span className="mode-code-premium">Premium</span>}</summary>
+                {!donnees.codePermis ? (
+                  <p className="texte-doux">Écrivez une partie de votre page en HTML et CSS, pour un design tout à fait à vous. Le mode code fait partie de QR Point Premium. <a href="#/demande-acces?offre=premium">Demander Premium</a></p>
+                ) : (
+                  <>
+                    <p className="texte-doux petit">Pour les personnes qui savent écrire du HTML. Le JavaScript est interdit : le code s’affiche dans un cadre isolé, pour la sécurité de vos clients. Les liens s’ouvrent dans un nouvel onglet.</p>
+                    <label className="case"><input type="checkbox" checked={code.actif} onChange={(e) => setCode({ ...code, actif: e.target.checked })} /> Montrer cette section sur la page</label>
+                    <Champ libelle={`HTML (${code.html.length} / ${MAX_HTML})`}>
+                      <textarea className="mode-code-zone" rows={10} spellCheck={false} value={code.html} placeholder="<h2>Bonjour</h2>" onChange={(e) => setCode({ ...code, html: e.target.value })} />
+                    </Champ>
+                    <Champ libelle={`CSS (${code.css.length} / ${MAX_CSS})`}>
+                      <textarea className="mode-code-zone" rows={7} spellCheck={false} value={code.css} placeholder="h2 { color: #5a17d0; }" onChange={(e) => setCode({ ...code, css: e.target.value })} />
+                    </Champ>
+                    {refus && <p className="alerte-exemples" role="alert">{refus}</p>}
+                    {!code.html && <button type="button" className="lien" onClick={() => setCode({ ...code, ...EXEMPLE_CODE })}>Mettre un exemple</button>}
+                  </>
+                )}
+              </details>
+            )}
             <div className="ajouter-bloc" role="group" aria-label="Ajouter un bloc">
               {Object.entries(TYPES_BLOCS).filter(([type]) => !(sansArticles && type === 'menu')).map(([type, t]) => (
                 <button key={type} type="button" className="carte-ajout-bloc" title={t.detail}
@@ -320,7 +354,8 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
             </div>
           </div>
           <div className="telephone-apercu" aria-label="Aperçu sur un téléphone">
-            <PageQr apercu page={{ ...etat, logo: etablissement.identite?.logo_url || null, devise: etablissement.devise, menu: apercuMenu }}
+            <PageQr apercu page={{ ...etat, logo: etablissement.identite?.logo_url || null, devise: etablissement.devise, menu: apercuMenu,
+              code: code?.actif && donnees?.codePermis && !refus ? code : null }}
               reponse={null} nom={etablissement.nom} signature={sansArticles} />
           </div>
         </form>

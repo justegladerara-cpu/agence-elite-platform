@@ -6,6 +6,7 @@ import {
   CADRES, FORMES_MODULES, FORMES_YEUX, TAILLES_PNG, TYPES_QR, couleurQr, emailValide, lienEmail, lienQr, lienSms, lienTelephone,
   lienValide, lienWhatsapp, normaliserStyle, numeroWhatsapp, texteWifi,
 } from '../../noyau/qr.js';
+import { lienQrImprime } from '../../noyau/qrContenus.js';
 import { lireParametres, lireRoute } from '../../noyau/routes.js';
 import {
   Badge, Bouton, Champ, EmptyState, Erreur, GraphiqueBarres, Icone, Modale, PageHeader, Section, Squelette, StatCard, Tabs,
@@ -26,7 +27,8 @@ import './menu-qr.css';
 const APERCU = '00000000000000000000';
 
 // Ce que contient le QR code : notre page #/q/ (scan compté, destination modifiable), ou le Wi-Fi directement.
-export const contenuQr = (q) => (q.type === 'wifi' ? texteWifi(q.contenu ?? {}) : lienQr(q.jeton ?? APERCU));
+// Sur QR Point (qr-point.…), un vrai QR code contient le lien court /m/<jeton> ; l'aperçu et ailleurs : #/q/.
+export const contenuQr = (q) => (q.type === 'wifi' ? texteWifi(q.contenu ?? {}) : q.jeton ? lienQrImprime(q.jeton) : lienQr(APERCU));
 
 function resume(q) {
   const c = q.contenu ?? {};

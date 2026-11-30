@@ -86,3 +86,4 @@
 .bloc-liste-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 110px) auto; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--bordure); }
 .bloc-liste-ligne .bloc-liste-detail { grid-column: 1 / -1; }
 .bloc-liste-ligne input { min-width: 0; }
+.page-qr-section-code { padding: 0; overflow: hidden; }
