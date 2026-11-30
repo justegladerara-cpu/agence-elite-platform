@@ -33,9 +33,9 @@ export const OFFRES_QRPOINT = {
     fonctions: [
       { texte: 'Tout ce qui est dans Free', etat: 'disponible' },
       { texte: 'Aide prioritaire par l’équipe Agence Elite', etat: 'disponible' },
-      { texte: 'Statistiques avancées : pays, ville, source, campagnes', etat: 'bientot' },
+      { texte: 'Statistiques avancées : pays, ville, source, campagnes, un an d’historique, export des scans', etat: 'disponible' },
       { texte: 'Créateur de pages complet (glisser-déposer, modèles)', etat: 'bientot' },
-      { texte: 'Campagnes et dossiers pour ranger vos QR', etat: 'bientot' },
+      { texte: 'Campagnes pour ranger vos QR et comparer leurs scans', etat: 'disponible' },
       { texte: 'Sans la signature QR Point (votre marque seule)', etat: 'bientot' },
       { texte: 'Plusieurs établissements et une équipe', etat: 'bientot' },
       { texte: 'Rapports PDF et supports à imprimer', etat: 'bientot' },

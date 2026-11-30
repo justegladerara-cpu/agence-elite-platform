@@ -61,7 +61,7 @@ describe('Offres Free / Premium', () => {
     const f = Object.fromEntries(o.fonctions.map((x) => [x.id, x]));
     expect(f['qr.dynamiques'].permise).toBe(true);
     expect(f['qr.campagnes'].permise).toBe(false);
-    expect(f['stats.avancees']).toMatchObject({ etat: 'bientot', permise: false });
+    expect(f['pages.createur']).toMatchObject({ etat: 'bientot', permise: false });
   });
 
   test('seul le super admin passe en Premium ; un client ne peut pas se l’offrir', async () => {
@@ -70,7 +70,7 @@ describe('Offres Free / Premium', () => {
     const o = await valeur(sa, 'select qrpoint_admin_definir_offre($1, $2, $3::date, 5000, $4)', [espace, 'premium', demain(), 'Payé en espèces']);
     expect(o.plan).toBe('premium');
     expect(await valeur(awa, 'select qrpoint_fonction_permise($1, $2)', [espace, 'qr.campagnes'])).toBe(true);
-    expect(await valeur(awa, 'select qrpoint_fonction_permise($1, $2)', [espace, 'stats.avancees'])).toBe(false);
+    expect(await valeur(awa, 'select qrpoint_fonction_permise($1, $2)', [espace, 'marque.blanche'])).toBe(false);
     const journal = await directe('select plan, note from qrpoint_abonnements_journal where etablissement_id = $1', [espace]);
     expect(journal).toEqual([{ plan: 'premium', note: 'Payé en espèces' }]);
   });

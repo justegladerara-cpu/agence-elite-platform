@@ -383,3 +383,35 @@
   .qp-app .outils-qr select { flex: 1 1 45%; }
   .qp-app .outils-qr-total { margin-left: 0; }
 }
+
+/* Statistiques (sprint 2) */
+.qp-app .qp-stats { display: grid; gap: 16px; }
+.qp-app .qp-stats-filtres { display: grid; gap: 10px; }
+.qp-app .qp-periodes { display: flex; flex-wrap: wrap; gap: 6px; }
+.qp-app .qp-periode { border: 1px solid var(--bordure, #e3e0ee); background: var(--surface, #fff); color: inherit; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; min-height: 36px; }
+.qp-app .qp-periode.actif { background: var(--qp-encre, #1c0b46); border-color: var(--qp-encre, #1c0b46); color: #fff; }
+.qp-app .qp-periode:disabled { opacity: .55; cursor: not-allowed; }
+.qp-app .qp-periode small { font-size: .7rem; color: #b45309; margin-left: 4px; }
+.qp-app .qp-dates { display: flex; flex-wrap: wrap; gap: 10px; }
+.qp-app .qp-dates > * { flex: 0 1 220px; }
+.qp-app .qp-dates select, .qp-app .qp-dates input { width: 100%; }
+.qp-app .qp-stats-periode { margin: 0; font-size: .85rem; }
+.qp-app .qp-stats-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.qp-app .qp-stats-duo > .carte { margin: 0; min-width: 0; }
+.qp-app .qp-barres { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qp-app .qp-barres li { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: .9rem; }
+.qp-app .qp-barres-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qp-app .qp-barres-piste { height: 8px; border-radius: 999px; background: var(--accent-doux, #efe8fd); overflow: hidden; }
+.qp-app .qp-barres-piste span { display: block; height: 100%; border-radius: inherit; background: var(--accent, #5a17d0); }
+.qp-app .qp-barres-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.qp-app .qp-barres-val small { font-weight: 500; color: var(--texte-doux); margin-left: 4px; }
+.qp-app .qp-top { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.qp-app .qp-top li { display: flex; gap: 8px; align-items: baseline; }
+.qp-app .qp-top li strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.qp-app .qp-stats-premium { background: linear-gradient(135deg, #f6f0ff, #fff); }
+.qp-app .qp-stats-vie-privee { font-size: .8rem; margin: 0; }
+.qp-app .texte-bon { color: #15803d; }
+.qp-app .texte-attention { color: #b45309; }
+@media (max-width: 860px) {
+  .qp-app .qp-stats-duo { grid-template-columns: 1fr; }
+}
