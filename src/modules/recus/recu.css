@@ -68,3 +68,14 @@
   .constructeur-ticket { grid-template-columns: 1fr; }
   .constructeur-ticket > section:last-child { position: static; }
 }
+
+/* Glisser-déposer des blocs et modèles de page (QR Point, sprint 3) */
+.poignee-bloc { cursor: grab; color: var(--texte-doux); font-size: 1.1rem; line-height: 1; padding: 2px 4px; user-select: none; touch-action: none; }
+.bloc-ticket.glisse { opacity: .5; }
+.bloc-ticket.survol { outline: 2px dashed var(--accent, #5a17d0); outline-offset: 2px; }
+.bloc-ticket-tete > .poignee-bloc + .lien { flex: 1 1 0; min-width: 0; text-align: left; }
+.modeles-page { display: grid; gap: 10px; }
+.modeles-page-tete { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.modeles-page-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.modeles-page-liste > p { grid-column: 1 / -1; margin: 0; }
+.alerte-exemples { margin: 0; padding: 8px 12px; border-radius: 10px; background: #fff7e6; color: #8a4b00; font-size: .88rem; }

@@ -121,3 +121,12 @@ signature par jeton, tables de gestion remplies et invisibles, balayage de toute
   écran s'affiche.
 - Pays et ville ne sont connus que pour les scans passés par le lien court `/m/<jeton>`. Les QR imprimés aujourd'hui
   encodent `#/q/<jeton>` : décision à prendre pour faire encoder le lien court aux nouveaux QR de QR Point.
+
+## Créateur de pages (sprint 3, sans migration)
+
+- 7 modèles par métier (`src/qrpoint/modelesPages.js`), seulement avec les blocs existants : la base les accepte
+  sans mise à jour (testé avec `enregistrer_page_qr`). Boutons WhatsApp / Appel ajoutés seulement si le téléphone de
+  l'établissement est connu. Rappel à l'écran tant qu'il reste des textes « Exemple ». Modèles : QR Point seulement.
+- Glisser-déposer (poignée ⠿) et copie d'un bloc dans `ConstructeurPageQr` (aussi pour les offres Agence Elite :
+  ajout seulement, les flèches restent).
+- Nouveaux blocs (galerie, vidéo, horaires, carte, FAQ, coupon) : pas encore faits (« Bientôt »).
