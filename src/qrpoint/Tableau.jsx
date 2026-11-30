@@ -37,11 +37,11 @@ export default function Tableau({ naviguer }) {
     return (
       <div className="qp-demarrage">
         <div className="qp-carte qp-bienvenue">
-          <h2>Bienvenue sur QR Point 👋</h2>
+          <h2>Bienvenue sur QR Point</h2>
           <p>Trois petites étapes et vos clients peuvent scanner.</p>
           <ol className="qp-etapes">
-            <li><strong>Créez votre premier QR code</strong><span>Menu, Instagram, WhatsApp, Wi-Fi, avis Google…</span></li>
-            <li><strong>Allumez sa page mobile</strong><span>Une jolie page avec vos boutons, votre menu et vos réseaux.</span></li>
+            <li><strong>Créez votre premier QR code</strong><span>Site, réseaux sociaux, WhatsApp, Wi-Fi, tarifs, avis…</span></li>
+            <li><strong>Allumez sa page mobile</strong><span>Une belle page avec vos boutons, vos tarifs ou votre menu, et vos réseaux.</span></li>
             <li><strong>Imprimez-le</strong><span>Posez-le sur les tables, au comptoir, sur la vitrine.</span></li>
           </ol>
           <Bouton variante="principal" icone="plus" onClick={() => naviguer('qr-codes')}>Créer mon premier QR code</Bouton>
@@ -71,7 +71,7 @@ export default function Tableau({ naviguer }) {
           <h2>À quelle heure on scanne</h2>
           <GraphiqueBarres libelle="Scans par heure" hauteur={150} vide="Pas encore assez de scans"
             donnees={stats.heures.map((h) => ({ libelle: h.heure % 3 === 0 ? `${h.heure}h` : '', valeur: h.scans, titre: `${h.heure} h – ${h.heure + 1} h : ${h.scans} scan(s)` }))} />
-          <p className="texte-doux">{pic == null ? 'Pas encore assez de scans.' : `Le plus de scans entre ${pic} h et ${pic + 1} h : votre menu doit être à jour avant.`}</p>
+          <p className="texte-doux">{pic == null ? 'Pas encore assez de scans.' : `Le plus de scans entre ${pic} h et ${pic + 1} h : vos informations doivent être à jour avant.`}</p>
         </section>
       </div>
 

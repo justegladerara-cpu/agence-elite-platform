@@ -72,3 +72,17 @@
 .page-qr-article-texte strong { overflow-wrap: anywhere; }
 .page-qr-article-texte small { color: #6b7280; }
 .page-qr-article-prix { white-space: nowrap; font-size: 1.05rem; color: var(--page-qr-couleur); }
+/* Liste avec prix (QR Point, 2026-11-30) : tarifs, services, menu écrit à la main. */
+.page-qr-liste-partie + .page-qr-liste-partie { margin-top: 6px; }
+.page-qr-liste ul { list-style: none; margin: 0; padding: 0; }
+.page-qr-liste li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eef0f3; }
+.page-qr-liste li:last-child { border-bottom: 0; }
+.page-qr-liste-nom { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.page-qr-liste-nom small { color: #6b7280; font-size: .85rem; }
+.page-qr-liste-prix { white-space: nowrap; color: var(--page-qr-couleur); }
+/* Saisie de la liste dans le constructeur. */
+.bloc-liste-partie { display: grid; gap: 8px; margin: 0; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 12px; min-width: 0; }
+.bloc-liste-partie legend { padding: 0 4px; font-size: 13px; color: var(--texte-doux); }
+.bloc-liste-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 110px) auto; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--bordure); }
+.bloc-liste-ligne .bloc-liste-detail { grid-column: 1 / -1; }
+.bloc-liste-ligne input { min-width: 0; }

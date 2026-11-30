@@ -27,7 +27,7 @@ export default function PagesMobiles({ naviguer }) {
   }
   return (
     <div className="qp-pages">
-      <p className="texte-doux">Allumez une page pour qu’un client voie, en scannant, votre logo, vos boutons (menu, WhatsApp, appel, avis…), vos photos, vos réseaux et le Wi-Fi. Éteinte, le scan va directement à la destination du QR code.</p>
+      <p className="texte-doux">Allumez une page pour qu’un client voie, en scannant, votre logo, vos boutons (tarifs, menu, WhatsApp, appel, avis…), vos photos, vos réseaux et le Wi-Fi. Éteinte, le scan va directement à la destination du QR code.</p>
       <div className="qp-grille-pages">
         {codes.map((q) => {
           const page = pages[q.id];

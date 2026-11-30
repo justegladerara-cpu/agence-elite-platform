@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Bouton, Champ, Erreur } from '../ui/composants.jsx';
+import { Bouton, Champ, Erreur, Icone } from '../ui/composants.jsx';
 import { LogoQrPoint } from './Signature.jsx';
-import { EDITEUR_QRPOINT, NOM_QRPOINT } from './marque.js';
+import { EDITEUR_QRPOINT } from './marque.js';
 
 // Écran d'entrée de QR Point : se connecter ou créer un compte. Même compte que la plateforme Agence Elite
 // (un établissement déjà client retrouve ses QR codes), mais une porte à part, aux couleurs de QR Point.
@@ -9,19 +9,19 @@ export function CadreQrPoint({ titre, sousTitre, children }) {
   return (
     <div className="qp-porte">
       <section className="qp-porte-gauche" aria-hidden="true">
-        <div className="qp-marque grande"><LogoQrPoint taille={44} /> <strong>{NOM_QRPOINT}</strong></div>
+        <LogoQrPoint hauteur={84} decoratif />
         <h2>Vos QR codes, vos pages mobiles et les avis de vos clients, au même endroit.</h2>
         <ul>
-          <li>Un QR code pour le menu, Instagram, WhatsApp, le Wi-Fi ou les avis</li>
-          <li>Une jolie page sur le téléphone du client</li>
-          <li>Le nombre de scans par jour, par heure et par appareil</li>
-          <li>On change la destination sans réimprimer</li>
+          <li><Icone nom="qr" /> Un QR code pour votre site, vos réseaux, WhatsApp, le Wi-Fi, vos tarifs ou les avis</li>
+          <li><Icone nom="telephone" /> Une belle page sur le téléphone de vos clients, à vos couleurs</li>
+          <li><Icone nom="graphique" /> Le nombre de scans par jour, par heure et par appareil</li>
+          <li><Icone nom="repeter" /> On change la destination sans réimprimer le QR code</li>
         </ul>
-        <small>Un produit {EDITEUR_QRPOINT}</small>
+        <small>Gratuit · pour tous les métiers · un produit {EDITEUR_QRPOINT}</small>
       </section>
       <section className="qp-porte-droite">
         <div className="qp-porte-carte">
-          <div className="qp-marque mobile-seul"><LogoQrPoint taille={32} /> <strong>{NOM_QRPOINT}</strong></div>
+          <div className="qp-marque mobile-seul"><LogoQrPoint hauteur={52} /></div>
           <h1>{titre}</h1>
           {sousTitre && <p className="texte-doux">{sousTitre}</p>}
           {children}

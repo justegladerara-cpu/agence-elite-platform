@@ -6,7 +6,7 @@ import { Chargement, Erreur, Icone, Squelette } from '../ui/composants.jsx';
 import { Connexion, NouveauMotDePasse } from './Connexion.jsx';
 import { CreationEspace } from './CreationEspace.jsx';
 import { LogoQrPoint } from './Signature.jsx';
-import { contexteQrPoint, EDITEUR_QRPOINT, NOM_QRPOINT } from './marque.js';
+import { appliquerTeteQrPoint, contexteQrPoint, EDITEUR_QRPOINT } from './marque.js';
 import './qrpoint.css';
 
 // QR Point : application autonome (marque, connexion, menu et tableau de bord à elle), construite sur les écrans QR
@@ -48,8 +48,7 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   const [route] = useRoute();
 
   useEffect(() => {
-    document.title = NOM_QRPOINT;
-    document.documentElement.dataset.produit = 'qrpoint';
+    appliquerTeteQrPoint(document);
   }, []);
 
   const chargerContexte = useCallback(async (source) => {
@@ -123,6 +122,21 @@ function Coquille() {
   const { etablissement, etablissements, choisirEtablissement, utilisateur, deconnecter, api, recharger } = useEspace();
   const [route, naviguer] = useRoute();
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const [reduit, setReduit] = useState(() => {
+    try {
+      return window.localStorage.getItem('qrpoint.menu-reduit') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const basculerReduit = () => setReduit((x) => {
+    try {
+      window.localStorage.setItem('qrpoint.menu-reduit', x ? '0' : '1');
+    } catch {
+      /* préférence non gardée : sans gravité */
+    }
+    return !x;
+  });
   const section = route.split('/')[0] || 'accueil';
   const page = PAGES_QRPOINT.find((p) => p.id === section) ?? (section === 'nouvel-etablissement' ? null : PAGES_QRPOINT[0]);
   const aller = (id) => {
@@ -131,7 +145,8 @@ function Coquille() {
   };
   useEffect(() => {
     window.scrollTo?.(0, 0);
-  }, [section]);
+    appliquerTeteQrPoint(document, page?.titre ?? 'Nouvel établissement');
+  }, [section, page]);
   // Le constructeur de page mobile s'ouvre en page entière depuis « Mes QR codes ».
   const constructeur = section === 'qr-codes' && route.split('/')[1] === 'page';
   let contenu;
@@ -146,20 +161,22 @@ function Coquille() {
   else contenu = <Reglages naviguer={aller} />;
 
   return (
-    <div className={`qp-app ${menuOuvert ? 'menu-ouvert' : ''}`}>
+    <div className={`qp-app ${menuOuvert ? 'menu-ouvert' : ''} ${reduit ? 'menu-reduit' : ''}`}>
       <header className="qp-barre-mobile">
         <button type="button" className="qp-burger" aria-label="Ouvrir le menu" aria-expanded={menuOuvert} onClick={() => setMenuOuvert((x) => !x)}>
           <Icone nom="menu" />
         </button>
-        <span className="qp-marque"><LogoQrPoint taille={26} /> {NOM_QRPOINT}</span>
+        <span className="qp-marque"><LogoQrPoint hauteur={30} /></span>
       </header>
       <nav className="qp-menu" aria-label="Menu QR Point">
-        <div className="qp-marque">
-          <LogoQrPoint taille={32} />
-          <span>
-            <strong>{NOM_QRPOINT}</strong>
+        <div className="qp-tete-menu">
+          <div className="qp-marque">
+            {reduit ? <LogoQrPoint variante="symbole" hauteur={40} /> : <LogoQrPoint hauteur={44} />}
             <small>par {EDITEUR_QRPOINT}</small>
-          </span>
+          </div>
+          <button type="button" className="qp-reduire" onClick={basculerReduit} aria-label={reduit ? 'Agrandir le menu' : 'Réduire le menu'} title={reduit ? 'Agrandir le menu' : 'Réduire le menu'}>
+            <Icone nom={reduit ? 'chevron' : 'retour'} taille={16} />
+          </button>
         </div>
         {etablissements.length > 1 ? (
           <label className="qp-etablissement">
@@ -173,13 +190,13 @@ function Coquille() {
         )}
         <div className="qp-liens">
           {PAGES_QRPOINT.map((p) => (
-            <button key={p.id} type="button" className={p.id === page?.id ? 'actif' : ''} aria-current={p.id === page?.id ? 'page' : undefined} onClick={() => aller(p.id)}>
-              <Icone nom={p.icone} /> {p.libelle}
+            <button key={p.id} type="button" className={p.id === page?.id ? 'actif' : ''} aria-current={p.id === page?.id ? 'page' : undefined} title={reduit ? p.libelle : undefined} onClick={() => aller(p.id)}>
+              <Icone nom={p.icone} /> <span className="qp-libelle">{p.libelle}</span>
             </button>
           ))}
         </div>
-        <button type="button" className="qp-ajout" onClick={() => aller('nouvel-etablissement')}>
-          <Icone nom="plus" /> Ajouter un établissement
+        <button type="button" className="qp-ajout" title={reduit ? 'Ajouter un établissement' : undefined} onClick={() => aller('nouvel-etablissement')}>
+          <Icone nom="plus" /> <span className="qp-libelle">Ajouter un établissement</span>
         </button>
         <div className="qp-compte">
           <span className="qp-compte-nom" title={utilisateur?.email}>{nomUtilisateur(utilisateur, '') || 'Mon compte'}</span>

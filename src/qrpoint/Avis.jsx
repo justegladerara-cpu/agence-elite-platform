@@ -127,7 +127,7 @@ export default function Avis({ naviguer }) {
                   <strong>{x.message || 'Sans commentaire'}</strong>
                   <small>{(x.sujets ?? []).join(' · ')}{x.sujets?.length ? ' · ' : ''}{formatDateHeure(x.cree_le)}{x.qr_code_id && nomsQr[x.qr_code_id] ? ` · ${nomsQr[x.qr_code_id]}` : ''}</small>
                 </span>
-                {!x.lue && peut('cloture.cloturer') && <button type="button" className="lien" onClick={() => marquer(x)}>Marquer lu</button>}
+                {!x.lue && (peut('cloture.cloturer') || (etablissement?.solution_id === 'qrpoint' && peut('caisse.menu_qr'))) && <button type="button" className="lien" onClick={() => marquer(x)}>Marquer lu</button>}
               </li>
             ))}
           </ul>

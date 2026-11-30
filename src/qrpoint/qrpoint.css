@@ -1,29 +1,33 @@
-/* QR Point : identité visuelle à part (violet, clair, arrondi). Tout est sous .qp-app ou .qp-porte :
-   rien ne touche la plateforme. Les écrans repris de la plateforme suivent grâce aux variables redéfinies ici. */
+/* QR Point : identité visuelle à part. Couleurs tirées du logo officiel (encre #1e014b, violet #4c02b9 → #6603ba,
+   magenta #ae02eb). Tout est sous .qp-app ou .qp-porte : rien ne touche la plateforme. Les écrans repris de la
+   plateforme suivent grâce aux variables redéfinies ici (une seule source : ces jetons). */
 .qp-app,
 .qp-porte {
-  --qp-violet: #5b3df5;
-  --qp-violet-fort: #4527d9;
-  --qp-violet-doux: #efebff;
-  --qp-encre: #16123a;
+  --qp-violet: #5a17d0;
+  --qp-violet-fort: #4508b0;
+  --qp-violet-doux: #f1ebff;
+  --qp-magenta: #a614e3;
+  --qp-encre: #1c0b46;
+  --qp-ombre: 0 1px 2px rgba(28, 11, 70, 0.05), 0 6px 18px -10px rgba(28, 11, 70, 0.18);
+  --qp-ombre-forte: 0 18px 50px -20px rgba(69, 8, 176, 0.35);
   --accent: var(--qp-violet);
   --accent-fort: var(--qp-violet-fort);
   --accent-doux: var(--qp-violet-doux);
   --bleu-doux: var(--qp-violet-doux);
   /* Dégradé des boutons (défini sur :root à partir du bleu de la plateforme) : refait ici en violet. */
-  --accent-2: #8b6bff;
-  --accent-3: #4527d9;
+  --accent-2: #8a3cf0;
+  --accent-3: #4508b0;
   --degrade-marque: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 55%, var(--accent-3) 100%);
   --anneau: color-mix(in srgb, var(--qp-encre) 9%, transparent);
   --anneau-fort: color-mix(in srgb, var(--qp-encre) 14%, transparent);
-  --fond: #f6f5fb;
+  --fond: #f7f5fc;
   --surface: #ffffff;
   --surface-douce: #faf9ff;
   --surface-survol: #f3f0ff;
-  --bordure: #e6e3f3;
-  --bordure-forte: #cfc9e8;
+  --bordure: #e8e3f5;
+  --bordure-forte: #d2c8ec;
   --texte: var(--qp-encre);
-  --texte-doux: #5c587a;
+  --texte-doux: #5d5680;
   --rayon: 14px;
   --rayon-grand: 20px;
   color: var(--texte);
@@ -34,9 +38,11 @@
 /* ---------- Coquille ---------- */
 .qp-app {
   display: grid;
-  grid-template-columns: 252px minmax(0, 1fr);
+  grid-template-columns: 256px minmax(0, 1fr);
   min-height: 100vh;
+  transition: grid-template-columns 0.18s ease;
 }
+.qp-app.menu-reduit { grid-template-columns: 76px minmax(0, 1fr); }
 .qp-menu {
   position: sticky;
   top: 0;
@@ -52,14 +58,32 @@
 .qp-marque {
   display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--qp-violet);
+  gap: 8px;
+  min-height: 44px;
 }
-.qp-marque strong { color: var(--qp-encre); font-size: 18px; letter-spacing: -0.01em; }
-.qp-marque span { display: flex; flex-direction: column; line-height: 1.15; }
-.qp-marque small { color: var(--texte-doux); font-size: 12px; }
-.qp-marque.grande strong { font-size: 26px; color: #fff; }
-.qp-marque.grande { color: #fff; }
+.qp-marque .logo-qrpoint { display: block; width: auto; max-width: 100%; object-fit: contain; flex: none; }
+.qp-tete-menu { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px 0 4px; }
+.qp-tete-menu .qp-marque { flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.qp-tete-menu small { color: var(--texte-doux); font-size: 11px; padding-left: 2px; white-space: nowrap; }
+.qp-reduire {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border: 1px solid var(--bordure); border-radius: 9px; background: #fff; color: var(--texte-doux); cursor: pointer;
+}
+.qp-reduire:hover { color: var(--qp-violet); border-color: var(--bordure-forte); }
+.qp-reduire:focus-visible, .qp-liens button:focus-visible, .qp-ajout:focus-visible, .qp-burger:focus-visible {
+  outline: 2px solid var(--qp-violet); outline-offset: 2px;
+}
+/* Menu réduit (ordinateur) : seulement le symbole et les icônes, le nom apparaît au survol. */
+.qp-app.menu-reduit .qp-menu { padding: 18px 10px; align-items: center; }
+.qp-app.menu-reduit .qp-tete-menu { flex-direction: column; padding: 0; }
+.qp-app.menu-reduit .qp-tete-menu small,
+.qp-app.menu-reduit .qp-etablissement,
+.qp-app.menu-reduit .qp-libelle,
+.qp-app.menu-reduit .qp-compte-nom { display: none; }
+.qp-app.menu-reduit .qp-liens button,
+.qp-app.menu-reduit .qp-ajout { justify-content: center; padding: 10px; width: 48px; }
+.qp-app.menu-reduit .qp-compte { align-items: center; }
+.qp-app.menu-reduit .qp-compte .lien { font-size: 12px; text-align: center; }
 .qp-etablissement {
   display: flex;
   flex-direction: column;
@@ -96,7 +120,8 @@
 }
 .qp-liens button:hover,
 .qp-ajout:hover { background: var(--surface-survol); }
-.qp-liens button.actif { background: var(--qp-violet); color: #fff; }
+.qp-liens button.actif { background: var(--degrade-marque); color: #fff; box-shadow: 0 6px 14px -8px rgba(69, 8, 176, 0.7); }
+.qp-liens button .icone, .qp-ajout .icone { flex: none; }
 .qp-ajout { color: var(--qp-violet); margin-top: 4px; }
 .qp-compte {
   margin-top: auto;
@@ -127,7 +152,7 @@
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-grand);
   padding: 20px;
-  box-shadow: 0 1px 2px rgba(22, 18, 58, 0.04);
+  box-shadow: var(--qp-ombre);
   min-width: 0;
 }
 .qp-carte h2 {
@@ -210,27 +235,35 @@
 
 /* ---------- Porte d'entrée (connexion, inscription) ---------- */
 .qp-porte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+/* Le logo a un « QR » couleur encre : il reste toujours sur un fond clair pour bien se lire. */
 .qp-porte-gauche {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 22px;
+  gap: 26px;
   padding: 48px clamp(24px, 5vw, 72px);
-  color: #fff;
-  background: radial-gradient(circle at 20% 10%, #7c62ff 0, transparent 45%), linear-gradient(150deg, #4527d9, #241673 70%);
+  color: var(--qp-encre);
+  background:
+    radial-gradient(circle at 85% 12%, rgba(166, 20, 227, 0.14) 0, transparent 42%),
+    radial-gradient(circle at 10% 90%, rgba(90, 23, 208, 0.14) 0, transparent 45%),
+    linear-gradient(160deg, #ffffff 0%, #f3edff 100%);
+  border-right: 1px solid var(--bordure);
 }
-.qp-porte-gauche h2 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -0.02em; }
-.qp-porte-gauche ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; opacity: 0.92; }
-.qp-porte-gauche small { opacity: 0.7; }
-.qp-porte-gauche .logo-qrpoint { color: #fff; }
-.qp-porte-gauche .logo-qrpoint g { fill: #4527d9; }
-.qp-porte-droite { display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+.qp-porte-gauche .logo-qrpoint { align-self: flex-start; }
+.qp-porte-gauche h2 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -0.02em; max-width: 30ch; }
+.qp-porte-gauche ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.qp-porte-gauche li { display: flex; gap: 10px; align-items: flex-start; }
+.qp-porte-gauche li .icone { flex: none; color: var(--qp-violet); margin-top: 2px; }
+.qp-porte-gauche small { color: var(--texte-doux); }
+.qp-porte-droite { display: flex; align-items: center; justify-content: center; padding: 32px 16px; background: var(--fond); }
+.qp-porte-carte { background: #fff; border: 1px solid var(--bordure); border-radius: 22px; padding: 28px clamp(18px, 4vw, 32px); box-shadow: var(--qp-ombre-forte); }
 .qp-porte-carte { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
 .qp-porte-carte h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
 .qp-porte-carte p { margin: 0; }
 .qp-porte-carte .formulaire { display: flex; flex-direction: column; gap: 12px; }
 .qp-porte-carte .lien { align-self: center; }
 .qp-porte .mobile-seul { display: none; }
+.qp-porte-carte .qp-marque { justify-content: center; margin-bottom: 4px; }
 .qp-bascule { display: grid; grid-template-columns: 1fr 1fr; background: var(--qp-violet-doux); border-radius: 12px; padding: 4px; }
 .qp-bascule button { border: 0; background: transparent; padding: 9px; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; color: var(--texte-doux); }
 .qp-bascule button.actif { background: #fff; color: var(--qp-violet); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
@@ -244,7 +277,13 @@
   .qp-trois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .qp-app { grid-template-columns: minmax(0, 1fr); }
+  .qp-app, .qp-app.menu-reduit { grid-template-columns: minmax(0, 1fr); }
+  .qp-reduire { display: none; }
+  .qp-app.menu-reduit .qp-menu { padding: 20px 14px; align-items: stretch; }
+  .qp-app.menu-reduit .qp-tete-menu { flex-direction: row; }
+  .qp-app.menu-reduit .qp-tete-menu small, .qp-app.menu-reduit .qp-libelle, .qp-app.menu-reduit .qp-compte-nom { display: initial; }
+  .qp-app.menu-reduit .qp-etablissement { display: flex; }
+  .qp-app.menu-reduit .qp-liens button, .qp-app.menu-reduit .qp-ajout { justify-content: flex-start; width: 100%; padding: 10px 12px; }
   .qp-barre-mobile {
     display: flex;
     align-items: center;
@@ -279,7 +318,7 @@
   .qp-porte .mobile-seul { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .qp-menu { transition: none; }
+  .qp-menu, .qp-app { transition: none; }
 }
 
 /* Corrections d'affichage : QR code contenu dans sa carte, aperçu du logo. */

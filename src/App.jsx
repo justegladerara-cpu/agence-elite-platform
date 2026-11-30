@@ -19,6 +19,8 @@ export { verifierNouveauMotDePasse } from './auth/EcransAuth.jsx';
 import { formatDate, ROLES, ROLES_PLATEFORME } from './noyau/format.js';
 import { lireParametres, lireRoute, useRoute } from './noyau/routes.js';
 import { effacerBrouillons } from './noyau/brouillons.js';
+import { compteQrPointSeulement } from './qrpoint/marque.js';
+import { VersQrPoint } from './qrpoint/VersQrPoint.jsx';
 import { AnnonceMiseAJour, BandeauConnexion } from './ui/Etat.jsx';
 // Pages publiques et espace partenaire : chargées seulement quand on les ouvre (premier affichage plus léger
 // pour la caisse et la connexion). Chacune a son propre écran d'attente.
@@ -871,6 +873,9 @@ export default function App({ demarrer = demarrerDonnees }) {
     ecran = <ActivationCle donnees={donnees} contexte={contexte} onRecharger={recharger} onDeconnexion={deconnecter} />;
   } else if (publique === 'partenaire') {
     ecran = <EspacePartenaire donnees={donnees} contexte={contexte} onDeconnexion={deconnecter} />;
+  } else if (!contexte.editeur && compteQrPointSeulement(contexte)) {
+    // Compte QR Point seulement : la base lui refuse déjà tout le reste ; on lui montre la porte de QR Point.
+    ecran = <VersQrPoint onDeconnexion={deconnecter} />;
   } else if (!contexte.etablissements.length && !contexte.editeur) {
     // Sans établissement : l'espace Elite Partners si la personne est partenaire, sinon l'accueil habituel.
     ecran = (

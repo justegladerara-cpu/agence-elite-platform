@@ -13,4 +13,4 @@
   gap: 6px;
 }
 .signature-qrpoint a:hover { opacity: 1; text-decoration: underline; }
-.signature-qrpoint .logo-qrpoint { color: #5b3df5; }
+.signature-qrpoint .logo-qrpoint { width: auto; height: 14px; object-fit: contain; flex: none; }

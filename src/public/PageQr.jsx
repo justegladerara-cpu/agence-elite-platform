@@ -2,7 +2,7 @@
 // Blocs : en-tête, texte, boutons, menu, inscription (envoyer_inscription_qr, sans compte).
 import React, { useEffect, useState } from 'react';
 import { formatMontant } from '../noyau/format.js';
-import { chercherMenu, lienBouton, liensReseaux, pictoRayon, rayonsMenu } from '../modules/caisse/pageQr.js';
+import { chercherMenu, lienBouton, liensReseaux, partiesListe, pictoRayon, rayonsMenu } from '../modules/caisse/pageQr.js';
 import './page-qr.css';
 import { SignatureQrPoint } from '../qrpoint/Signature.jsx';
 
@@ -194,6 +194,30 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
           );
         }
         if (b.type === 'menu') return <MenuPage key={cle} bloc={b} menu={page.menu} devise={devise} apercu={apercu} chargerPhotos={chargerPhotos} />;
+        if (b.type === 'liste') {
+          const parties = partiesListe(b);
+          if (!parties.length && !apercu) return null;
+          const premiere = page.blocs.findIndex((x) => x.type === 'liste') === i && !page.blocs.some((x) => x.type === 'menu');
+          return (
+            <section key={cle} id={premiere ? 'page-qr-menu' : undefined} className="page-qr-bloc page-qr-liste">
+              {b.titre && <h2>{b.titre}</h2>}
+              {!parties.length && <p className="page-qr-doux">Ajoutez vos lignes (nom et prix) : elles s’afficheront ici.</p>}
+              {parties.map((p, k) => (
+                <div key={k} className="page-qr-liste-partie">
+                  {p.titre && <h3>{p.titre}</h3>}
+                  <ul>
+                    {p.lignes.map((l, j) => (
+                      <li key={j}>
+                        <span className="page-qr-liste-nom">{l.nom}{l.detail && <small>{l.detail}</small>}</span>
+                        {l.prix && <strong className="page-qr-liste-prix">{l.prix}</strong>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          );
+        }
         if (b.type === 'formulaire') return <Formulaire key={cle} bloc={b} onEnvoyer={onInscrire} apercu={apercu} />;
         if (b.type === 'reseaux') {
           const liens = liensReseaux(b);

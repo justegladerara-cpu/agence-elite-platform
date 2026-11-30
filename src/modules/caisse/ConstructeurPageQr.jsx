@@ -61,6 +61,8 @@ function ChampsBloc({ bloc, changer, rayons = [] }) {
           {RESEAUX.map(([cle, nom, exemple]) => <React.Fragment key={cle}>{texte(cle, nom, cle === 'whatsapp' ? 25 : 300, { placeholder: exemple })}</React.Fragment>)}
         </>
       );
+    case 'liste':
+      return <ReglagesListe bloc={bloc} changer={changer} champTitre={texte('titre', 'Titre', 80, { placeholder: 'Nos tarifs, Nos services, Notre carte…' })} />;
     case 'wifi':
       return (
         <>
@@ -72,6 +74,41 @@ function ChampsBloc({ bloc, changer, rayons = [] }) {
     default:
       return null;
   }
+}
+
+// Liste avec prix (tarifs, services, menu écrit à la main) : des parties, chacune avec ses lignes nom / prix / détail.
+// Le prix est un texte libre (« 15 000 F », « dès 5 000 F », « sur devis »).
+function ReglagesListe({ bloc, changer, champTitre }) {
+  const sections = Array.isArray(bloc.sections) && bloc.sections.length ? bloc.sections : [{ titre: '', lignes: [] }];
+  const ecrire = (liste) => changer({ sections: liste });
+  const changerPartie = (i, c) => ecrire(sections.map((s, k) => (k === i ? { ...s, ...c } : s)));
+  const changerLigne = (i, j, c) => changerPartie(i, { lignes: (sections[i].lignes ?? []).map((l, k) => (k === j ? { ...l, ...c } : l)) });
+  return (
+    <>
+      {champTitre}
+      {sections.map((s, i) => (
+        <fieldset key={i} className="bloc-liste-partie">
+          <legend>Partie {i + 1}</legend>
+          <Champ libelle="Titre de la partie (facultatif)">
+            <input maxLength={60} value={s.titre ?? ''} placeholder="Ex. : Coiffure, Boissons, Livraison…" onChange={(e) => changerPartie(i, { titre: e.target.value })} />
+          </Champ>
+          {(s.lignes ?? []).map((l, j) => (
+            <div key={j} className="bloc-liste-ligne">
+              <input aria-label={`Nom, ligne ${j + 1}`} maxLength={80} value={l.nom ?? ''} placeholder="Nom" onChange={(e) => changerLigne(i, j, { nom: e.target.value })} />
+              <input aria-label={`Prix, ligne ${j + 1}`} maxLength={30} value={l.prix ?? ''} placeholder="Prix" onChange={(e) => changerLigne(i, j, { prix: e.target.value })} />
+              <button type="button" className="lien" aria-label={`Enlever la ligne ${j + 1}`} onClick={() => changerPartie(i, { lignes: s.lignes.filter((_, k) => k !== j) })}>Enlever</button>
+              <input className="bloc-liste-detail" aria-label={`Détail, ligne ${j + 1}`} maxLength={160} value={l.detail ?? ''} placeholder="Détail (facultatif)" onChange={(e) => changerLigne(i, j, { detail: e.target.value })} />
+            </div>
+          ))}
+          <div className="actions">
+            <Bouton type="button" icone="plus" disabled={(s.lignes ?? []).length >= 60} onClick={() => changerPartie(i, { lignes: [...(s.lignes ?? []), { nom: '', prix: '', detail: '' }] })}>Ajouter une ligne</Bouton>
+            {sections.length > 1 && <button type="button" className="lien" onClick={() => ecrire(sections.filter((_, k) => k !== i))}>Enlever la partie</button>}
+          </div>
+        </fieldset>
+      ))}
+      <Bouton type="button" icone="plus" disabled={sections.length >= 20} onClick={() => ecrire([...sections, { titre: '', lignes: [{ nom: '', prix: '', detail: '' }] }])}>Ajouter une partie</Bouton>
+    </>
+  );
 }
 
 // Menu en cartes (Juste, 2026-10-24) : une carte par rayon ; ici on choisit le titre de chaque carte, les rayons
@@ -149,6 +186,8 @@ function menuApercu(articles, categories) {
 
 export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false }) {
   const { api, etablissement } = useEspace();
+  // QR Point : pas de catalogue d'articles (refusé par la base), donc pas de bloc « Menu » tiré des articles.
+  const sansArticles = etablissement.solution_id === 'qrpoint';
   const { donnees, chargement, erreur } = useDonnees(async () => {
     const [pages, articles, categories] = await Promise.all([
       api.lire('pages_qr', { eq: { qr_code_id: qr.id } }).catch(() => []),
@@ -166,7 +205,7 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
     setEtat({
       active: p ? p.active : true,
       couleur: p?.couleur ?? etablissement.identite?.couleur_principale ?? '#1F6FEB',
-      blocs: p?.blocs?.length ? p.blocs : pageDeDepart(qr, etablissement.identite?.nom_commercial || etablissement.nom),
+      blocs: p?.blocs?.length ? p.blocs : pageDeDepart(qr, etablissement.identite?.nom_commercial || etablissement.nom, { sansArticles }),
     });
   }
   const changerBloc = (i, changement) => setEtat((e) => ({ ...e, blocs: e.blocs.map((b, k) => (k === i ? { ...b, ...changement } : b)) }));
@@ -216,7 +255,7 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
               ))}
             </ol>
             <div className="ajouter-bloc" role="group" aria-label="Ajouter un bloc">
-              {Object.entries(TYPES_BLOCS).map(([type, t]) => (
+              {Object.entries(TYPES_BLOCS).filter(([type]) => !(sansArticles && type === 'menu')).map(([type, t]) => (
                 <button key={type} type="button" className="carte-ajout-bloc" title={t.detail}
                   disabled={etat.blocs.length >= MAX_BLOCS || (type === 'formulaire' && etat.blocs.some((b) => b.type === 'formulaire'))}
                   onClick={() => { setEtat({ ...etat, blocs: ajouter(etat.blocs, type) }); setOuvert(etat.blocs.length); }}>

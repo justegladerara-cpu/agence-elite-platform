@@ -1,31 +1,73 @@
 # QR Point
 
-Produit autonome d'Agence Elite : QR codes, pages mobiles, avis des clients et statistiques de scans,
-pour restaurants, bars, commerces et entreprises. Gratuit pour les établissements qui créent leur espace.
+Produit autonome d'Agence Elite : QR codes, pages mobiles, avis des clients et statistiques de scans, **pour tous
+les métiers** (commerce, salon, hôtel, entreprise, église, restaurant…). Gratuit pour les établissements qui créent
+leur espace.
 
 ## Où il s'ouvre
-- `https://qrpoint.agence-elite.fr` (à brancher : domaine personnalisé du Worker `agence-elite-platform`).
+- `https://qr-point.agence-elite.fr` (à brancher plus tard, avec l'accord de Juste : domaine personnalisé du Worker
+  `agence-elite-platform`, DNS dans Cloudflare). L'ancienne forme `qrpoint.` est aussi reconnue.
 - Toute adresse de la plateforme suivie de `/qrpoint` (ex. aperçu de branche `…/qrpoint`). Choix fait dans
   `src/main.jsx` avec `estQrPoint()` (`src/qrpoint/marque.js`) ; ailleurs, la plateforme démarre comme avant.
+- Un compte « QR Point seulement » qui se connecte sur `saas.agence-elite.fr` voit un écran « Ouvrir QR Point »
+  (`src/qrpoint/VersQrPoint.jsx`). Ce n'est pas la protection : la base lui refuse déjà tout le reste.
 
-## Comment c'est construit
-- Même base et **mêmes tables** que la plateforme : `qr_codes`, `qr_scans`, `pages_qr`, `inscriptions_qr`,
-  `suggestions_clients`. Les QR codes déjà imprimés (`saas.agence-elite.fr/#/q/<jeton>`) ne changent pas, et un QR
-  créé dans QR Point marche aussi sur la plateforme.
-- `src/qrpoint/` : connexion et inscription, création d'établissement, coquille (menu, marque violette), accueil
-  (tableau de bord), avis, pages mobiles, réglages. Les écrans QR existants sont repris tels quels
-  (`modules/caisse/QrCodes.jsx` avec `vue` + `sansTables`, `ConstructeurPageQr`, `StatsQr`, inscrits, style).
-- Un établissement apparaît dans QR Point quand la personne y a le droit `caisse.menu_qr`.
-- Pages des clients : `#/q`, `#/avis`, `#/menu` sont servies aussi par QR Point. Une petite signature
-  « Fait avec QR Point · Agence Elite » est en bas des pages mobiles, avis et menu (`src/qrpoint/Signature.jsx`).
+## Logo et fichiers de marque (un seul endroit : `public/qr-point/`)
+Tous tirés du logo officiel fourni par Juste (PNG transparent 2172×724), recadrés et réduits sans déformation :
 
-## Base (migration `20261130000100_qr_point.sql`)
-- Solution `qrpoint` (modules caisse + cloture et leurs dépendances), offre `qrpoint-gratuit` (0 XAF, sans fin).
-- `qrpoint_creer_espace(p jsonb)` : une personne connectée crée son établissement (client, établissement, gérant,
-  licence gratuite). 3 au plus par personne. Rien ne change pour les établissements existants.
-- Tant que la migration n'est pas appliquée, la création d'établissement affiche « pas encore ouverte » ; les
-  établissements existants marchent déjà.
+| Fichier | Taille | Usage |
+|---|---|---|
+| `logo-qr-point.png` | 1200×345 | logo complet (connexion, grands écrans) |
+| `logo-qr-point-480.png` | 480×138 | logo complet petit (menu, barre mobile) |
+| `symbole-qr-point.png` | 512×460 | symbole seul (menu réduit) |
+| `icone-64.png` | 64×64 | symbole minuscule (signature des pages clients) |
+| `favicon.ico`, `favicon-16.png`, `favicon-32.png` | 16–48 | onglet du navigateur |
+| `apple-touch-icon.png` | 180×180 | écran d'accueil iPhone (fond blanc) |
+| `icone-192.png`, `icone-512.png`, `icone-512-masquable.png` | 192/512 | application installable (PWA) |
+| `partage-1200x630.png` | 1200×630 | aperçu quand on partage le lien |
+| `manifest.webmanifest` | — | application installable « QR Point » |
+
+- Chemins et tailles déclarés une seule fois dans `LOGOS_QRPOINT` / `ICONES_QRPOINT` (`src/qrpoint/marque.js`).
+- Composant `LogoQrPoint` (`src/qrpoint/Signature.jsx`) : `variante="horizontal" | "symbole"`, une hauteur, la largeur
+  suit les proportions. Le « QR » du logo est couleur encre : toujours sur fond clair (pas de version sombre inventée).
+- `appliquerTeteQrPoint()` change le titre de l'onglet, les icônes, le manifeste, la couleur du navigateur et les
+  balises de partage quand QR Point est ouvert.
+
+## Identité visuelle
+Jetons dans `src/qrpoint/qrpoint.css` (sous `.qp-app, .qp-porte`, rien de global), couleurs prises dans le logo :
+encre `#1c0b46`, violet `#5a17d0`, magenta `#a614e3`. Les écrans repris de la plateforme suivent grâce à ces jetons.
+Menu latéral réductible (ordinateur, préférence gardée dans le navigateur), tiroir sur téléphone et tablette.
+Les pages vues par les clients (`#/q`, `#/avis`, `#/menu`) gardent les couleurs de l'établissement ; seule une petite
+signature « Fait avec QR Point · Agence Elite » apparaît en bas.
+
+## Sécurité : tout est interdit sauf une liste blanche (dans la base)
+- `solutions.liste_blanche = true` pour `qrpoint` ; droits permis dans `solution_permissions_autorisees` :
+  `caisse.menu_qr` (QR codes, pages, statistiques, inscrits), `etablissement.lire`, `etablissement.modifier`
+  (nom, logo, téléphone, couleur).
+- `a_permission()` (le contrôle central utilisé par toutes les fonctions et règles RLS) refuse tout autre droit sur un
+  établissement QR Point, quels que soient le rôle et les droits ajustés. Donc caisse, ventes, factures, devis, bons de
+  livraison, clôtures, tickets Z, paiements, articles, stock, clients/fournisseurs, comptabilité, RH, équipe, modules :
+  refusés, même par appel direct à l'API, et aussi depuis `saas.agence-elite.fr`.
+- Avis : lisibles et marquables « lus » avec `caisse.menu_qr`, seulement sur QR Point (ailleurs, rien ne change).
+- Personne ne peut modifier la liste blanche (lecture seule, écriture retirée à `anon` et `authenticated`).
+
+## Passage vers une offre Agence Elite
+`qrpoint_passer_a_offre(etablissement, offre, formule, echeance, montant, note)` : **super admin seulement**.
+Même compte, même établissement, mêmes QR codes, pages, avis, statistiques et inscrits. L'établissement prend la
+solution de l'offre, la licence gratuite est terminée et la nouvelle posée par `attribuer_licence` (tracé dans
+`licence_evenements`, motif « Passage QR Point → … »). Le verrou « solution non modifiable » ne s'ouvre que pendant
+cette fonction, et seulement de QR Point vers une solution normale. Le client ne peut jamais le faire lui-même.
+
+## Pages mobiles : bloc « Liste avec prix »
+Tarifs, services ou menu écrit à la main (parties, lignes nom / prix en texte libre / détail), car le catalogue
+d'articles n'est pas ouvert sur QR Point. Vérifié par `blocs_page_qr_verifies` (20 parties, 60 lignes par partie).
+Sur QR Point, le bloc « Menu » (articles) n'est pas proposé ; ailleurs, les deux existent.
+
+## Base (migration `20261130000100_qr_point.sql`, pas encore appliquée)
+Solution `qrpoint`, offre `qrpoint-gratuit` (0 XAF, sans fin), `qrpoint_creer_espace(p jsonb)` (3 espaces au plus par
+personne), liste blanche, `a_permission` restreint, passage vers une offre, avis, bloc « liste ». Rien ne change pour
+les établissements existants. Base d'abord, site ensuite (le bloc « liste » a besoin de la migration).
 
 ## Tests
-`tests/qr_point.test.js` (création, QR, scan, stats, avis, isolation, limites). Catalogue mis à jour
-(`catalogue`, `centre_modules`).
+`tests/qr_point.test.js` (création, liste blanche, refus en appel direct, lecture des tables, escalade, isolation,
+comptes classiques intacts, passage d'offre, verrou), `tests/qr_point_ecrans.test.js` (adresse, logos, bloc liste).
