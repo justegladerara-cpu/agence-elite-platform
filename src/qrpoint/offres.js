@@ -16,7 +16,7 @@ export const OFFRES_QRPOINT = {
     fonctions: [
       { texte: 'QR codes modifiables après impression', etat: 'disponible' },
       { texte: '9 sortes de QR : lien, avis Google, WhatsApp, appel, SMS, e-mail, fiche contact, Wi-Fi, page mobile', etat: 'disponible' },
-      { texte: 'Pages mobiles à vos couleurs (blocs à choisir)', etat: 'disponible' },
+      { texte: 'Pages mobiles à vos couleurs : 7 modèles par métier, blocs à glisser-déposer', etat: 'disponible' },
       { texte: 'Couleurs, formes, cadre et logo sur le QR, PNG et SVG', etat: 'disponible' },
       { texte: 'Scans par jour, par heure et par appareil', etat: 'disponible' },
       { texte: 'Avis des clients et clients inscrits (export CSV)', etat: 'disponible' },
@@ -34,7 +34,7 @@ export const OFFRES_QRPOINT = {
       { texte: 'Tout ce qui est dans Free', etat: 'disponible' },
       { texte: 'Aide prioritaire par l’équipe Agence Elite', etat: 'disponible' },
       { texte: 'Statistiques avancées : pays, ville, source, campagnes, un an d’historique, export des scans', etat: 'disponible' },
-      { texte: 'Créateur de pages complet (glisser-déposer, modèles)', etat: 'bientot' },
+      { texte: 'Créateur de pages complet : galerie, vidéo, horaires, carte, FAQ, coupon', etat: 'bientot' },
       { texte: 'Campagnes pour ranger vos QR et comparer leurs scans', etat: 'disponible' },
       { texte: 'Sans la signature QR Point (votre marque seule)', etat: 'bientot' },
       { texte: 'Plusieurs établissements et une équipe', etat: 'bientot' },

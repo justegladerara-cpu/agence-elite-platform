@@ -73,6 +73,23 @@ export function deplacer(blocs, i, sens) {
 
 export const retirer = (blocs, i) => blocs.filter((_, k) => k !== i);
 
+// Glisser-déposer (QR Point, sprint 3) : le bloc « de » prend la place « vers ».
+export function deplacerVers(blocs, de, vers) {
+  if (de === vers || de < 0 || vers < 0 || de >= blocs.length || vers >= blocs.length) return blocs;
+  const copie = [...blocs];
+  const [bloc] = copie.splice(de, 1);
+  copie.splice(vers, 0, bloc);
+  return copie;
+}
+
+// Copie d'un bloc, placée juste après (pas pour le formulaire : un seul par page).
+export function dupliquer(blocs, i) {
+  if (blocs.length >= MAX_BLOCS || !blocs[i] || blocs[i].type === 'formulaire') return blocs;
+  const copie = [...blocs];
+  copie.splice(i + 1, 0, JSON.parse(JSON.stringify(blocs[i])));
+  return copie;
+}
+
 // Liens d'un bloc « reseaux » prêts à afficher (les réseaux mal remplis sont ignorés).
 export function liensReseaux(bloc) {
   return RESEAUX.map(([cle, nom]) => {

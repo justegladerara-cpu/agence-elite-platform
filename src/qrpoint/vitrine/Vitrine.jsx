@@ -419,13 +419,13 @@ function Createur() {
               <strong>Liste avec prix</strong>
               <label>Titre<span className="qpl-champ">Nos prestations</span></label>
               <label>Couleur<span className="qpl-couleurs"><i style={{ background: '#a614e3' }} className="choisie" /><i style={{ background: '#5a17d0' }} /><i style={{ background: '#0f766e' }} /><i style={{ background: '#1c0b46' }} /></span></label>
-              <label>Ordre<span className="qpl-champ">↑ ↓</span></label>
+              <label>Ordre<span className="qpl-champ">⠿ glisser</span></label>
             </aside>
           </div>
         </div>
         <div className="qpl-dispo-ligne qpl-apparait">
-          <p><Badge etat="disponible" /> Blocs, ordre, couleurs, logo, aperçu, publication sur le QR</p>
-          <p><Badge etat="bientot" /> Glisser-déposer libre, modèles par métier, historique des versions, mode HTML/CSS</p>
+          <p><Badge etat="disponible" /> Blocs, glisser-déposer, 7 modèles par métier, couleurs, logo, aperçu, publication sur le QR</p>
+          <p><Badge etat="bientot" /> Galerie, vidéo, horaires, carte, FAQ, coupon, historique des versions, mode HTML/CSS</p>
         </div>
       </div>
     </section>

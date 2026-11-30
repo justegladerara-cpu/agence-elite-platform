@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { useDonnees, useEspace } from '../../noyau/espace.jsx';
 import { Bouton, Champ, Erreur, Icone, Modale, PageHeader, Squelette } from '../../ui/composants.jsx';
 import { PageQr } from '../../public/PageQr.jsx';
-import { ACTIONS_BOUTON, ajouter, CLE_SANS_RAYON, deplacer, MAX_BLOCS, pageDeDepart, RESEAUX, retirer, titreCarteParDefaut, TYPES_BLOCS } from './pageQr.js';
+import { MODELES_PAGES, blocsModele, resteDesExemples } from '../../qrpoint/modelesPages.js';
+import { ACTIONS_BOUTON, ajouter, CLE_SANS_RAYON, deplacer, deplacerVers, dupliquer, MAX_BLOCS, pageDeDepart, RESEAUX, retirer, titreCarteParDefaut, TYPES_BLOCS } from './pageQr.js';
 import '../recus/recu.css';
 
 function ChampsBloc({ bloc, changer, rayons = [] }) {
@@ -200,6 +201,11 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
   const [ouvert, setOuvert] = useState(0);
   const [envoi, setEnvoi] = useState(false);
   const [erreurEnvoi, setErreurEnvoi] = useState('');
+  // Glisser-déposer : bloc pris et place survolée. Modèles (QR Point) : panneau ouvert et page d'avant (pour annuler).
+  const [glisse, setGlisse] = useState(null);
+  const [survol, setSurvol] = useState(null);
+  const [modeles, setModeles] = useState(false);
+  const [avantModele, setAvantModele] = useState(null);
   if (donnees && !etat) {
     const p = donnees.page;
     setEtat({
@@ -221,6 +227,22 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
       setEnvoi(false);
     }
   };
+  const appliquerModele = (id) => {
+    const blocs = blocsModele(id, { nom: etablissement.identite?.nom_commercial || etablissement.nom, numero: etablissement.identite?.telephone });
+    if (!blocs) return;
+    setAvantModele(etat.blocs);
+    setEtat({ ...etat, blocs });
+    setOuvert(0);
+    setModeles(false);
+  };
+  const deposer = (i) => {
+    if (glisse != null && glisse !== i) {
+      setEtat((e) => ({ ...e, blocs: deplacerVers(e.blocs, glisse, i) }));
+      setOuvert(i);
+    }
+    setGlisse(null);
+    setSurvol(null);
+  };
   const apercuMenu = donnees?.menu ?? [];
   const rayons = apercuMenu.map((r, position) => ({ ...r, position }));
 
@@ -237,16 +259,44 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
               <span><strong>Page allumée</strong><small className="bloc texte-doux">Éteinte : le client part directement vers la destination du QR code, comme avant.</small></span>
             </label>
             <Champ libelle="Couleur de la page"><input type="color" value={etat.couleur} onChange={(e) => setEtat({ ...etat, couleur: e.target.value.toUpperCase() })} /></Champ>
+            {sansArticles && (
+              <div className="modeles-page">
+                <div className="modeles-page-tete">
+                  <Bouton type="button" icone="editeur" aria-expanded={modeles} onClick={() => setModeles((x) => !x)}>Partir d’un modèle</Bouton>
+                  {avantModele && <button type="button" className="lien" onClick={() => { setEtat({ ...etat, blocs: avantModele }); setAvantModele(null); }}>Revenir à ma page d’avant</button>}
+                </div>
+                {modeles && (
+                  <div className="modeles-page-liste" role="group" aria-label="Modèles de page">
+                    <p className="texte-doux petit">Le modèle remplace les blocs ci-dessous. Vous pourrez revenir en arrière tant que vous n’avez pas enregistré.</p>
+                    {MODELES_PAGES.map((m) => (
+                      <button key={m.id} type="button" className="carte-ajout-bloc" onClick={() => appliquerModele(m.id)}>
+                        <span aria-hidden="true">{m.icone}</span> {m.nom}<small>{m.phrase}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {resteDesExemples(etat.blocs) && <p className="alerte-exemples" role="note">Il reste des textes « Exemple » : remplacez-les par vos vrais textes et prix avant d’enregistrer.</p>}
             <ol className="blocs-ticket">
               {etat.blocs.map((b, i) => (
-                <li key={i} className="bloc-ticket">
+                <li key={i} className={`bloc-ticket ${glisse === i ? 'glisse' : ''} ${survol === i && glisse !== i ? 'survol' : ''}`}
+                  onDragOver={(e) => { if (glisse != null) { e.preventDefault(); setSurvol(i); } }}
+                  onDrop={(e) => { e.preventDefault(); deposer(i); }}>
                   <div className="bloc-ticket-tete">
+                    <span className="poignee-bloc" draggable title="Glisser pour ranger" aria-hidden="true"
+                      onDragStart={(e) => { setGlisse(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); }}
+                      onDragEnd={() => { setGlisse(null); setSurvol(null); }}>⠿</span>
                     <button type="button" className="lien" aria-expanded={ouvert === i} onClick={() => setOuvert(ouvert === i ? -1 : i)}>
                       <strong>{TYPES_BLOCS[b.type]?.libelle}</strong>{b.titre || b.libelle ? ` · ${b.titre || b.libelle}` : ''}
                     </button>
                     <span className="bloc-ticket-actions">
                       <button type="button" aria-label={`Monter : ${TYPES_BLOCS[b.type]?.libelle}`} disabled={i === 0} onClick={() => { setEtat({ ...etat, blocs: deplacer(etat.blocs, i, -1) }); setOuvert(i - 1); }}>↑</button>
                       <button type="button" aria-label={`Descendre : ${TYPES_BLOCS[b.type]?.libelle}`} disabled={i === etat.blocs.length - 1} onClick={() => { setEtat({ ...etat, blocs: deplacer(etat.blocs, i, 1) }); setOuvert(i + 1); }}>↓</button>
+                      {b.type !== 'formulaire' && (
+                        <button type="button" aria-label={`Copier : ${TYPES_BLOCS[b.type]?.libelle}`} title="Copier ce bloc" disabled={etat.blocs.length >= MAX_BLOCS}
+                          onClick={() => { setEtat({ ...etat, blocs: dupliquer(etat.blocs, i) }); setOuvert(i + 1); }}>⧉</button>
+                      )}
                       <button type="button" aria-label={`Enlever : ${TYPES_BLOCS[b.type]?.libelle}`} onClick={() => { setEtat({ ...etat, blocs: retirer(etat.blocs, i) }); setOuvert(-1); }}>✕</button>
                     </span>
                   </div>
