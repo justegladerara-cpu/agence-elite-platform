@@ -52,5 +52,5 @@ jobs:
       - name: Vérifier la restauration (lancement manuel uniquement)
         if: steps.config.outputs.pret == 'oui' && github.event_name == 'workflow_dispatch'
         env:
-          SUPABASE_CLI: npx -y supabase@latest
+          SUPABASE_CLI: npx supabase  # version de package.json (la « latest » refuse [inbucket] de config.toml)
         run: scripts/verifier_restauration.sh "$BASE_URL"
