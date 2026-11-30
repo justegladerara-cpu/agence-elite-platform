@@ -138,6 +138,8 @@ const PERMISES_QRPOINT = new Set([
   'modifier_etablissement', 'etat_mise_en_service', 'mettre_en_service', 'enregistrer_apparence_etablissement', 'mes_applications',
   'cockpit_preparer', 'regler_visibilite_menu', 'enregistrer_menu_qr', 'enregistrer_emplacement_qr', 'generer_emplacements_qr',
   'enregistrer_qr_code', 'regler_apparence_qr', 'statistiques_qr', 'demander_renouvellement_licence', 'mon_abonnement',
+  // QR Point Premium (migration 20261201000100) : offre de l'établissement, campagnes et rangement des QR codes.
+  'qrpoint_mon_offre', 'qrpoint_fonction_permise', 'qr_enregistrer_campagne', 'qr_ranger',
 ]);
 
 describe('Balayage de toutes les fonctions de la base', () => {

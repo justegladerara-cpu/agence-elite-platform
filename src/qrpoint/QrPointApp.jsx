@@ -139,7 +139,7 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   if (publique === 'menu' && cle) return <MenuPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
 
   // Pages d'information (demande d'accès, contact, conditions, confidentialité) : ouvertes à tous.
-  if (ROUTES_INFO.includes(publique)) return <Suspense fallback={enAttente}><PageInfo page={publique} /></Suspense>;
+  if (ROUTES_INFO.includes(publique)) return <Suspense fallback={enAttente}><PageInfo page={publique} donnees={donnees} /></Suspense>;
   // Vitrine : un visiteur sans session arrive sur la page d'accueil ; « #/decouvrir » l'ouvre aussi une fois connecté.
   if ((etape === 'connexion' && ROUTES_VITRINE.includes(publique)) || publique === 'decouvrir') {
     return <Suspense fallback={enAttente}><Vitrine section={publique} connecte={etape !== 'connexion'} /></Suspense>;
@@ -195,7 +195,7 @@ function Coquille({ peutAjouter = false }) {
   if (ajout) {
     contenu = <CreationEspace donnees={api} onFait={async () => { await recharger(); aller('accueil'); }} onAnnuler={() => aller('accueil')} />;
   } else if (page.id === 'accueil') contenu = <Tableau naviguer={aller} />;
-  else if (page.id === 'qr-codes') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="codes" sansTables />;
+  else if (page.id === 'qr-codes') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="codes" sansTables outils />;
   else if (page.id === 'statistiques') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="stats" sansTables />;
   else if (page.id === 'inscrits') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="inscrits" sansTables />;
   else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;

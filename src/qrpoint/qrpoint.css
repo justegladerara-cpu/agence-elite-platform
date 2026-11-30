@@ -341,3 +341,45 @@
 .qp-force.n2 .qp-force-barre span { width: 66%; background: #f2a33a; }
 .qp-force.n3 .qp-force-barre span { width: 100%; background: #12a05c; }
 .qp-force small { min-width: 64px; text-align: right; color: var(--texte-doux); }
+
+/* ---------- Mes QR codes : recherche, filtres, favoris, campagnes (sprint 1) ---------- */
+.qp-app .outils-qr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 10px; background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); }
+.qp-app .outils-qr select, .qp-app .outils-qr input[type="search"] { width: auto; flex: 0 1 auto; min-height: 40px; border: 1px solid var(--bordure-forte); border-radius: 10px; padding: 0 10px; background: #fff; color: var(--texte); font: inherit; font-size: .9rem; }
+.qp-app .outils-qr-recherche { flex: 1 1 220px; display: flex; align-items: center; gap: 6px; position: relative; }
+.qp-app .outils-qr-recherche .icone { position: absolute; left: 10px; color: var(--texte-doux); }
+.qp-app .outils-qr-recherche input { width: 100% !important; flex: 1 1 auto; padding-left: 32px !important; }
+.qp-app .outils-qr-favoris input { width: auto; min-height: 0; }
+.qp-app .outils-qr-favoris { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; }
+.qp-app .outils-qr-total { margin-left: auto; color: var(--texte-doux); font-size: .85rem; }
+.qp-app .rangement-qr { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.qp-app .rangement-qr-favori { border: 0; background: transparent; font-size: 1.25rem; line-height: 1; cursor: pointer; color: var(--bordure-forte); padding: 2px 4px; }
+.qp-app .rangement-qr-favori.actif { color: #f5a524; }
+.qp-app .rangement-qr select { max-width: 150px; min-height: 30px; font-size: .78rem; border: 1px solid var(--bordure); border-radius: 8px; background: #fff; }
+.qp-app .campagnes-qr { margin: 0 0 14px; background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); padding: 10px 14px; }
+.qp-app .campagnes-qr summary { cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.qp-app .campagnes-qr-nb { background: var(--accent-doux); color: var(--accent-fort); border-radius: 999px; padding: 1px 8px; font-size: .75rem; }
+.qp-app .campagnes-qr-premium { margin-left: auto; background: #fdf1e3; color: #b45309; border-radius: 999px; padding: 2px 9px; font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+.qp-app .campagnes-qr p { margin: 10px 0 2px; }
+.qp-app .campagnes-qr-liste { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.qp-app .campagnes-qr-liste li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-douce); }
+.qp-app .campagnes-qr-liste li.archivee { opacity: .55; }
+.qp-app .campagnes-qr-liste small { color: var(--texte-doux); margin-left: auto; }
+.qp-app .campagnes-qr-pastille { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.qp-app .campagnes-qr-ajout { display: flex; gap: 8px; margin-top: 8px; }
+.qp-app .campagnes-qr-ajout input { flex: 1; min-height: 40px; border: 1px solid var(--bordure-forte); border-radius: 10px; padding: 0 10px; font: inherit; }
+
+/* ---------- Réglages : mon offre ---------- */
+.qp-app .qp-offre { display: grid; gap: 12px; }
+.qp-app .qp-offre-tete { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.qp-app .qp-offre-nom { font-size: 1.4rem; font-weight: 800; }
+.qp-app .qp-offre-badge { border-radius: 999px; padding: 3px 10px; font-size: .75rem; font-weight: 700; background: var(--accent-doux); color: var(--accent-fort); }
+.qp-app .qp-offre-badge.premium { background: var(--qp-encre); color: #fff; }
+.qp-app .qp-offre ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: .9rem; }
+.qp-app .qp-offre li { display: flex; gap: 8px; align-items: center; }
+.qp-app .qp-offre li.non { color: var(--texte-doux); }
+.qp-app .qp-offre li small { margin-left: auto; color: #b45309; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .qp-app .outils-qr select { flex: 1 1 45%; }
+  .qp-app .outils-qr-total { margin-left: 0; }
+}
