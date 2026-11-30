@@ -144,6 +144,8 @@ const PERMISES_QRPOINT = new Set([
   'qrpoint_statistiques', 'qrpoint_historique_scans',
   // Mode code (migration 20261201000300).
   'enregistrer_code_page_qr',
+  // Page vitrine (migration 20261201000400).
+  'enregistrer_vitrine_qrpoint',
 ]);
 
 describe('Balayage de toutes les fonctions de la base', () => {

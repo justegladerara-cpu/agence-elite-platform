@@ -139,3 +139,9 @@ signature par jeton, tables de gestion remplies et invisibles, balayage de toute
   on…=, javascript:, iframe, form, meta, link, base, @import, expression). `page_qr_publique` est maintenant une
   enveloppe : l'ancienne fonction s'appelle `page_qr_publique_blocs` (corps inchangé) et la nouvelle ajoute `code`.
 - Affichage : `src/public/SectionCode.jsx`, iframe `sandbox` sans `allow-scripts` + CSP `default-src 'none'`.
+
+## Page vitrine (sprint 5, migration 20261201000400, non appliquée)
+
+- `qrpoint_vitrines` (une par établissement), `enregistrer_vitrine_qrpoint`, `vitrine_qrpoint(adresse)` (anon, lecture).
+- Adresse publique `#/p/<adresse>` (3 à 40 caractères, mots réservés refusés). QR Wi-Fi jamais montrés.
+- Écrans : `src/qrpoint/MaVitrine.jsx` (menu « Ma page vitrine »), `src/public/VitrinePublique.jsx`. Offerte en Free.

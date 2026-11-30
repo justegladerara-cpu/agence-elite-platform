@@ -18,6 +18,7 @@ export const OFFRES_QRPOINT = {
       { texte: '9 sortes de QR : lien, avis Google, WhatsApp, appel, SMS, e-mail, fiche contact, Wi-Fi, page mobile', etat: 'disponible' },
       { texte: 'Pages mobiles à vos couleurs : 7 modèles par métier, blocs à glisser-déposer', etat: 'disponible' },
       { texte: 'Couleurs, formes, cadre et logo sur le QR, PNG et SVG', etat: 'disponible' },
+      { texte: 'Page vitrine : un seul lien pour vos contacts, liens et QR codes', etat: 'disponible' },
       { texte: 'Scans par jour, par heure et par appareil', etat: 'disponible' },
       { texte: 'Avis des clients et clients inscrits (export CSV)', etat: 'disponible' },
       { texte: 'Petite signature « Fait avec QR Point » sur vos pages', etat: 'disponible' },
