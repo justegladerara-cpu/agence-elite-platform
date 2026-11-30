@@ -57,12 +57,14 @@ crée les comptes, depuis le centre d'administration (CRM, `#/editeur/comptes`, 
   de formulaire d'inscription ; à envisager pour la page de connexion si des essais en masse apparaissent.
 - E-mails, SMTP, modèles d'e-mail, confirmation d'adresse : rien n'a changé.
 
-## Mise en service (pas faite, à valider par Juste)
-1. Annoncer la mise à jour dans l'issue #83 (base partagée avec STP2i).
-2. Appliquer d'abord `20261130000100_qr_point.sql`, puis `20261130000200_qr_point_comptes.sql`, par le workflow
-   « Déploiement de la base » (simulation puis application).
-3. Fusionner la PR de la plateforme, puis la branche du CRM (`claude/project-thread-mjctsi`).
-4. Comptes QR Point déjà créés par inscription libre avant la mise à jour : aucun (QR Point n'est pas en ligne).
+## Mise en service (faite le 2026-11-30, accord de Juste)
+- Annonce sur l'issue #83 (base partagée avec STP2i), sauvegarde chiffrée + restauration de contrôle (run 46501842369).
+- Migrations `20261130000100` puis `20261130000200` appliquées par le workflow (run 46503871138) ; base « à jour » depuis `main`.
+- PR #107 fusionnée (96989d3, contient #106), PR CRM #34 fusionnée (b4eb819) ; Cloudflare Pages vert sur les deux.
+- Domaine **https://qr-point.agence-elite.fr** ajouté au projet Pages `agence-elite-saas` par l'API « Adresses web »
+  (la ligne DNS générique `*` pointait déjà vers la plateforme) : HTTPS valide. `saas.agence-elite.fr/qrpoint` marche aussi.
+- « Pilote en production » (comptes fictifs `…@pilote.agence-elite.fr`, neutralisés à la fin) : parcours QR Point complet
+  vert, y compris dans un vrai navigateur (`scripts/pilote_qrpoint.mjs`, lancé par `scripts/pilote_production.sh`).
 
 ## Tests
 `tests/qr_point_comptes.test.js` (base, 21 tests), `tests/qr_point_ecrans.test.js` (écrans), et côté CRM
