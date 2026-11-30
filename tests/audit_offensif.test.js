@@ -158,7 +158,7 @@ describe("contexte d'appel", () => {
       'photos_menu_page_qr', 'portail_agenda', 'portail_aide', 'portail_annuler_rdv', 'portail_bilan_vu', 'portail_confirmer_rdv', 'portail_decider_livrable', 'portail_demander_rdv',
       'portail_deplacer_rdv', 'portail_deposer_fichier', 'portail_document_vu', 'portail_envoyer_message', 'portail_ouvrir',
       'portail_recommander', 'portail_repondre_devis', 'portail_suivi', 'portail_telecharger', 'qr_redirection', 'qrpoint_demander_acces', 'resoudre_connexion', 'site_public', 'suivi_commande_boutique',
-      'suivi_commande_qr', 'verifier_coupon_boutique',
+      'suivi_commande_qr', 'verifier_coupon_boutique', 'vitrine_qrpoint',
     ]);
     await expect(commeRole(db, 'anon', null, (tx) => tx.query('select ouvrir_caisse($1)', [etabA]))).rejects.toThrow(/permission denied/);
     await expect(commeRole(db, 'anon', null, (tx) => tx.query('select recu_vente($1)', [venteB]))).rejects.toThrow(/permission denied/);

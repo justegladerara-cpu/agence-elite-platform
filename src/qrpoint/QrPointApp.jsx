@@ -21,6 +21,7 @@ function pagePublique(charger, nom) {
 const QrPublic = pagePublique(() => import('../public/QrPublic.jsx'), 'QrPublic');
 const AvisPublic = pagePublique(() => import('../public/AvisPublic.jsx'), 'AvisPublic');
 const MenuPublic = pagePublique(() => import('../public/MenuPublic.jsx'), 'MenuPublic');
+const VitrinePublique = pagePublique(() => import('../public/VitrinePublique.jsx'), 'VitrinePublique');
 
 // Page d'accueil publique (vitrine) et pages d'information : chargées seulement pour un visiteur, jamais lors d'un scan.
 const Vitrine = lazy(() => import('./vitrine/Vitrine.jsx'));
@@ -43,6 +44,7 @@ const enAttente = <div className="ecran-centre qp-public"><Chargement texte="Ouv
 const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
 const Tableau = lazy(() => import('./Tableau.jsx'));
 const Statistiques = lazy(() => import('./Statistiques.jsx'));
+const MaVitrine = lazy(() => import('./MaVitrine.jsx'));
 const Avis = lazy(() => import('./Avis.jsx'));
 const PagesMobiles = lazy(() => import('./PagesMobiles.jsx'));
 const Reglages = lazy(() => import('./Reglages.jsx'));
@@ -52,6 +54,7 @@ export const PAGES_QRPOINT = [
   { id: 'accueil', libelle: 'Accueil', icone: 'tableau', titre: 'Accueil', aide: 'Vos chiffres en un coup d’œil.' },
   { id: 'qr-codes', libelle: 'Mes QR codes', icone: 'qr', titre: 'Mes QR codes', aide: 'Créez, changez, téléchargez et imprimez vos QR codes.' },
   { id: 'pages-mobiles', libelle: 'Pages mobiles', icone: 'telephone', titre: 'Pages mobiles', aide: 'La page que le client voit sur son téléphone quand il scanne.' },
+  { id: 'vitrine', libelle: 'Ma page vitrine', icone: 'globe', titre: 'Ma page vitrine', aide: 'Un seul lien pour tout : présentation, contacts, liens et QR codes.' },
   { id: 'statistiques', libelle: 'Statistiques', icone: 'graphique', titre: 'Statistiques des scans', aide: 'Combien de scans, quels jours, à quelle heure, sur quel appareil.' },
   { id: 'avis-clients', libelle: 'Avis des clients', icone: 'etoile', titre: 'Avis des clients', aide: 'Les notes et les mots laissés par vos clients, sans nom ni numéro.' },
   { id: 'inscrits', libelle: 'Clients inscrits', icone: 'contacts', titre: 'Clients inscrits', aide: 'Les clients qui ont laissé leurs coordonnées sur une page mobile.' },
@@ -138,6 +141,7 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   if (publique === 'q' && cle) return <QrPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'avis' && cle) return <AvisPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'menu' && cle) return <MenuPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
+  if (publique === 'p' && cle) return <VitrinePublique key={cle} donnees={donnees} adresse={cle.toLowerCase()} />;
 
   // Pages d'information (demande d'accès, contact, conditions, confidentialité) : ouvertes à tous.
   if (ROUTES_INFO.includes(publique)) return <Suspense fallback={enAttente}><PageInfo page={publique} donnees={donnees} /></Suspense>;
@@ -202,6 +206,7 @@ function Coquille({ peutAjouter = false }) {
   );
   else if (page.id === 'inscrits') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="inscrits" sansTables />;
   else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;
+  else if (page.id === 'vitrine') contenu = <MaVitrine key={etablissement.id} />;
   else if (page.id === 'avis-clients') contenu = <Avis naviguer={aller} />;
   else contenu = <Reglages naviguer={aller} />;
 

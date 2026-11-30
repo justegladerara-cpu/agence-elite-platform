@@ -87,3 +87,6 @@
 .bloc-liste-ligne .bloc-liste-detail { grid-column: 1 / -1; }
 .bloc-liste-ligne input { min-width: 0; }
 .page-qr-section-code { padding: 0; overflow: hidden; }
+.vitrine-publique-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vitrine-publique-liste a { display: block; padding: 12px 14px; border-radius: 12px; background: #f6f4fb; color: inherit; font-weight: 600; text-decoration: none; }
+.page-qr.vitrine-publique { align-content: start; }
