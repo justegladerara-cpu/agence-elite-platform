@@ -24,9 +24,10 @@ set encrypted_password = extensions.crypt(encode(extensions.gen_random_bytes(32)
     banned_until = 'infinity'
 where email like '%-' || :'lot' || '@' || :'domaine';
 -- Le client fictif est archivé (masqué des listes), jamais supprimé.
-update public.clients set statut = 'archive' where nom = 'Pilote fictif ' || :'lot';
+-- (clients « Pilote fictif <lot> » et « Pilote fictif <lot> QR Point… » du pilote QR Point)
+update public.clients set statut = 'archive' where nom like 'Pilote fictif ' || :'lot' || '%';
 update public.etablissements set statut = 'archive'
-where client_id in (select id from public.clients where nom = 'Pilote fictif ' || :'lot');
+where client_id in (select id from public.clients where nom like 'Pilote fictif ' || :'lot' || '%');
 SQL
   echo "Comptes fictifs du lot $PILOTE_LOT neutralisés."
 }
@@ -55,6 +56,9 @@ SQL
 echo "Comptes fictifs du lot $PILOTE_LOT prêts."
 
 node "$racine/scripts/pilote_en_ligne.mjs"
+
+# QR Point : compte créé par le super admin fictif, première connexion, suspension (navigateur si SITE_URL).
+SITE_URL="${SITE_URL:-}" node "$racine/scripts/pilote_qrpoint.mjs"
 
 # Si SITE_URL est fourni : vérification du site publié dans un navigateur,
 # avec le gérant fictif de l'établissement A (avant neutralisation des comptes).
