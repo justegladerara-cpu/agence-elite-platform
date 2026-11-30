@@ -107,8 +107,12 @@ export async function demarrerSupabase(env = import.meta.env) {
         throw new Error(error.message);
       }
     },
-    async creerCompte(email, motDePasse, nom) {
-      const { data, error } = await supabase.auth.signUp({ email, password: motDePasse, options: { data: { nom } } });
+    // redirection : adresse où revenir après le clic dans l'e-mail de confirmation (QR Point : qr-point… ou …/qrpoint).
+    // Sans elle, Supabase renvoie vers son adresse par défaut (la plateforme).
+    async creerCompte(email, motDePasse, nom, { redirection } = {}) {
+      const options = { data: { nom } };
+      if (redirection) options.emailRedirectTo = redirection;
+      const { data, error } = await supabase.auth.signUp({ email, password: motDePasse, options });
       if (error) throw new Error(error.message);
       utilisateur = data.session?.user?.id ?? null;
       return Boolean(data.session);

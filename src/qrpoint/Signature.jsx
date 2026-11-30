@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { EDITEUR_QRPOINT, LOGOS_QRPOINT, NOM_QRPOINT, SITE_QRPOINT } from './marque.js';
 import './signature.css';
 
@@ -25,7 +25,9 @@ export function LogoQrPoint({ variante = 'horizontal', hauteur = 32, className =
 
 // Petite signature discrète en bas des pages vues par les clients (page mobile, avis, menu) : fait connaître QR Point
 // sans prendre la place de l'identité de l'établissement (couleurs héritées de la page, pas de violet imposé).
-export function SignatureQrPoint({ className = '' }) {
+// Seulement pour un établissement QR Point : jamais sur les pages des clients Agence Elite (The Dream, Hôtel 2i…).
+export function SignatureQrPoint({ className = '', visible = false }) {
+  if (!visible) return null;
   return (
     <p className={`signature-qrpoint ${className}`}>
       <a href={SITE_QRPOINT} target="_blank" rel="noopener noreferrer">
@@ -33,4 +35,21 @@ export function SignatureQrPoint({ className = '' }) {
       </a>
     </p>
   );
+}
+
+// Page publique : la base dit si le jeton (QR code ou table) appartient à un établissement QR Point
+// (fonction jeton_qrpoint, migration 20261130000100). En cas de doute ou d'erreur : pas de signature.
+export function useSignatureQrPoint(donnees, jeton) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let actif = true;
+    setVisible(false);
+    if (!jeton || typeof donnees?.rpc !== 'function') return undefined;
+    Promise.resolve()
+      .then(() => donnees.rpc('jeton_qrpoint', { p_jeton: jeton }))
+      .then((r) => { if (actif) setVisible(r === true); })
+      .catch(() => { if (actif) setVisible(false); });
+    return () => { actif = false; };
+  }, [donnees, jeton]);
+  return visible;
 }

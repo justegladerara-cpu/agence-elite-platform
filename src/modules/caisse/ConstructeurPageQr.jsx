@@ -271,7 +271,7 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
           </div>
           <div className="telephone-apercu" aria-label="Aperçu sur un téléphone">
             <PageQr apercu page={{ ...etat, logo: etablissement.identite?.logo_url || null, devise: etablissement.devise, menu: apercuMenu }}
-              reponse={null} nom={etablissement.nom} />
+              reponse={null} nom={etablissement.nom} signature={sansArticles} />
           </div>
         </form>
       )}

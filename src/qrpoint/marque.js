@@ -37,6 +37,14 @@ export function estQrPoint(lieu = typeof window !== 'undefined' ? window.locatio
   return /^qr-?point\./i.test(lieu.hostname ?? '') || /^\/qrpoint(\/|$)/i.test(lieu.pathname ?? '');
 }
 
+// Adresse de retour après le clic dans l'e-mail de confirmation : la même porte QR Point (qr-point.agence-elite.fr/
+// ou …/qrpoint), sans le « #/… » de l'écran en cours. Jamais l'accueil de la plateforme.
+export function adresseRetourQrPoint(lieu = typeof window !== 'undefined' ? window.location : null) {
+  if (!lieu?.origin) return SITE_QRPOINT;
+  const chemin = /^\/qrpoint(\/|$)/i.test(lieu.pathname ?? '') ? '/qrpoint' : '/';
+  return `${lieu.origin}${chemin}`;
+}
+
 // Contexte de connexion réduit aux établissements où la personne gère les QR codes.
 export function contexteQrPoint(contexte) {
   const etablissements = (contexte?.etablissements ?? []).filter((e) => (e.permissions ?? []).includes(DROIT_QRPOINT));

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Bouton, Champ, Erreur, Icone } from '../ui/composants.jsx';
 import { LogoQrPoint } from './Signature.jsx';
-import { EDITEUR_QRPOINT } from './marque.js';
+import { EDITEUR_QRPOINT, adresseRetourQrPoint } from './marque.js';
 
 // Écran d'entrée de QR Point : se connecter ou créer un compte. Même compte que la plateforme Agence Elite
 // (un établissement déjà client retrouve ses QR codes), mais une porte à part, aux couleurs de QR Point.
@@ -74,7 +74,7 @@ export function Connexion({ donnees, message, onConnecte }) {
         return;
       }
       if (motDePasse.length < 8) throw new Error('Mot de passe trop court (8 caractères au moins)');
-      const connecte = await donnees.creerCompte(email.trim(), motDePasse, nom.trim() || null);
+      const connecte = await donnees.creerCompte(email.trim(), motDePasse, nom.trim() || null, { redirection: adresseRetourQrPoint() });
       if (connecte) onConnecte();
       else {
         setInfo('Compte créé. Ouvrez l’e-mail que vous venez de recevoir pour le confirmer, puis connectez-vous ici.');

@@ -481,3 +481,144 @@ begin
   return r;
 end
 $$;
+
+-- ---------------------------------------------------------------------------
+-- 7. Limites de taille (audit pré-production du 2026-11-30). L'inscription à QR Point est libre et gratuite : la base
+--    refuse elle-même les contenus trop lourds, par l'écran, par l'API et par les écritures directes. Ces règles ne
+--    s'appliquent qu'aux établissements d'une solution en liste blanche (QR Point) ; les autres clients ne changent pas.
+-- ---------------------------------------------------------------------------
+-- Poids réel (en octets) d'une image envoyée en « data:image/…;base64,… » ; ailleurs, la longueur du texte.
+create or replace function public.taille_image(p text)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p is null then 0
+    when p ~ '^data:[^,]*;base64,' then (length(substring(p from position(',' in p) + 1)) * 3 / 4)::integer
+    else octet_length(p)
+  end
+$$;
+revoke execute on function public.taille_image(text) from public, anon;
+
+create or replace function public.qrpoint_limiter_ecriture()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  j jsonb := to_jsonb(new);
+  v_max integer := tg_argv[0]::integer;
+  v_etab uuid := coalesce(
+    nullif(j ->> 'etablissement_id', '')::uuid,
+    case when tg_table_name = 'etablissements' then (j ->> 'id')::uuid end);
+begin
+  if v_etab is null or not public.solution_restreinte(v_etab) then
+    return new;
+  end if;
+  -- Une ligne réécrite à l'identique (ou déjà là avant ces règles) n'est pas bloquée.
+  if tg_op = 'UPDATE' and to_jsonb(old) = j then
+    return new;
+  end if;
+  if tg_table_name = 'etablissement_identite' and public.taille_image(j ->> 'logo_url') > 300 * 1024 then
+    raise exception 'Logo trop lourd : 300 Ko au plus. Choisissez une image plus petite.' using errcode = '22001';
+  end if;
+  if octet_length(j::text) > v_max then
+    raise exception 'Contenu trop volumineux (% Ko au plus)', v_max / 1000 using errcode = '22001';
+  end if;
+  if tg_op = 'INSERT' then
+    if tg_table_name = 'points_de_vente'
+       and (select count(*) from public.points_de_vente where etablissement_id = v_etab) >= 3 then
+      raise exception 'QR Point : 3 points de vente au plus' using errcode = '54000';
+    end if;
+    if tg_table_name = 'evenements'
+       and (select count(*) from public.evenements where etablissement_id = v_etab and cree_le > now() - interval '1 day') >= 500 then
+      raise exception 'Trop d''événements aujourd''hui : réessayez demain' using errcode = '54000';
+    end if;
+    -- Menu tiré des articles et QR codes des tables : ils ont besoin du catalogue, fermé sur QR Point.
+    if tg_table_name = 'emplacements_qr' then
+      raise exception 'Le menu des articles et les QR codes des tables ne sont pas disponibles sur QR Point : utilisez une page mobile avec une « Liste avec prix »'
+        using errcode = '42501';
+    end if;
+    if tg_table_name = 'qr_codes' and j ->> 'type' = 'menu' then
+      raise exception 'Le menu des articles n''est pas disponible sur QR Point : utilisez une page mobile avec une « Liste avec prix »'
+        using errcode = '42501';
+    end if;
+  end if;
+  return new;
+end
+$$;
+revoke execute on function public.qrpoint_limiter_ecriture() from public, anon, authenticated;
+
+-- Taille maximale d'une ligne (texte JSON de la ligne, en octets) par table où un compte QR Point peut écrire.
+create trigger qrpoint_limite before insert or update on public.etablissement_identite
+  for each row execute function public.qrpoint_limiter_ecriture('450000');
+create trigger qrpoint_limite before insert or update on public.etablissements
+  for each row execute function public.qrpoint_limiter_ecriture('8000');
+create trigger qrpoint_limite before insert or update on public.points_de_vente
+  for each row execute function public.qrpoint_limiter_ecriture('2000');
+create trigger qrpoint_limite before insert or update on public.etablissement_parametres
+  for each row execute function public.qrpoint_limiter_ecriture('20000');
+create trigger qrpoint_limite before insert on public.evenements
+  for each row execute function public.qrpoint_limiter_ecriture('4000');
+create trigger qrpoint_limite before insert or update on public.qr_codes
+  for each row execute function public.qrpoint_limiter_ecriture('10000');
+create trigger qrpoint_limite before insert or update on public.menus_qr
+  for each row execute function public.qrpoint_limiter_ecriture('10000');
+create trigger qrpoint_limite before insert or update on public.emplacements_qr
+  for each row execute function public.qrpoint_limiter_ecriture('2000');
+
+-- Profil de chaque compte (inscription libre) : textes et photo de taille raisonnable. Seule une valeur nouvelle ou
+-- modifiée est vérifiée : un profil existant n'est jamais bloqué pour ce qu'il contenait déjà.
+create or replace function public.profils_limiter_taille()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  n jsonb := to_jsonb(new);
+  o jsonb := case when tg_op = 'UPDATE' then to_jsonb(old) else '{}'::jsonb end;
+  cle text;
+begin
+  foreach cle in array array['nom_complet', 'prenom', 'nom', 'nom_affiche', 'initiales', 'telephone', 'fonction', 'langue'] loop
+    if n ? cle and (n -> cle) is distinct from (o -> cle) and length(n ->> cle) > 120 then
+      raise exception 'Texte trop long dans le profil (120 caractères au plus)' using errcode = '22001';
+    end if;
+  end loop;
+  if n ? 'avatar_url' and (n -> 'avatar_url') is distinct from (o -> 'avatar_url') and public.taille_image(n ->> 'avatar_url') > 300 * 1024 then
+    raise exception 'Photo trop lourde : 300 Ko au plus' using errcode = '22001';
+  end if;
+  if n ? 'preferences' and (n -> 'preferences') is distinct from (o -> 'preferences') and octet_length((n -> 'preferences')::text) > 20000 then
+    raise exception 'Préférences trop volumineuses' using errcode = '22001';
+  end if;
+  return new;
+end
+$$;
+revoke execute on function public.profils_limiter_taille() from public, anon, authenticated;
+create trigger profils_limite_taille before insert or update on public.profils
+  for each row execute function public.profils_limiter_taille();
+
+-- ---------------------------------------------------------------------------
+-- 8. Signature « Fait avec QR Point » : seulement sur les pages publiques d'un établissement QR Point. La page
+--    publique demande, avec le jeton du QR code (ou de la table), si l'établissement est sur QR Point. Rien d'autre
+--    n'est révélé.
+-- ---------------------------------------------------------------------------
+create or replace function public.jeton_qrpoint(p_jeton text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.qr_codes q
+    where q.jeton = lower(btrim(coalesce(p_jeton, ''))) and public.solution_restreinte(q.etablissement_id)
+  ) or exists (
+    select 1 from public.emplacements_qr e
+    where e.jeton = lower(btrim(coalesce(p_jeton, ''))) and public.solution_restreinte(e.etablissement_id)
+  )
+$$;
+revoke execute on function public.jeton_qrpoint(text) from public;
+grant execute on function public.jeton_qrpoint(text) to anon, authenticated;

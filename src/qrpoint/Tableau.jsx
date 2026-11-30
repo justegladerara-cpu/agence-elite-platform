@@ -42,9 +42,9 @@ export default function Tableau({ naviguer }) {
           <ol className="qp-etapes">
             <li><strong>Créez votre premier QR code</strong><span>Site, réseaux sociaux, WhatsApp, Wi-Fi, tarifs, avis…</span></li>
             <li><strong>Allumez sa page mobile</strong><span>Une belle page avec vos boutons, vos tarifs ou votre menu, et vos réseaux.</span></li>
-            <li><strong>Imprimez-le</strong><span>Posez-le sur les tables, au comptoir, sur la vitrine.</span></li>
+            <li><strong>Imprimez-le</strong><span>Posez-le à l’accueil, au comptoir, sur la vitrine ou sur vos flyers.</span></li>
           </ol>
-          <Bouton variante="principal" icone="plus" onClick={() => naviguer('qr-codes')}>Créer mon premier QR code</Bouton>
+          <Bouton variante="principal" icone="plus" onClick={() => naviguer('qr-codes?nouveau=1')}>Créer mon premier QR code</Bouton>
         </div>
       </div>
     );

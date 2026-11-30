@@ -151,7 +151,8 @@ function MenuPage({ bloc, menu, devise, apercu, chargerPhotos }) {
   );
 }
 
-export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom, chargerPhotos }) {
+// signature : petite mention « Fait avec QR Point », seulement pour un établissement QR Point.
+export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom, chargerPhotos, signature = false }) {
   const couleur = page.couleur || '#1F6FEB';
   const devise = page.devise ?? 'XAF';
   return (
@@ -250,7 +251,7 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
         }
         return null;
       })}
-      <SignatureQrPoint className="page-qr-signature" />
+      <SignatureQrPoint className="page-qr-signature" visible={signature} />
     </div>
   );
 }

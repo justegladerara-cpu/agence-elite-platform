@@ -217,8 +217,17 @@ function ChampsContenu({ type, contenu, setContenu, url, setUrl }) {
   return null;
 }
 
+// Types de QR code proposés à la création. QR Point : pas de « Menu » (il montre les articles, catalogue fermé ; la base
+// le refuse aussi). Ailleurs : tous les types, comme avant.
+export function typesQrProposes(solutionId) {
+  return Object.entries(TYPES_QR).filter(([id]) => !(solutionId === 'qrpoint' && id === 'menu'));
+}
+
 function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer, onFait, onStyleDefaut }) {
   const { api, etablissement } = useEspace();
+  // QR Point : pas de menu tiré des articles (catalogue fermé), et le logo se change dans Réglages.
+  const qrPoint = etablissement.solution_id === 'qrpoint';
+  const typesProposes = typesQrProposes(etablissement.solution_id);
   const depart = qr ?? modele;
   const [nom, setNom] = useState(qr ? qr.nom : modele ? `${modele.nom} (copie)`.slice(0, 60) : '');
   const [type, setType] = useState(depart?.type ?? 'lien');
@@ -276,7 +285,7 @@ function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer
           {!qr && (
             <Champ libelle="Type de QR code">
               <select value={type} onChange={(e) => { setType(e.target.value); setContenu({}); }}>
-                {Object.entries(TYPES_QR).map(([id, t]) => <option key={id} value={id}>{t.libelle} — {t.detail}</option>)}
+                {typesProposes.map(([id, t]) => <option key={id} value={id}>{t.libelle} — {t.detail}</option>)}
               </select>
             </Champ>
           )}
@@ -287,7 +296,7 @@ function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer
           <label className="case-grande">
             <input type="checkbox" checked={avecLogo && Boolean(apparence.logo)} disabled={!apparence.logo} onChange={(e) => setAvecLogo(e.target.checked)} />
             <span><strong>Logo au centre</strong>
-              <small className="bloc texte-doux">{apparence.logo ? 'Facultatif.' : 'Ajoutez d’abord votre logo dans Paramètres › Entreprise.'}</small>
+              <small className="bloc texte-doux">{apparence.logo ? 'Facultatif.' : `Ajoutez d’abord votre logo dans ${qrPoint ? 'Réglages › Mon établissement' : 'Paramètres › Entreprise'}.`}</small>
             </span>
           </label>
           <EditeurStyle style={style} onChange={setStyle} couleurEtablissement={apparence.couleur} plus={plus} />
@@ -341,10 +350,10 @@ function StyleParDefaut({ menu, apparence, onEnregistrer, onLogo, enCours, navig
   const logo = menu.qr_logo ? apparence.logo : null;
   const texte = lienQr(APERCU);
   return (
-    <Section titre="Style par défaut" sousTitre="Repris par les QR codes des tables et par vos prochains QR codes. Chaque QR code garde ensuite son propre style.">
+    <Section titre="Style par défaut" sousTitre={sansTables ? 'Repris par vos prochains QR codes. Chaque QR code garde ensuite son propre style.' : 'Repris par les QR codes des tables et par vos prochains QR codes. Chaque QR code garde ensuite son propre style.'}>
       <div className="formulaire-qr">
         <div className="formulaire">
-          <ReglagesApparenceQr menu={menu} apparence={apparence} onChanger={onLogo} enCours={enCours} />
+          <ReglagesApparenceQr menu={menu} apparence={apparence} onChanger={onLogo} enCours={enCours} sansTables={sansTables} />
           <EditeurStyle style={style} onChange={setStyle} couleurEtablissement={apparence.couleur} plus />
           <div className="actions">
             {!sansTables && <Bouton onClick={() => naviguer('menu-qr')}>Voir les QR codes des tables</Bouton>}
@@ -536,7 +545,8 @@ export default function QrCodes({ naviguer, sousRoute, integre = false, vue = nu
   });
   const onglet = vue ?? ongletChoisi;
   const [filtre, setFiltre] = useState(() => (vue === 'stats' && lireParametres().get('qr') ? `qr:${lireParametres().get('qr')}` : ''));
-  const [formulaire, setFormulaire] = useState(null);
+  // « ?nouveau=1 » (bouton « Créer mon premier QR code » de QR Point) : le formulaire s'ouvre tout de suite.
+  const [formulaire, setFormulaire] = useState(() => ((vue ?? 'codes') === 'codes' && lireParametres().get('nouveau') === '1' ? {} : null));
   const [imprime, setImprime] = useState(null);
   const [taillePng, setTaillePng] = useState(1024);
   const [erreurAction, setErreurAction] = useState('');

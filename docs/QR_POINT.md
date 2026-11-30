@@ -5,8 +5,10 @@ les métiers** (commerce, salon, hôtel, entreprise, église, restaurant…). Gr
 leur espace.
 
 ## Où il s'ouvre
-- `https://qr-point.agence-elite.fr` (à brancher plus tard, avec l'accord de Juste : domaine personnalisé du Worker
-  `agence-elite-platform`, DNS dans Cloudflare). L'ancienne forme `qrpoint.` est aussi reconnue.
+- `https://qr-point.agence-elite.fr` (à brancher plus tard, avec l'accord de Juste : domaine personnalisé du projet
+  **Cloudflare Pages `agence-elite-saas`**, le même que `saas.agence-elite.fr` ; DNS dans Cloudflare). Pas le Worker
+  `agence-elite-platform` (sa construction est rouge sur les branches et il ne porte pas la production).
+  L'ancienne forme `qrpoint.` est aussi reconnue.
 - Toute adresse de la plateforme suivie de `/qrpoint` (ex. aperçu de branche `…/qrpoint`). Choix fait dans
   `src/main.jsx` avec `estQrPoint()` (`src/qrpoint/marque.js`) ; ailleurs, la plateforme démarre comme avant.
 - Un compte « QR Point seulement » qui se connecte sur `saas.agence-elite.fr` voit un écran « Ouvrir QR Point »
@@ -51,6 +53,21 @@ signature « Fait avec QR Point · Agence Elite » apparaît en bas.
 - Avis : lisibles et marquables « lus » avec `caisse.menu_qr`, seulement sur QR Point (ailleurs, rien ne change).
 - Personne ne peut modifier la liste blanche (lecture seule, écriture retirée à `anon` et `authenticated`).
 
+## Corrections de l'audit pré-production (2026-11-30)
+- **Limites de taille dans la base** (trigger `qrpoint_limiter_ecriture`, établissements QR Point seulement) : logo
+  300 Ko au plus, ligne de fiche 450 Ko, établissement 8 Ko, paramètres 20 Ko, QR code et menu 10 Ko, événement 4 Ko
+  (500 par jour), 3 points de vente au plus. Valable pour l'écran, l'API et les écritures directes. Profils de tous les
+  comptes (`profils_limiter_taille`) : textes 120 caractères, photo 300 Ko, vérifiés seulement quand la valeur change.
+- **Menu des articles et QR des tables** refusés par la base sur QR Point (et le type « Menu » n'est plus proposé).
+- **Signature** « Fait avec QR Point » : seulement si `jeton_qrpoint(jeton)` répond vrai (établissement QR Point).
+  Jamais sur les pages des clients Agence Elite (The Dream, Hôtel 2i…). Erreur ou doute = pas de signature.
+- **E-mail de confirmation** : `emailRedirectTo` = la porte QR Point (`qr-point…/` ou `…/qrpoint`). L'adresse doit être
+  permise dans Supabase › Authentication › URL Configuration (`https://*.agence-elite.fr/**` la couvre).
+- **Aperçu WhatsApp et réseaux sociaux sans JavaScript** : fonctions Cloudflare Pages `functions/index.js` (« / ») et
+  `functions/qrpoint.js` (« /qrpoint ») → `serveur/qrpoint/tete.js` remplace le titre, la description, l'image de
+  partage (`/qr-point/partage-1200x630.png`), les icônes et le manifeste dans la page HTML, seulement pour QR Point.
+  Toute autre adresse reçoit la page sans changement.
+
 ## Passage vers une offre Agence Elite
 `qrpoint_passer_a_offre(etablissement, offre, formule, echeance, montant, note)` : **super admin seulement**.
 Même compte, même établissement, mêmes QR codes, pages, avis, statistiques et inscrits. L'établissement prend la
@@ -71,3 +88,6 @@ les établissements existants. Base d'abord, site ensuite (le bloc « liste » a
 ## Tests
 `tests/qr_point.test.js` (création, liste blanche, refus en appel direct, lecture des tables, escalade, isolation,
 comptes classiques intacts, passage d'offre, verrou), `tests/qr_point_ecrans.test.js` (adresse, logos, bloc liste).
+`tests/qr_point_limites.test.js` (limites de taille, menu et tables refusés, profils, clients classiques intacts,
+signature par jeton, tables de gestion remplies et invisibles, balayage de toutes les fonctions de la base) et
+`tests/qr_point_corrections.test.jsx` (signature, retour après l'e-mail, en-tête de partage serveur, type « Menu »).

@@ -3,7 +3,7 @@ import { appliquerMarque } from '../noyau/marque.js';
 import { formatMontant } from '../noyau/format.js';
 import { identifiantVisiteur, typeAppareil } from '../noyau/qrContenus.js';
 import { Badge, Bouton, Champ, Chargement, Erreur } from '../ui/composants.jsx';
-import { SignatureQrPoint } from '../qrpoint/Signature.jsx';
+import { SignatureQrPoint, useSignatureQrPoint } from '../qrpoint/Signature.jsx';
 
 // Menu d'une table (#/menu/<jeton>), ouvert en scannant le QR code, sans compte. Consultation d'abord ; commande si
 // l'établissement l'a ouverte. Seules les fonctions publiques de la base sont appelées (menu_public, commander_par_qr,
@@ -77,6 +77,7 @@ export function MenuPublic({ donnees, jeton }) {
   const [envoi, setEnvoi] = useState(false);
   const [erreurEnvoi, setErreurEnvoi] = useState('');
   const [suiviId, setSuiviId] = useState(() => lire(cleSuivi(jeton), null));
+  const signature = useSignatureQrPoint(donnees, jeton);
 
   const charger = () => donnees.rpc('menu_public', { p_jeton: jeton })
     .then((m) => {
@@ -196,7 +197,7 @@ export function MenuPublic({ donnees, jeton }) {
         </section>
       ))}
       {!menu.commande && <p className="texte-doux menu-pied">Pour commander, appelez un serveur.</p>}
-      <SignatureQrPoint />
+      <SignatureQrPoint visible={signature} />
       {menu.commande && nombre > 0 && !ouvrirPanier && (
         <div className="menu-barre-panier">
           <Bouton variante="principal" onClick={() => setOuvrirPanier(true)}>Voir ma commande · {nombre} · {montant(total)}</Bouton>
