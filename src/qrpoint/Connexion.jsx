@@ -105,8 +105,9 @@ export function Connexion({ donnees, message, onConnecte }) {
         <button type="button" className="lien" onClick={() => setVue('oubli')}>Mot de passe oublié ?</button>
       </form>
       <p className="qp-acces-note">
-        Pas encore de compte ? <button type="button" className="lien" onClick={() => setVue('acces')}>Comment obtenir QR Point</button>
+        Pas encore d’accès ? <a className="lien" href="#/demande-acces">Demander un accès gratuit</a>
       </p>
+      <p className="qp-acces-note"><a className="lien" href="#/">Découvrir QR Point</a></p>
       {local && comptes.length > 0 && (
         <div className="qp-demo">
           <small className="texte-doux">Démonstration : entrer avec un compte d’essai</small>
@@ -132,7 +133,7 @@ export function AccesQrPoint({ onRetour, onDeconnexion, titre = 'Accès à QR Po
           <>
             <p>QR Point est accessible sur création de compte par l’équipe Agence Elite.</p>
             <p>Si vous avez déjà un compte, connectez-vous ci-dessous.</p>
-            <p>Si vous souhaitez utiliser QR Point, contactez l’équipe Agence Elite pour obtenir votre accès.</p>
+            <p>Si vous souhaitez utiliser QR Point, <a className="lien" href="#/demande-acces">demandez votre accès</a> : l’équipe Agence Elite vous répond.</p>
           </>
         )}
       </div>

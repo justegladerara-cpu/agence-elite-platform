@@ -89,6 +89,21 @@ les établissements existants. Base d'abord, site ensuite (le bloc « liste » a
 Plus d'inscription libre : seul le super admin crée les comptes QR Point depuis le CRM (« Comptes et accès », onglet
 QR Point), avec un mot de passe provisoire à changer à la première connexion. Détail : [QR_POINT_COMPTES.md](QR_POINT_COMPTES.md).
 
+## Page d'accueil publique (vitrine, 2026-11-30, branche `claude/qr-point-landing`)
+- Un visiteur sans session qui ouvre QR Point arrive sur la vitrine (`src/qrpoint/vitrine/Vitrine.jsx`, chargée à part,
+  jamais lors d'un scan `#/q/…`). Sections : parcours client, QR modifiable, fonctionnalités, créateur de pages,
+  statistiques, avis, fidélisation, solutions par métier, tarifs, questions, appel final, pied de page.
+- Ancres = routes (`#/fonctionnalites`, `#/createur`, `#/statistiques`, `#/solutions`, `#/tarifs`, `#/faq`) : un lien
+  partagé ouvre la bonne section. Connexion : `#/connexion`. Routes privées sans session (`#/tableau`…) : connexion.
+- **Pas d'inscription libre** : « Commencer gratuitement » et « Demander Premium » mènent à `#/demande-acces`
+  (formulaire contrôlé qui prépare un e-mail vers contact@agence-elite.fr ; aucune écriture en base pour l'instant).
+  Pages `#/contact`, `#/conditions`, `#/confidentialite`.
+- Offres Free (0 FCFA) et Premium (5 000 FCFA/mois) décrites une seule fois dans `src/qrpoint/offres.js` ; chaque
+  fonction a un état `disponible` ou `bientot` (toujours affiché « Bientôt »). Les chiffres des maquettes sont marqués
+  « Données d'exemple ». Les QR dessinés sont de vrais QR (moteur `svgQr`) qui mènent à QR Point.
+- La vitrine s'affiche sans attendre la base quand aucune session n'est gardée (`sessionProbable()`).
+- CSS sous `.qpl` uniquement (test). Tests : `tests/qr_point_vitrine.test.jsx`.
+
 ## Tests
 `tests/qr_point.test.js` (création, liste blanche, refus en appel direct, lecture des tables, escalade, isolation,
 comptes classiques intacts, passage d'offre, verrou), `tests/qr_point_ecrans.test.js` (adresse, logos, bloc liste).

@@ -22,6 +22,24 @@ const QrPublic = pagePublique(() => import('../public/QrPublic.jsx'), 'QrPublic'
 const AvisPublic = pagePublique(() => import('../public/AvisPublic.jsx'), 'AvisPublic');
 const MenuPublic = pagePublique(() => import('../public/MenuPublic.jsx'), 'MenuPublic');
 
+// Page d'accueil publique (vitrine) et pages d'information : chargées seulement pour un visiteur, jamais lors d'un scan.
+const Vitrine = lazy(() => import('./vitrine/Vitrine.jsx'));
+const PageInfo = lazy(() => import('./vitrine/PagesInfo.jsx'));
+// Routes de la vitrine (gardées ici pour ne pas charger la vitrine afin de les connaître).
+export const ROUTES_VITRINE = ['', 'decouvrir', 'fonctionnalites', 'createur', 'statistiques', 'solutions', 'tarifs', 'faq', 'parcours'];
+export const ROUTES_INFO = ['demande-acces', 'contact', 'conditions', 'confidentialite'];
+// Une session Supabase est peut-être gardée dans ce navigateur (clé « sb-…-auth-token ») : on attend alors la base
+// avant de choisir entre la vitrine et l'espace, pour ne pas montrer la vitrine une seconde à une personne connectée.
+export function sessionProbable(stockage = typeof window !== 'undefined' ? window.localStorage : null) {
+  try {
+    for (let i = 0; i < (stockage?.length ?? 0); i += 1) if (/^sb-.+-auth-token$/.test(stockage.key(i) ?? '')) return true;
+  } catch {
+    return true;
+  }
+  return false;
+}
+const enAttente = <div className="ecran-centre qp-public"><Chargement texte="Ouverture de QR Point…" /></div>;
+
 const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
 const Tableau = lazy(() => import('./Tableau.jsx'));
 const Avis = lazy(() => import('./Avis.jsx'));
@@ -105,7 +123,13 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
     setEtape('connexion');
   }, [donnees]);
 
-  if (etape === 'demarrage') return <div className="ecran-centre qp-public"><Chargement texte="Ouverture de QR Point…" /></div>;
+  // Un visiteur sans session voit la vitrine tout de suite, sans attendre la connexion à la base.
+  const [routeDebut] = route.split('/');
+  if (etape === 'demarrage' && ROUTES_INFO.includes(routeDebut)) return <Suspense fallback={enAttente}><PageInfo page={routeDebut} /></Suspense>;
+  if (etape === 'demarrage' && ROUTES_VITRINE.includes(routeDebut) && !sessionProbable()) {
+    return <Suspense fallback={enAttente}><Vitrine section={routeDebut} /></Suspense>;
+  }
+  if (etape === 'demarrage') return enAttente;
   if (etape === 'erreur') return <div className="ecran-centre"><Erreur message={erreur} /></div>;
 
   // Pages des clients (sans compte) : mêmes adresses que sur la plateforme.
@@ -113,6 +137,13 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   if (publique === 'q' && cle) return <QrPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'avis' && cle) return <AvisPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'menu' && cle) return <MenuPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
+
+  // Pages d'information (demande d'accès, contact, conditions, confidentialité) : ouvertes à tous.
+  if (ROUTES_INFO.includes(publique)) return <Suspense fallback={enAttente}><PageInfo page={publique} /></Suspense>;
+  // Vitrine : un visiteur sans session arrive sur la page d'accueil ; « #/decouvrir » l'ouvre aussi une fois connecté.
+  if ((etape === 'connexion' && ROUTES_VITRINE.includes(publique)) || publique === 'decouvrir') {
+    return <Suspense fallback={enAttente}><Vitrine section={publique} connecte={etape !== 'connexion'} /></Suspense>;
+  }
 
   if (etape === 'connexion') return <Connexion donnees={donnees} message={message || erreur} onConnecte={() => { setErreur(''); chargerContexte(donnees); }} />;
   if (etape === 'mot-de-passe') return <NouveauMotDePasse donnees={donnees} premiere={!recuperation} onFait={() => { setRecuperation(false); recharger(); }} onDeconnexion={deconnecter} />;
