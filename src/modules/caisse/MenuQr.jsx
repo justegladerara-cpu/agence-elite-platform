@@ -11,16 +11,18 @@ export { ImageQr };
 
 // Logo au centre des QR codes des tables (facultatif) ; le style vient du « style par défaut » (écran QR codes).
 // Migration 20261017000139.
-export function ReglagesApparenceQr({ menu, apparence, onChanger, enCours, naviguer }) {
+// sansTables (QR Point) : pas de « QR codes des tables », et le logo se change dans Réglages › Mon établissement.
+export function ReglagesApparenceQr({ menu, apparence, onChanger, enCours, naviguer, sansTables = false }) {
+  const ou = sansTables ? 'Réglages › Mon établissement' : 'Paramètres › Entreprise';
   return (
     <div className="formulaire">
       <label className="case-grande">
         <input type="checkbox" checked={Boolean(menu.qr_logo) && Boolean(apparence.logo)} disabled={enCours || !apparence.logo}
           onChange={(e) => onChanger({ logo: e.target.checked })} />
-        <span><strong>Logo au centre des QR codes des tables</strong>
+        <span><strong>{sansTables ? 'Logo au centre des QR codes' : 'Logo au centre des QR codes des tables'}</strong>
           <small className="bloc texte-doux">
-            {apparence.logoAbsent ? 'Ajoutez d’abord votre logo dans Paramètres › Entreprise.'
-              : apparence.logoIllisible ? 'Votre logo n’a pas pu être lu : renvoyez-le dans Paramètres › Entreprise.'
+            {apparence.logoAbsent ? `Ajoutez d’abord votre logo dans ${ou}.`
+              : apparence.logoIllisible ? `Votre logo n’a pas pu être lu : renvoyez-le dans ${ou}.`
                 : 'Facultatif. Le QR code devient plus résistant pour garder sa lecture avec le logo.'}
           </small>
         </span>

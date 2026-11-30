@@ -217,8 +217,17 @@ function ChampsContenu({ type, contenu, setContenu, url, setUrl }) {
   return null;
 }
 
+// Types de QR code proposés à la création. QR Point : pas de « Menu » (il montre les articles, catalogue fermé ; la base
+// le refuse aussi). Ailleurs : tous les types, comme avant.
+export function typesQrProposes(solutionId) {
+  return Object.entries(TYPES_QR).filter(([id]) => !(solutionId === 'qrpoint' && id === 'menu'));
+}
+
 function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer, onFait, onStyleDefaut }) {
   const { api, etablissement } = useEspace();
+  // QR Point : pas de menu tiré des articles (catalogue fermé), et le logo se change dans Réglages.
+  const qrPoint = etablissement.solution_id === 'qrpoint';
+  const typesProposes = typesQrProposes(etablissement.solution_id);
   const depart = qr ?? modele;
   const [nom, setNom] = useState(qr ? qr.nom : modele ? `${modele.nom} (copie)`.slice(0, 60) : '');
   const [type, setType] = useState(depart?.type ?? 'lien');
@@ -276,7 +285,7 @@ function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer
           {!qr && (
             <Champ libelle="Type de QR code">
               <select value={type} onChange={(e) => { setType(e.target.value); setContenu({}); }}>
-                {Object.entries(TYPES_QR).map(([id, t]) => <option key={id} value={id}>{t.libelle} — {t.detail}</option>)}
+                {typesProposes.map(([id, t]) => <option key={id} value={id}>{t.libelle} — {t.detail}</option>)}
               </select>
             </Champ>
           )}
@@ -287,7 +296,7 @@ function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer
           <label className="case-grande">
             <input type="checkbox" checked={avecLogo && Boolean(apparence.logo)} disabled={!apparence.logo} onChange={(e) => setAvecLogo(e.target.checked)} />
             <span><strong>Logo au centre</strong>
-              <small className="bloc texte-doux">{apparence.logo ? 'Facultatif.' : 'Ajoutez d’abord votre logo dans Paramètres › Entreprise.'}</small>
+              <small className="bloc texte-doux">{apparence.logo ? 'Facultatif.' : `Ajoutez d’abord votre logo dans ${qrPoint ? 'Réglages › Mon établissement' : 'Paramètres › Entreprise'}.`}</small>
             </span>
           </label>
           <EditeurStyle style={style} onChange={setStyle} couleurEtablissement={apparence.couleur} plus={plus} />
@@ -336,18 +345,18 @@ function FormulaireQr({ qr, modele, apparence, styleDefaut, menuAllume, onFermer
 }
 
 // Style par défaut de l'établissement : repris par les QR codes des tables et les nouveaux QR codes.
-function StyleParDefaut({ menu, apparence, onEnregistrer, onLogo, enCours, naviguer }) {
+function StyleParDefaut({ menu, apparence, onEnregistrer, onLogo, enCours, naviguer, sansTables = false }) {
   const [style, setStyle] = useState(() => normaliserStyle(menu.qr_style));
   const logo = menu.qr_logo ? apparence.logo : null;
   const texte = lienQr(APERCU);
   return (
-    <Section titre="Style par défaut" sousTitre="Repris par les QR codes des tables et par vos prochains QR codes. Chaque QR code garde ensuite son propre style.">
+    <Section titre="Style par défaut" sousTitre={sansTables ? 'Repris par vos prochains QR codes. Chaque QR code garde ensuite son propre style.' : 'Repris par les QR codes des tables et par vos prochains QR codes. Chaque QR code garde ensuite son propre style.'}>
       <div className="formulaire-qr">
         <div className="formulaire">
-          <ReglagesApparenceQr menu={menu} apparence={apparence} onChanger={onLogo} enCours={enCours} />
+          <ReglagesApparenceQr menu={menu} apparence={apparence} onChanger={onLogo} enCours={enCours} sansTables={sansTables} />
           <EditeurStyle style={style} onChange={setStyle} couleurEtablissement={apparence.couleur} plus />
           <div className="actions">
-            <Bouton onClick={() => naviguer('menu-qr')}>Voir les QR codes des tables</Bouton>
+            {!sansTables && <Bouton onClick={() => naviguer('menu-qr')}>Voir les QR codes des tables</Bouton>}
             <Bouton variante="principal" chargement={enCours} onClick={() => onEnregistrer(style)}>Enregistrer le style par défaut</Bouton>
           </div>
         </div>
@@ -524,16 +533,20 @@ function StatsQr({ codes, filtre, setFiltre }) {
   );
 }
 
-export default function QrCodes({ naviguer, sousRoute, integre = false }) {
+// QR Point (src/qrpoint/) : « vue » montre un seul onglet sans la barre d'onglets ; « sansTables » cache les liens vers les
+// QR codes des tables (absents de QR Point). Sans ces deux options, l'écran reste exactement le même.
+export default function QrCodes({ naviguer, sousRoute, integre = false, vue = null, sansTables = false }) {
   const { api, etablissement, notifier } = useEspace();
   const etab = etablissement.id;
   const apparence = useApparenceQr();
-  const [onglet, setOnglet] = useState(() => {
-    const vue = lireParametres().get('vue') ?? lireRoute().split('/')[1];
-    return ['stats', 'style', 'inscrits'].includes(vue) ? vue : 'codes';
+  const [ongletChoisi, setOnglet] = useState(() => {
+    const v = lireParametres().get('vue') ?? lireRoute().split('/')[1];
+    return ['stats', 'style', 'inscrits'].includes(v) ? v : 'codes';
   });
-  const [filtre, setFiltre] = useState('');
-  const [formulaire, setFormulaire] = useState(null);
+  const onglet = vue ?? ongletChoisi;
+  const [filtre, setFiltre] = useState(() => (vue === 'stats' && lireParametres().get('qr') ? `qr:${lireParametres().get('qr')}` : ''));
+  // « ?nouveau=1 » (bouton « Créer mon premier QR code » de QR Point) : le formulaire s'ouvre tout de suite.
+  const [formulaire, setFormulaire] = useState(() => ((vue ?? 'codes') === 'codes' && lireParametres().get('nouveau') === '1' ? {} : null));
   const [imprime, setImprime] = useState(null);
   const [taillePng, setTaillePng] = useState(1024);
   const [erreurAction, setErreurAction] = useState('');
@@ -627,14 +640,14 @@ export default function QrCodes({ naviguer, sousRoute, integre = false }) {
           </BandeauNouveau>
         </>
       )}
-      {integre && (
+      {integre && onglet === 'codes' && (
         <div className="xp-entete">
           <span />
           <Bouton variante="principal" icone="plus" onClick={() => setFormulaire({})}>Nouveau QR code</Bouton>
         </div>
       )}
       <Erreur message={erreurAction} />
-      <Tabs onglets={[['codes', 'Mes QR codes', codes.length], ['stats', 'Statistiques des scans'], ['inscrits', 'Clients inscrits'], ['style', 'Style par défaut']]} actif={onglet} onChange={setOnglet} />
+      {!vue && <Tabs onglets={[['codes', 'Mes QR codes', codes.length], ['stats', 'Statistiques des scans'], ['inscrits', 'Clients inscrits'], ['style', 'Style par défaut']]} actif={onglet} onChange={setOnglet} />}
       {onglet === 'codes' && (
         <Section titre="Mes QR codes" sousTitre="Chaque scan passe par votre site : il est compté, puis le client arrive sur la bonne page. Un QR code ne se supprime pas : désactivez-le."
           action={codes.length > 0 && (
@@ -676,7 +689,7 @@ export default function QrCodes({ naviguer, sousRoute, integre = false }) {
                     <div className="tuile-qr-actions">
                       <button type="button" className="tuile-qr-action" onClick={() => setFormulaire({ qr: q })}><Icone nom="crayon" taille={16} /> Modifier</button>
                       {q.type !== 'wifi' && <button type="button" className="tuile-qr-action" onClick={() => naviguer(`qr-codes/page/${q.id}`)}><Icone nom="telephone" taille={16} /> Page mobile</button>}
-                      {q.type !== 'wifi' && <button type="button" className="tuile-qr-action" onClick={() => { setFiltre(`qr:${q.id}`); setOnglet('stats'); }}><Icone nom="graphique" taille={16} /> Statistiques</button>}
+                      {q.type !== 'wifi' && <button type="button" className="tuile-qr-action" onClick={() => { if (vue) { naviguer(`statistiques?qr=${q.id}`); return; } setFiltre(`qr:${q.id}`); setOnglet('stats'); }}><Icone nom="graphique" taille={16} /> Statistiques</button>}
                       {q.type !== 'wifi' && <button type="button" className="tuile-qr-action" onClick={() => copier(contenuQr(q))}><Icone nom="lien" taille={16} /> Copier le lien</button>}
                       <button type="button" className="tuile-qr-action" onClick={() => setFormulaire({ modele: q })}><Icone nom="copier" taille={16} /> Dupliquer</button>
                       <button type="button" className={`tuile-qr-action ${q.actif ? 'attention' : 'bon'}`} onClick={() => action(() => api.rpc('enregistrer_qr_code', { p_etablissement_id: etab, p: { id: q.id, actif: !q.actif } }),
@@ -701,7 +714,7 @@ export default function QrCodes({ naviguer, sousRoute, integre = false }) {
       {onglet === 'stats' && <StatsQr codes={stats.codes} filtre={filtre} setFiltre={setFiltre} />}
       {onglet === 'inscrits' && <ClientsInscrits codes={codes} />}
       {onglet === 'style' && (
-        <StyleParDefaut menu={menu} apparence={apparence} enCours={enCours} naviguer={naviguer}
+        <StyleParDefaut menu={menu} apparence={apparence} enCours={enCours} naviguer={naviguer} sansTables={sansTables}
           onLogo={(c) => reglerApparence(c)} onEnregistrer={(style) => reglerApparence({ style }, 'Style par défaut enregistré')} />
       )}
       {imprime && (

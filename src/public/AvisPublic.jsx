@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Bouton, Erreur } from '../ui/composants.jsx';
+import { SignatureQrPoint, useSignatureQrPoint } from '../qrpoint/Signature.jsx';
 
 // Boîte à suggestions (#/avis/<jeton du QR « Menu The Dream »>) : sans compte, sans nom, sans numéro.
 // Rien ne suit le client (loi congolaise 29-2019 sur les données personnelles) : une note, des sujets, un mot.
@@ -13,6 +14,7 @@ export function AvisPublic({ donnees, jeton }) {
   const [site, setSite] = useState('');
   const [etat, setEtat] = useState('');
   const [erreur, setErreur] = useState('');
+  const signature = useSignatureQrPoint(donnees, jeton);
   const basculer = (s) => setSujets((l) => (l.includes(s) ? l.filter((x) => x !== s) : l.length >= 6 ? l : [...l, s]));
   const envoyer = async (e) => {
     e.preventDefault();
@@ -34,6 +36,7 @@ export function AvisPublic({ donnees, jeton }) {
         <div className="connexion-carte xp-avis-public" role="status">
           <h1>Merci !</h1>
           <p className="texte-doux">Votre avis est bien arrivé. Il aide l’équipe à faire encore mieux.</p>
+          <SignatureQrPoint visible={signature} />
         </div>
       </div>
     );
@@ -59,6 +62,7 @@ export function AvisPublic({ donnees, jeton }) {
         <input className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" value={site} onChange={(e) => setSite(e.target.value)} name="site" />
         <Erreur message={erreur} />
         <Bouton type="submit" variante="principal" chargement={etat === 'envoi'}>Envoyer mon avis</Bouton>
+        <SignatureQrPoint visible={signature} />
       </form>
     </div>
   );

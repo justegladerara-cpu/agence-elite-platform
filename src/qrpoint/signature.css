@@ -1,0 +1,16 @@
+/* Signature QR Point sur les pages publiques : toujours sous une classe, jamais de règle globale. */
+.signature-qrpoint {
+  margin: 28px auto 12px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.signature-qrpoint a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.signature-qrpoint a:hover { opacity: 1; text-decoration: underline; }
+.signature-qrpoint .logo-qrpoint { width: auto; height: 14px; object-fit: contain; flex: none; }

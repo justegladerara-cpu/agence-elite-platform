@@ -1,0 +1,343 @@
+/* QR Point : identité visuelle à part. Couleurs tirées du logo officiel (encre #1e014b, violet #4c02b9 → #6603ba,
+   magenta #ae02eb). Tout est sous .qp-app ou .qp-porte : rien ne touche la plateforme. Les écrans repris de la
+   plateforme suivent grâce aux variables redéfinies ici (une seule source : ces jetons). */
+.qp-app,
+.qp-porte {
+  --qp-violet: #5a17d0;
+  --qp-violet-fort: #4508b0;
+  --qp-violet-doux: #f1ebff;
+  --qp-magenta: #a614e3;
+  --qp-encre: #1c0b46;
+  --qp-ombre: 0 1px 2px rgba(28, 11, 70, 0.05), 0 6px 18px -10px rgba(28, 11, 70, 0.18);
+  --qp-ombre-forte: 0 18px 50px -20px rgba(69, 8, 176, 0.35);
+  --accent: var(--qp-violet);
+  --accent-fort: var(--qp-violet-fort);
+  --accent-doux: var(--qp-violet-doux);
+  --bleu-doux: var(--qp-violet-doux);
+  /* Dégradé des boutons (défini sur :root à partir du bleu de la plateforme) : refait ici en violet. */
+  --accent-2: #8a3cf0;
+  --accent-3: #4508b0;
+  --degrade-marque: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 55%, var(--accent-3) 100%);
+  --anneau: color-mix(in srgb, var(--qp-encre) 9%, transparent);
+  --anneau-fort: color-mix(in srgb, var(--qp-encre) 14%, transparent);
+  --fond: #f7f5fc;
+  --surface: #ffffff;
+  --surface-douce: #faf9ff;
+  --surface-survol: #f3f0ff;
+  --bordure: #e8e3f5;
+  --bordure-forte: #d2c8ec;
+  --texte: var(--qp-encre);
+  --texte-doux: #5d5680;
+  --rayon: 14px;
+  --rayon-grand: 20px;
+  color: var(--texte);
+  background: var(--fond);
+  font-family: var(--police);
+}
+
+/* ---------- Coquille ---------- */
+.qp-app {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100vh;
+  transition: grid-template-columns 0.18s ease;
+}
+.qp-app.menu-reduit { grid-template-columns: 76px minmax(0, 1fr); }
+.qp-menu {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 14px;
+  background: #fff;
+  border-right: 1px solid var(--bordure);
+  overflow-y: auto;
+}
+.qp-marque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.qp-marque .logo-qrpoint { display: block; width: auto; max-width: 100%; object-fit: contain; flex: none; }
+.qp-tete-menu { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px 0 4px; }
+.qp-tete-menu .qp-marque { flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.qp-tete-menu small { color: var(--texte-doux); font-size: 11px; padding-left: 2px; white-space: nowrap; }
+.qp-reduire {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border: 1px solid var(--bordure); border-radius: 9px; background: #fff; color: var(--texte-doux); cursor: pointer;
+}
+.qp-reduire:hover { color: var(--qp-violet); border-color: var(--bordure-forte); }
+.qp-reduire:focus-visible, .qp-liens button:focus-visible, .qp-ajout:focus-visible, .qp-burger:focus-visible {
+  outline: 2px solid var(--qp-violet); outline-offset: 2px;
+}
+/* Menu réduit (ordinateur) : seulement le symbole et les icônes, le nom apparaît au survol. */
+.qp-app.menu-reduit .qp-menu { padding: 18px 10px; align-items: center; }
+.qp-app.menu-reduit .qp-tete-menu { flex-direction: column; padding: 0; }
+.qp-app.menu-reduit .qp-tete-menu small,
+.qp-app.menu-reduit .qp-etablissement,
+.qp-app.menu-reduit .qp-libelle,
+.qp-app.menu-reduit .qp-compte-nom { display: none; }
+.qp-app.menu-reduit .qp-liens button,
+.qp-app.menu-reduit .qp-ajout { justify-content: center; padding: 10px; width: 48px; }
+.qp-app.menu-reduit .qp-compte { align-items: center; }
+.qp-app.menu-reduit .qp-compte .lien { font-size: 12px; text-align: center; }
+.qp-etablissement {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--qp-violet-doux);
+}
+.qp-etablissement span { font-size: 12px; color: var(--texte-doux); }
+.qp-etablissement select {
+  border: 1px solid var(--bordure-forte);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+}
+.qp-liens { display: flex; flex-direction: column; gap: 2px; }
+.qp-liens button,
+.qp-ajout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.qp-liens button:hover,
+.qp-ajout:hover { background: var(--surface-survol); }
+.qp-liens button.actif { background: var(--degrade-marque); color: #fff; box-shadow: 0 6px 14px -8px rgba(69, 8, 176, 0.7); }
+.qp-liens button .icone, .qp-ajout .icone { flex: none; }
+.qp-ajout { color: var(--qp-violet); margin-top: 4px; }
+.qp-compte {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bordure);
+  font-size: 13px;
+}
+.qp-compte-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.qp-compte .lien { text-align: left; }
+.qp-contenu {
+  min-width: 0;
+  padding: 28px clamp(16px, 3vw, 40px) 48px;
+  max-width: 1280px;
+  width: 100%;
+}
+.qp-entete { margin-bottom: 20px; }
+.qp-entete h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+.qp-entete p { margin: 4px 0 0; color: var(--texte-doux); }
+.qp-barre-mobile,
+.qp-voile { display: none; }
+
+/* ---------- Cartes et blocs ---------- */
+.qp-carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  padding: 20px;
+  box-shadow: var(--qp-ombre);
+  min-width: 0;
+}
+.qp-carte h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.qp-carte h2 small { color: var(--texte-doux); font-weight: 500; font-size: 13px; }
+.qp-carte h3 { font-size: 14px; margin: 18px 0 8px; }
+.qp-etroite { max-width: 560px; }
+.qp-tableau,
+.qp-avis-page,
+.qp-reglages,
+.qp-pages { display: flex; flex-direction: column; gap: 18px; }
+.qp-deux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.qp-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.qp-app .grille-stats { margin: 0; }
+.qp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.qp-app .page-integree { padding: 0; }
+
+.qp-barres { display: flex; flex-direction: column; gap: 10px; }
+.qp-barre { display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 10px; font-size: 14px; }
+.qp-barre strong { text-align: right; }
+.qp-barre-fond { height: 10px; border-radius: 99px; background: var(--qp-violet-doux); overflow: hidden; }
+.qp-barre-fond > span { display: block; height: 100%; border-radius: 99px; background: var(--qp-violet); }
+.qp-barre-fond > span.n1, .qp-barre-fond > span.n2 { background: #e0475b; }
+.qp-barre-fond > span.n3 { background: #f2a33a; }
+
+.qp-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.qp-top li { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; column-gap: 8px; }
+.qp-top li .lien { text-align: left; font-weight: 600; }
+.qp-top li small { grid-column: 1; color: var(--texte-doux); }
+.qp-top li strong { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 18px; color: var(--qp-violet); }
+.qp-bref { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.qp-bref strong { color: var(--qp-violet); font-size: 18px; margin-right: 4px; }
+
+.qp-avis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.qp-avis li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--bordure); }
+.qp-avis li:first-child { border-top: 0; }
+.qp-avis li > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.qp-avis li small { color: var(--texte-doux); }
+.qp-avis li.lue { opacity: 0.7; }
+.qp-note { flex: none; min-width: 48px; text-align: center; padding: 4px 8px; border-radius: 99px; font-weight: 700; font-size: 13px; background: #e5f7ee; color: #0a7a48; }
+.qp-note.n3 { background: #fff3df; color: #a35d00; }
+.qp-note.n1, .qp-note.n2 { background: #fde8eb; color: #b42335; }
+.qp-segments { display: inline-flex; background: var(--qp-violet-doux); border-radius: 99px; padding: 3px; }
+.qp-segments button { border: 0; background: transparent; padding: 6px 12px; border-radius: 99px; font: inherit; font-size: 13px; cursor: pointer; color: var(--texte); }
+.qp-segments button.actif { background: #fff; color: var(--qp-violet); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.qp-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.qp-puce { padding: 4px 10px; border-radius: 99px; background: var(--qp-violet-doux); font-size: 13px; }
+
+.qp-lien-avis { display: grid; grid-template-columns: 160px 1fr; gap: 18px; align-items: start; }
+.qp-qr-blanc { background: #fff; border: 1px solid var(--bordure); border-radius: 14px; padding: 10px; }
+.qp-qr-blanc svg, .qp-qr-blanc img, .qp-qr-blanc canvas { width: 100%; height: auto; display: block; }
+.qp-lien { display: block; padding: 8px 10px; border-radius: 8px; background: var(--surface-douce); border: 1px dashed var(--bordure-forte); font-size: 12px; overflow-wrap: anywhere; }
+
+.qp-grille-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.qp-page { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: center; }
+.qp-page.inactive { opacity: 0.65; }
+.qp-telephone { padding: 10px; border-radius: 18px; background: var(--qp-encre); }
+.qp-page-corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.qp-page-corps small { color: var(--texte-doux); }
+.qp-etat { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #eceaf3; color: var(--texte-doux); }
+.qp-etat.allume { background: #e5f7ee; color: #0a7a48; }
+
+.qp-infos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; }
+.qp-infos dt { color: var(--texte-doux); }
+.qp-infos dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.qp-apropos { text-align: center; }
+
+.qp-bienvenue { max-width: 680px; }
+.qp-bienvenue h2 { font-size: 22px; }
+.qp-etapes { margin: 16px 0 20px; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.qp-etapes li strong { display: block; }
+.qp-etapes li span { color: var(--texte-doux); }
+
+/* ---------- Porte d'entrée (connexion, inscription) ---------- */
+.qp-porte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+/* Le logo a un « QR » couleur encre : il reste toujours sur un fond clair pour bien se lire. */
+.qp-porte-gauche {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+  padding: 48px clamp(24px, 5vw, 72px);
+  color: var(--qp-encre);
+  background:
+    radial-gradient(circle at 85% 12%, rgba(166, 20, 227, 0.14) 0, transparent 42%),
+    radial-gradient(circle at 10% 90%, rgba(90, 23, 208, 0.14) 0, transparent 45%),
+    linear-gradient(160deg, #ffffff 0%, #f3edff 100%);
+  border-right: 1px solid var(--bordure);
+}
+.qp-porte-gauche .logo-qrpoint { align-self: flex-start; }
+.qp-porte-gauche h2 { margin: 0; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -0.02em; max-width: 30ch; }
+.qp-porte-gauche ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.qp-porte-gauche li { display: flex; gap: 10px; align-items: flex-start; }
+.qp-porte-gauche li .icone { flex: none; color: var(--qp-violet); margin-top: 2px; }
+.qp-porte-gauche small { color: var(--texte-doux); }
+.qp-porte-droite { display: flex; align-items: center; justify-content: center; padding: 32px 16px; background: var(--fond); }
+.qp-porte-carte { background: #fff; border: 1px solid var(--bordure); border-radius: 22px; padding: 28px clamp(18px, 4vw, 32px); box-shadow: var(--qp-ombre-forte); }
+.qp-porte-carte { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+.qp-porte-carte h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+.qp-porte-carte p { margin: 0; }
+.qp-porte-carte .formulaire { display: flex; flex-direction: column; gap: 12px; }
+.qp-porte-carte .lien { align-self: center; }
+.qp-porte .mobile-seul { display: none; }
+.qp-porte-carte .qp-marque { justify-content: center; margin-bottom: 4px; }
+.qp-bascule { display: grid; grid-template-columns: 1fr 1fr; background: var(--qp-violet-doux); border-radius: 12px; padding: 4px; }
+.qp-bascule button { border: 0; background: transparent; padding: 9px; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; color: var(--texte-doux); }
+.qp-bascule button.actif { background: #fff; color: var(--qp-violet); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.qp-info { padding: 10px 12px; border-radius: 10px; background: var(--qp-violet-doux); font-size: 14px; }
+.qp-demo { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--bordure); }
+.qp-demo-liste { display: flex; flex-wrap: wrap; gap: 6px; }
+.qp-demo-liste button { border: 1px solid var(--bordure-forte); background: #fff; border-radius: 99px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+
+/* ---------- Téléphone et tablette ---------- */
+@media (max-width: 1100px) {
+  .qp-trois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .qp-app, .qp-app.menu-reduit { grid-template-columns: minmax(0, 1fr); }
+  .qp-reduire { display: none; }
+  .qp-app.menu-reduit .qp-menu { padding: 20px 14px; align-items: stretch; }
+  .qp-app.menu-reduit .qp-tete-menu { flex-direction: row; }
+  .qp-app.menu-reduit .qp-tete-menu small, .qp-app.menu-reduit .qp-libelle, .qp-app.menu-reduit .qp-compte-nom { display: initial; }
+  .qp-app.menu-reduit .qp-etablissement { display: flex; }
+  .qp-app.menu-reduit .qp-liens button, .qp-app.menu-reduit .qp-ajout { justify-content: flex-start; width: 100%; padding: 10px 12px; }
+  .qp-barre-mobile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 10px 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .qp-burger { border: 0; background: var(--qp-violet-doux); border-radius: 10px; padding: 8px; color: var(--qp-violet); cursor: pointer; display: inline-flex; }
+  .qp-menu {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    top: 0;
+    width: min(290px, 86vw);
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: 0 0 40px rgba(22, 18, 58, 0.2);
+  }
+  .qp-app.menu-ouvert .qp-menu { transform: none; }
+  .qp-app.menu-ouvert .qp-voile { display: block; position: fixed; inset: 0; z-index: 40; border: 0; background: rgba(22, 18, 58, 0.35); }
+  .qp-contenu { padding: 18px 16px 40px; }
+  .qp-entete h1 { font-size: 23px; }
+  .qp-deux, .qp-trois { grid-template-columns: minmax(0, 1fr); }
+  .qp-lien-avis { grid-template-columns: minmax(0, 1fr); }
+  .qp-lien-avis .qp-qr-blanc { max-width: 200px; }
+  .qp-porte { grid-template-columns: minmax(0, 1fr); }
+  .qp-porte-gauche { display: none; }
+  .qp-porte .mobile-seul { display: flex; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qp-menu, .qp-app { transition: none; }
+}
+
+/* Corrections d'affichage : QR code contenu dans sa carte, aperçu du logo. */
+.qp-qr-blanc .image-qr { width: 100%; height: auto; aspect-ratio: 1; }
+.qp-qr-blanc .image-qr svg { width: 100%; height: 100%; display: block; }
+.qp-telephone { overflow: hidden; }
+.qp-logo-apercu { max-width: 96px; max-height: 96px; border-radius: 12px; border: 1px solid var(--bordure); padding: 6px; background: #fff; }
+
+/* Connexion sans inscription libre, page « Sécurisez votre compte » (2026-11-30). */
+.qp-mdp { display: flex; gap: 6px; align-items: stretch; }
+.qp-mdp input { flex: 1; min-width: 0; }
+.qp-voir { flex: none; border: 1px solid var(--bordure-forte); background: #fff; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 13px; color: var(--qp-violet); cursor: pointer; }
+.qp-voir:focus-visible { outline: 2px solid var(--qp-violet); outline-offset: 2px; }
+.qp-acces-note { margin: 0; text-align: center; font-size: 14px; color: var(--texte-doux); }
+.qp-acces { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--qp-violet-doux); }
+.qp-acces p { margin: 0; }
+.qp-force { display: flex; align-items: center; gap: 10px; margin-top: -4px; }
+.qp-force-barre { flex: 1; height: 6px; border-radius: 99px; background: var(--bordure); overflow: hidden; }
+.qp-force-barre span { display: block; height: 100%; border-radius: 99px; width: 33%; background: #e0475b; transition: width 0.2s ease; }
+.qp-force.n2 .qp-force-barre span { width: 66%; background: #f2a33a; }
+.qp-force.n3 .qp-force-barre span { width: 100%; background: #12a05c; }
+.qp-force small { min-width: 64px; text-align: right; color: var(--texte-doux); }

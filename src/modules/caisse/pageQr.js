@@ -7,6 +7,8 @@ export const TYPES_BLOCS = {
   texte: { libelle: 'Texte', detail: 'Horaires, adresse, une annonce…' },
   bouton: { libelle: 'Bouton', detail: 'Instagram, WhatsApp, appel, lien…' },
   menu: { libelle: 'Menu', detail: 'Vos articles et leurs prix' },
+  // Liste écrite à la main (QR Point, 2026-11-30) : tarifs, services, menu… sans catalogue d'articles.
+  liste: { libelle: 'Liste avec prix', detail: 'Tarifs, services, menu écrit à la main' },
   formulaire: { libelle: 'Inscription des clients', detail: 'Nom, prénom, WhatsApp… pour vos offres' },
   reseaux: { libelle: 'Réseaux sociaux', detail: 'Instagram, Facebook, TikTok…' },
   wifi: { libelle: 'Code Wi-Fi', detail: 'Nom du Wi-Fi et mot de passe' },
@@ -40,16 +42,25 @@ export function nouveauBloc(type) {
     case 'formulaire': return { type, titre: 'Recevez nos offres', texte: 'Laissez votre numéro : nous vous prévenons des soirées et promotions.', bouton: 'Je m’inscris', merci: 'Merci ! À très bientôt.', email: false, anniversaire: true, message: false };
     case 'reseaux': return { type, titre: 'Suivez-nous' };
     case 'wifi': return { type, titre: 'Notre Wi-Fi', reseau: '', mot_de_passe: '' };
+    case 'liste': return { type, titre: 'Nos tarifs', sections: [{ titre: '', lignes: [{ nom: '', prix: '', detail: '' }] }] };
     default: return null;
   }
 }
 
 // Première page proposée : en-tête, bouton vers la destination actuelle du QR code, menu, inscription.
-export function pageDeDepart(qr, nomEtablissement = '') {
+// sansArticles (QR Point) : une liste écrite à la main à la place du menu tiré des articles.
+export function pageDeDepart(qr, nomEtablissement = '', { sansArticles = false } = {}) {
   const blocs = [{ ...nouveauBloc('entete'), titre: nomEtablissement ? `Bienvenue chez ${nomEtablissement}` : 'Bienvenue !' }];
   if (qr?.type && !['menu', 'wifi'].includes(qr.type)) blocs.push({ type: 'bouton', libelle: qr.nom || 'Ouvrir', action: 'destination' });
-  blocs.push(nouveauBloc('menu'), nouveauBloc('formulaire'));
+  blocs.push(nouveauBloc(sansArticles ? 'liste' : 'menu'), nouveauBloc('formulaire'));
   return blocs;
+}
+
+// Bloc « liste » prêt à afficher : parties et lignes sans nom ignorées.
+export function partiesListe(bloc) {
+  return (Array.isArray(bloc?.sections) ? bloc.sections : [])
+    .map((s) => ({ titre: String(s?.titre ?? '').trim(), lignes: (Array.isArray(s?.lignes) ? s.lignes : []).filter((l) => String(l?.nom ?? '').trim()) }))
+    .filter((s) => s.lignes.length);
 }
 
 export function deplacer(blocs, i, sens) {

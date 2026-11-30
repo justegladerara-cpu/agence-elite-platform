@@ -18,6 +18,7 @@ trap '$cli stop --workdir "$travail/cible" --no-backup >/dev/null 2>&1 || true; 
 mkdir -p "$travail/cible/supabase"
 sed -e 's/^project_id = .*/project_id = "verification-restauration"/' \
     -e 's/= 5432\([0-9]\)/= 5532\1/' \
+    -e 's/^\[inbucket\]/[local_smtp]/' \
     "$racine/supabase/config.toml" > "$travail/cible/supabase/config.toml"
 $cli db start --workdir "$travail/cible"
 cible_url="postgresql://postgres:postgres@127.0.0.1:55322/postgres"
