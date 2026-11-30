@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { formatMontant } from '../noyau/format.js';
 import { chercherMenu, lienBouton, liensReseaux, pictoRayon, rayonsMenu } from '../modules/caisse/pageQr.js';
 import './page-qr.css';
+import { SignatureQrPoint } from '../qrpoint/Signature.jsx';
 
 function Formulaire({ bloc, onEnvoyer, apercu }) {
   const [v, setV] = useState({ nom: '', telephone: '', email: '', anniversaire: '', message: '', site: '' });
@@ -225,6 +226,7 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
         }
         return null;
       })}
+      <SignatureQrPoint className="page-qr-signature" />
     </div>
   );
 }

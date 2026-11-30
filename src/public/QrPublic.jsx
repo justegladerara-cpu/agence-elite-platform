@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { destinationQr, identifiantVisiteur, texteVcard, typeAppareil } from '../noyau/qrContenus.js';
 import { Chargement } from '../ui/composants.jsx';
 import { PageQr } from './PageQr.jsx';
+import { SignatureQrPoint } from '../qrpoint/Signature.jsx';
 
 // Page d'un QR code suivi (#/q/<jeton>), ouverte en scannant, sans compte. La base compte le scan (ouvrir_qr_code :
 // QR code actif et dans ses dates seulement, aucune donnée personnelle) puis le client part vers la destination :
@@ -57,6 +58,7 @@ export function QrPublic({ donnees, jeton }) {
         <div className="connexion-carte" role="alert">
           <h1>QR code indisponible</h1>
           <p className="texte-doux">{erreur.replace(/\.?$/, '.')}</p>
+          <SignatureQrPoint />
         </div>
       </div>
     );

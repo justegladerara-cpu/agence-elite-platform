@@ -3,6 +3,7 @@ import { appliquerMarque } from '../noyau/marque.js';
 import { formatMontant } from '../noyau/format.js';
 import { identifiantVisiteur, typeAppareil } from '../noyau/qrContenus.js';
 import { Badge, Bouton, Champ, Chargement, Erreur } from '../ui/composants.jsx';
+import { SignatureQrPoint } from '../qrpoint/Signature.jsx';
 
 // Menu d'une table (#/menu/<jeton>), ouvert en scannant le QR code, sans compte. Consultation d'abord ; commande si
 // l'établissement l'a ouverte. Seules les fonctions publiques de la base sont appelées (menu_public, commander_par_qr,
@@ -195,6 +196,7 @@ export function MenuPublic({ donnees, jeton }) {
         </section>
       ))}
       {!menu.commande && <p className="texte-doux menu-pied">Pour commander, appelez un serveur.</p>}
+      <SignatureQrPoint />
       {menu.commande && nombre > 0 && !ouvrirPanier && (
         <div className="menu-barre-panier">
           <Bouton variante="principal" onClick={() => setOuvrirPanier(true)}>Voir ma commande · {nombre} · {montant(total)}</Bouton>

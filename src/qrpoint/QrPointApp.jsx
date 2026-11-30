@@ -1,0 +1,219 @@
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { demarrerDonnees } from '../noyau/donnees/index.js';
+import { FournisseurEspace, nomUtilisateur, useEspace } from '../noyau/espace.jsx';
+import { useRoute } from '../noyau/routes.js';
+import { Chargement, Erreur, Icone, Squelette } from '../ui/composants.jsx';
+import { Connexion, NouveauMotDePasse } from './Connexion.jsx';
+import { CreationEspace } from './CreationEspace.jsx';
+import { LogoQrPoint } from './Signature.jsx';
+import { contexteQrPoint, EDITEUR_QRPOINT, NOM_QRPOINT } from './marque.js';
+import './qrpoint.css';
+
+// QR Point : application autonome (marque, connexion, menu et tableau de bord à elle), construite sur les écrans QR
+// de la plateforme. Les pages des clients (#/q, #/avis, #/menu) restent les mêmes : un QR code déjà imprimé marche
+// sur les deux adresses.
+function pagePublique(charger, nom) {
+  const Page = lazy(() => charger().then((m) => ({ default: m[nom] })));
+  return function PagePublique(props) {
+    return <Suspense fallback={<div className="ecran-centre"><Chargement /></div>}><Page {...props} /></Suspense>;
+  };
+}
+const QrPublic = pagePublique(() => import('../public/QrPublic.jsx'), 'QrPublic');
+const AvisPublic = pagePublique(() => import('../public/AvisPublic.jsx'), 'AvisPublic');
+const MenuPublic = pagePublique(() => import('../public/MenuPublic.jsx'), 'MenuPublic');
+
+const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
+const Tableau = lazy(() => import('./Tableau.jsx'));
+const Avis = lazy(() => import('./Avis.jsx'));
+const PagesMobiles = lazy(() => import('./PagesMobiles.jsx'));
+const Reglages = lazy(() => import('./Reglages.jsx'));
+
+// Menu de QR Point : id de route, libellé, icône, titre et phrase d'aide de la page.
+export const PAGES_QRPOINT = [
+  { id: 'accueil', libelle: 'Accueil', icone: 'tableau', titre: 'Accueil', aide: 'Vos chiffres en un coup d’œil.' },
+  { id: 'qr-codes', libelle: 'Mes QR codes', icone: 'qr', titre: 'Mes QR codes', aide: 'Créez, changez, téléchargez et imprimez vos QR codes.' },
+  { id: 'pages-mobiles', libelle: 'Pages mobiles', icone: 'telephone', titre: 'Pages mobiles', aide: 'La page que le client voit sur son téléphone quand il scanne.' },
+  { id: 'statistiques', libelle: 'Statistiques', icone: 'graphique', titre: 'Statistiques des scans', aide: 'Combien de scans, quels jours, à quelle heure, sur quel appareil.' },
+  { id: 'avis-clients', libelle: 'Avis des clients', icone: 'etoile', titre: 'Avis des clients', aide: 'Les notes et les mots laissés par vos clients, sans nom ni numéro.' },
+  { id: 'inscrits', libelle: 'Clients inscrits', icone: 'contacts', titre: 'Clients inscrits', aide: 'Les clients qui ont laissé leurs coordonnées sur une page mobile.' },
+  { id: 'reglages', libelle: 'Réglages', icone: 'parametres', titre: 'Réglages', aide: 'Le style de vos QR codes, votre logo et votre compte.' },
+];
+
+export default function QrPointApp({ demarrer = demarrerDonnees }) {
+  const [donnees, setDonnees] = useState(null);
+  const [contexte, setContexte] = useState(null);
+  const [etape, setEtape] = useState('demarrage');
+  const [erreur, setErreur] = useState('');
+  const [message, setMessage] = useState('');
+  const [route] = useRoute();
+
+  useEffect(() => {
+    document.title = NOM_QRPOINT;
+    document.documentElement.dataset.produit = 'qrpoint';
+  }, []);
+
+  const chargerContexte = useCallback(async (source) => {
+    if (!source.utilisateur()) {
+      setEtape('connexion');
+      return;
+    }
+    try {
+      const resultat = await source.rpc('mon_contexte');
+      const reduit = contexteQrPoint(resultat);
+      setContexte(reduit);
+      setEtape(resultat.compte?.doit_changer_mot_de_passe ? 'mot-de-passe' : reduit.etablissements.length ? 'espace' : 'creation');
+    } catch (err) {
+      setErreur(err.message);
+      setEtape('connexion');
+    }
+  }, []);
+
+  useEffect(() => {
+    let arret;
+    demarrer()
+      .then(async (source) => {
+        if (!source) throw new Error('Aucune source de données configurée.');
+        setDonnees(source);
+        arret = source.surFinDeSession?.(() => {
+          setContexte(null);
+          setMessage('Votre session est terminée : reconnectez-vous.');
+          setEtape('connexion');
+        });
+        if (source.recuperation) {
+          setEtape('mot-de-passe');
+          return;
+        }
+        await chargerContexte(source);
+      })
+      .catch((err) => {
+        setErreur(err.message);
+        setEtape('erreur');
+      });
+    return () => arret?.();
+  }, [demarrer, chargerContexte]);
+
+  const recharger = useCallback(() => chargerContexte(donnees), [chargerContexte, donnees]);
+  const deconnecter = useCallback(async () => {
+    await donnees.deconnecter();
+    setContexte(null);
+    setMessage('');
+    setEtape('connexion');
+  }, [donnees]);
+
+  if (etape === 'demarrage') return <div className="ecran-centre qp-public"><Chargement texte="Ouverture de QR Point…" /></div>;
+  if (etape === 'erreur') return <div className="ecran-centre"><Erreur message={erreur} /></div>;
+
+  // Pages des clients (sans compte) : mêmes adresses que sur la plateforme.
+  const [publique, cle] = route.split('/');
+  if (publique === 'q' && cle) return <QrPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
+  if (publique === 'avis' && cle) return <AvisPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
+  if (publique === 'menu' && cle) return <MenuPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
+
+  if (etape === 'connexion') return <Connexion donnees={donnees} message={message || erreur} onConnecte={() => { setErreur(''); chargerContexte(donnees); }} />;
+  if (etape === 'mot-de-passe') return <NouveauMotDePasse donnees={donnees} onFait={recharger} onDeconnexion={deconnecter} />;
+  if (etape === 'creation') return <CreationEspace donnees={donnees} premiere onFait={recharger} onDeconnexion={deconnecter} />;
+  return (
+    <FournisseurEspace api={donnees} contexte={contexte} onRecharger={recharger} onDeconnexion={deconnecter}>
+      <Coquille />
+    </FournisseurEspace>
+  );
+}
+
+function Coquille() {
+  const { etablissement, etablissements, choisirEtablissement, utilisateur, deconnecter, api, recharger } = useEspace();
+  const [route, naviguer] = useRoute();
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const section = route.split('/')[0] || 'accueil';
+  const page = PAGES_QRPOINT.find((p) => p.id === section) ?? (section === 'nouvel-etablissement' ? null : PAGES_QRPOINT[0]);
+  const aller = (id) => {
+    setMenuOuvert(false);
+    naviguer(id);
+  };
+  useEffect(() => {
+    window.scrollTo?.(0, 0);
+  }, [section]);
+  // Le constructeur de page mobile s'ouvre en page entière depuis « Mes QR codes ».
+  const constructeur = section === 'qr-codes' && route.split('/')[1] === 'page';
+  let contenu;
+  if (section === 'nouvel-etablissement') {
+    contenu = <CreationEspace donnees={api} onFait={async () => { await recharger(); aller('accueil'); }} onAnnuler={() => aller('accueil')} />;
+  } else if (page.id === 'accueil') contenu = <Tableau naviguer={aller} />;
+  else if (page.id === 'qr-codes') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="codes" sansTables />;
+  else if (page.id === 'statistiques') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="stats" sansTables />;
+  else if (page.id === 'inscrits') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="inscrits" sansTables />;
+  else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;
+  else if (page.id === 'avis-clients') contenu = <Avis naviguer={aller} />;
+  else contenu = <Reglages naviguer={aller} />;
+
+  return (
+    <div className={`qp-app ${menuOuvert ? 'menu-ouvert' : ''}`}>
+      <header className="qp-barre-mobile">
+        <button type="button" className="qp-burger" aria-label="Ouvrir le menu" aria-expanded={menuOuvert} onClick={() => setMenuOuvert((x) => !x)}>
+          <Icone nom="menu" />
+        </button>
+        <span className="qp-marque"><LogoQrPoint taille={26} /> {NOM_QRPOINT}</span>
+      </header>
+      <nav className="qp-menu" aria-label="Menu QR Point">
+        <div className="qp-marque">
+          <LogoQrPoint taille={32} />
+          <span>
+            <strong>{NOM_QRPOINT}</strong>
+            <small>par {EDITEUR_QRPOINT}</small>
+          </span>
+        </div>
+        {etablissements.length > 1 ? (
+          <label className="qp-etablissement">
+            <span>Établissement</span>
+            <select value={etablissement.id} onChange={(e) => { choisirEtablissement(e.target.value); aller('accueil'); }}>
+              {etablissements.map((e) => <option key={e.id} value={e.id}>{e.nom}</option>)}
+            </select>
+          </label>
+        ) : (
+          <div className="qp-etablissement"><span>Établissement</span><strong>{etablissement.nom}</strong></div>
+        )}
+        <div className="qp-liens">
+          {PAGES_QRPOINT.map((p) => (
+            <button key={p.id} type="button" className={p.id === page?.id ? 'actif' : ''} aria-current={p.id === page?.id ? 'page' : undefined} onClick={() => aller(p.id)}>
+              <Icone nom={p.icone} /> {p.libelle}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="qp-ajout" onClick={() => aller('nouvel-etablissement')}>
+          <Icone nom="plus" /> Ajouter un établissement
+        </button>
+        <div className="qp-compte">
+          <span className="qp-compte-nom" title={utilisateur?.email}>{nomUtilisateur(utilisateur, '') || 'Mon compte'}</span>
+          <button type="button" className="lien" onClick={() => deconnecter()}>Se déconnecter</button>
+        </div>
+      </nav>
+      <button type="button" className="qp-voile" aria-label="Fermer le menu" tabIndex={-1} onClick={() => setMenuOuvert(false)} />
+      <main className="qp-contenu">
+        {page && !constructeur && (
+          <header className="qp-entete">
+            <h1>{page.titre}</h1>
+            <p>{page.aide}</p>
+          </header>
+        )}
+        <Suspense fallback={<Squelette lignes={6} />}>
+          <Garde key={`${etablissement.id}-${section}`}>{contenu}</Garde>
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+
+class Garde extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { erreur: null };
+  }
+
+  static getDerivedStateFromError(erreur) {
+    return { erreur };
+  }
+
+  render() {
+    if (!this.state.erreur) return this.props.children;
+    return <Erreur message={`Cette page a un problème : ${this.state.erreur.message}`} />;
+  }
+}

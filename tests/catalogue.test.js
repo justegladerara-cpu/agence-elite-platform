@@ -9,7 +9,7 @@ const MODULES_ATTENDUS = {
   restaurant_salle: 'actif', rh_conges: 'actif', rh_employes: 'actif', rh_presences: 'actif', site_web: 'actif', stock: 'actif', support_tickets: 'actif',
   tableau_de_bord: 'actif', ventes: 'actif',
 };
-const SOLUTIONS_ATTENDUES = { commerce: 'active', ecommerce: 'active', hotel: 'active', immobilier: 'active', restaurant: 'active', rh: 'active', services: 'active' };
+const SOLUTIONS_ATTENDUES = { commerce: 'active', ecommerce: 'active', hotel: 'active', immobilier: 'active', qrpoint: 'active', restaurant: 'active', rh: 'active', services: 'active' };
 const ROLES_ATTENDUS = ['gerant', 'responsable', 'responsable_hub', 'responsable_rh', 'gestionnaire_depot', 'commercial', 'employe', 'receptionniste', 'gestionnaire_immobilier', 'agent_immobilier', 'serveur', 'serveur_tablette', 'secretariat', 'cuisinier', 'livreur', 'agent_entretien', 'comptable', 'collaborateur', 'lecteur'];
 beforeAll(async () => { db = await creerBase(); }); afterAll(async () => db.close());
 
@@ -41,6 +41,6 @@ describe('catalogue de départ', () => {
   });
   test('la migration est idempotente', async () => {
     await db.exec(await readFile('supabase/migrations/20261001000005_donnees_catalogue.sql', 'utf8'));
-    expect((await db.query('select count(*)::int n from solutions')).rows[0].n).toBe(7);
+    expect((await db.query('select count(*)::int n from solutions')).rows[0].n).toBe(8);
   });
 });
