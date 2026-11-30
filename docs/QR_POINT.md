@@ -130,3 +130,12 @@ signature par jeton, tables de gestion remplies et invisibles, balayage de toute
 - Glisser-déposer (poignée ⠿) et copie d'un bloc dans `ConstructeurPageQr` (aussi pour les offres Agence Elite :
   ajout seulement, les flèches restent).
 - Nouveaux blocs (galerie, vidéo, horaires, carte, FAQ, coupon) : pas encore faits (« Bientôt »).
+
+## Lien court pour les nouveaux QR et mode code (sprint 4, migration 20261201000300, non appliquée)
+
+- Sur `qr-point.agence-elite.fr`, un QR téléchargé ou imprimé contient `https://qr-point.agence-elite.fr/m/<jeton>`
+  (`lienQrImprime`). Ailleurs (The Dream, aperçus `/qrpoint`), on garde `#/q/<jeton>`. Les anciens QR marchent toujours.
+- Mode code (Premium) : table `pages_qr_code`, `enregistrer_code_page_qr`, `code_page_qr_refus` (refuse script,
+  on…=, javascript:, iframe, form, meta, link, base, @import, expression). `page_qr_publique` est maintenant une
+  enveloppe : l'ancienne fonction s'appelle `page_qr_publique_blocs` (corps inchangé) et la nouvelle ajoute `code`.
+- Affichage : `src/public/SectionCode.jsx`, iframe `sandbox` sans `allow-scripts` + CSP `default-src 'none'`.

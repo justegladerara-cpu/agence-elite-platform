@@ -142,6 +142,8 @@ const PERMISES_QRPOINT = new Set([
   'qrpoint_mon_offre', 'qrpoint_fonction_permise', 'qr_enregistrer_campagne', 'qr_ranger',
   // Statistiques avancées (migration 20261201000200) : lecture seule.
   'qrpoint_statistiques', 'qrpoint_historique_scans',
+  // Mode code (migration 20261201000300).
+  'enregistrer_code_page_qr',
 ]);
 
 describe('Balayage de toutes les fonctions de la base', () => {

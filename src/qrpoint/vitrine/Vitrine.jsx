@@ -424,8 +424,8 @@ function Createur() {
           </div>
         </div>
         <div className="qpl-dispo-ligne qpl-apparait">
-          <p><Badge etat="disponible" /> Blocs, glisser-déposer, 7 modèles par métier, couleurs, logo, aperçu, publication sur le QR</p>
-          <p><Badge etat="bientot" /> Galerie, vidéo, horaires, carte, FAQ, coupon, historique des versions, mode HTML/CSS</p>
+          <p><Badge etat="disponible" /> Blocs, glisser-déposer, 7 modèles par métier, couleurs, logo, aperçu, publication sur le QR, mode HTML/CSS (Premium)</p>
+          <p><Badge etat="bientot" /> Galerie, vidéo, horaires, carte, FAQ, coupon, historique des versions</p>
         </div>
       </div>
     </section>
