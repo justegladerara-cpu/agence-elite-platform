@@ -59,9 +59,11 @@ describe('Retour après l’e-mail de confirmation', () => {
     expect(adresseRetourQrPoint(null)).toBe('https://qr-point.agence-elite.fr');
   });
 
-  test('l’inscription QR Point transmet l’adresse de retour à Supabase', () => {
+  // 2026-11-30 : plus d'inscription libre dans QR Point (comptes créés par Agence Elite, voir qr_point_comptes).
+  // L'adresse de retour reste prête dans la couche de données si une inscription revient un jour.
+  test('QR Point n’appelle plus l’inscription ; l’adresse de retour reste disponible', () => {
     const source = readFileSync('src/qrpoint/Connexion.jsx', 'utf8');
-    expect(source).toContain('donnees.creerCompte(email.trim(), motDePasse, nom.trim() || null, { redirection: adresseRetourQrPoint() })');
+    expect(source).not.toMatch(/creerCompte/);
     expect(readFileSync('src/noyau/donnees/supabase.js', 'utf8')).toMatch(/emailRedirectTo = redirection/);
   });
 });

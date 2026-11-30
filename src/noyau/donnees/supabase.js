@@ -95,7 +95,10 @@ export async function demarrerSupabase(env = import.meta.env) {
         email = resolution.email;
       }
       const { data, error } = await supabase.auth.signInWithPassword({ email, password: motDePasse });
-      if (error) throw new Error(/invalid login credentials/i.test(error.message) ? 'Identifiant ou mot de passe incorrect' : error.message);
+      if (error) {
+        if (/banned/i.test(error.code ?? '') || /banned/i.test(error.message)) throw new Error('Ce compte est suspendu : contactez Agence Elite');
+        throw new Error(/invalid login credentials/i.test(error.message) ? 'Identifiant ou mot de passe incorrect' : error.message);
+      }
       utilisateur = data.user.id;
     },
     async changerMotDePasse(nouveau) {

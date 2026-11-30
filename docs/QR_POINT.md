@@ -85,6 +85,10 @@ Solution `qrpoint`, offre `qrpoint-gratuit` (0 XAF, sans fin), `qrpoint_creer_es
 personne), liste blanche, `a_permission` restreint, passage vers une offre, avis, bloc « liste ». Rien ne change pour
 les établissements existants. Base d'abord, site ensuite (le bloc « liste » a besoin de la migration).
 
+## Comptes créés par Agence Elite (migration `20261130000200_qr_point_comptes.sql`, pas encore appliquée)
+Plus d'inscription libre : seul le super admin crée les comptes QR Point depuis le CRM (« Comptes et accès », onglet
+QR Point), avec un mot de passe provisoire à changer à la première connexion. Détail : [QR_POINT_COMPTES.md](QR_POINT_COMPTES.md).
+
 ## Tests
 `tests/qr_point.test.js` (création, liste blanche, refus en appel direct, lecture des tables, escalade, isolation,
 comptes classiques intacts, passage d'offre, verrou), `tests/qr_point_ecrans.test.js` (adresse, logos, bloc liste).

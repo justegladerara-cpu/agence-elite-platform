@@ -100,3 +100,13 @@ export function appliquerTeteQrPoint(doc = typeof document !== 'undefined' ? doc
   meta('property', 'og:type', 'website');
   meta('name', 'twitter:card', 'summary_large_image');
 }
+
+// Écran à montrer après la connexion. La base décide (mot de passe provisoire, suspension, établissements) ;
+// l'écran ne fait que suivre ce qu'elle répond.
+export function etapeQrPoint(contexte, reduit, fiche) {
+  if (contexte?.compte?.doit_changer_mot_de_passe) return 'mot-de-passe';
+  if (fiche?.statut === 'suspendu' || fiche?.statut === 'supprime') return 'suspendu';
+  if (reduit?.etablissements?.length) return 'espace';
+  if (fiche?.peut_creer_etablissement) return 'creation';
+  return 'sans-acces';
+}

@@ -30,6 +30,8 @@ beforeAll(async () => {
   autre = await utilisateur('autre@qrpoint.test');
   gerantClassique = await utilisateur('gerant@classique.test');
   await db.query("insert into plateforme_admins(user_id, role) values($1, 'super_admin')", [sa]);
+  // Compte QR Point créé par Agence Elite (migration 20261130000200) : seul un tel compte ajoute un établissement.
+  await db.query("insert into qrpoint_comptes(user_id, nom, cree_par) values ($1, 'Awa', $2)", [awa, sa]);
   espace = (await creer(awa, { nom: 'Chez Awa', ville: 'Brazzaville', activite: 'Salon de coiffure' })).etablissement_id;
   const client = await valeur(sa, "select creer_client('Commerce classique')");
   classique = await valeur(sa, "select creer_etablissement($1, 'commerce', 'Boutique classique')", [client]);
@@ -137,7 +139,8 @@ describe('QR Point : liste blanche (deny by default)', () => {
   });
 
   test('règles de création : nom obligatoire, connexion obligatoire, 3 espaces au plus', async () => {
-    await expect(creer(autre, { nom: ' ' })).rejects.toThrow(/nom/);
+    await expect(creer(autre, { nom: 'Inscription libre' })).rejects.toThrow(/équipe Agence Elite/);
+    await expect(creer(awa, { nom: ' ' })).rejects.toThrow(/nom/);
     await expect(anonyme('select qrpoint_creer_espace($1::jsonb)', [json({ nom: 'Robot' })])).rejects.toThrow(/permission denied/);
     await creer(awa, { nom: 'Chez Awa 2' });
     await creer(awa, { nom: 'Chez Awa 3' });

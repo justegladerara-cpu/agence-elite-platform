@@ -3,10 +3,10 @@ import { demarrerDonnees } from '../noyau/donnees/index.js';
 import { FournisseurEspace, nomUtilisateur, useEspace } from '../noyau/espace.jsx';
 import { useRoute } from '../noyau/routes.js';
 import { Chargement, Erreur, Icone, Squelette } from '../ui/composants.jsx';
-import { Connexion, NouveauMotDePasse } from './Connexion.jsx';
+import { AccesQrPoint, Connexion, NouveauMotDePasse } from './Connexion.jsx';
 import { CreationEspace } from './CreationEspace.jsx';
 import { LogoQrPoint } from './Signature.jsx';
-import { appliquerTeteQrPoint, contexteQrPoint, EDITEUR_QRPOINT } from './marque.js';
+import { appliquerTeteQrPoint, contexteQrPoint, EDITEUR_QRPOINT, etapeQrPoint } from './marque.js';
 import './qrpoint.css';
 
 // QR Point : application autonome (marque, connexion, menu et tableau de bord à elle), construite sur les écrans QR
@@ -46,6 +46,8 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [route] = useRoute();
+  const [compteQr, setCompteQr] = useState(null);
+  const [recuperation, setRecuperation] = useState(false);
 
   useEffect(() => {
     appliquerTeteQrPoint(document);
@@ -58,9 +60,12 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
     }
     try {
       const resultat = await source.rpc('mon_contexte');
+      // Fiche QR Point du compte (créé par Agence Elite, suspendu…). Fonction absente : ancien comportement prudent.
+      const fiche = await source.rpc('qrpoint_mon_compte').catch(() => null);
       const reduit = contexteQrPoint(resultat);
       setContexte(reduit);
-      setEtape(resultat.compte?.doit_changer_mot_de_passe ? 'mot-de-passe' : reduit.etablissements.length ? 'espace' : 'creation');
+      setCompteQr(fiche);
+      setEtape(etapeQrPoint(resultat, reduit, fiche));
     } catch (err) {
       setErreur(err.message);
       setEtape('connexion');
@@ -79,6 +84,7 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
           setEtape('connexion');
         });
         if (source.recuperation) {
+          setRecuperation(true);
           setEtape('mot-de-passe');
           return;
         }
@@ -109,16 +115,20 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   if (publique === 'menu' && cle) return <MenuPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
 
   if (etape === 'connexion') return <Connexion donnees={donnees} message={message || erreur} onConnecte={() => { setErreur(''); chargerContexte(donnees); }} />;
-  if (etape === 'mot-de-passe') return <NouveauMotDePasse donnees={donnees} onFait={recharger} onDeconnexion={deconnecter} />;
+  if (etape === 'mot-de-passe') return <NouveauMotDePasse donnees={donnees} premiere={!recuperation} onFait={() => { setRecuperation(false); recharger(); }} onDeconnexion={deconnecter} />;
+  if (etape === 'suspendu') {
+    return <AccesQrPoint titre="Compte suspendu" texte="Votre accès à QR Point est suspendu. Contactez l’équipe Agence Elite." onDeconnexion={deconnecter} />;
+  }
+  if (etape === 'sans-acces') return <AccesQrPoint onDeconnexion={deconnecter} />;
   if (etape === 'creation') return <CreationEspace donnees={donnees} premiere onFait={recharger} onDeconnexion={deconnecter} />;
   return (
     <FournisseurEspace api={donnees} contexte={contexte} onRecharger={recharger} onDeconnexion={deconnecter}>
-      <Coquille />
+      <Coquille peutAjouter={Boolean(compteQr?.peut_creer_etablissement)} />
     </FournisseurEspace>
   );
 }
 
-function Coquille() {
+function Coquille({ peutAjouter = false }) {
   const { etablissement, etablissements, choisirEtablissement, utilisateur, deconnecter, api, recharger } = useEspace();
   const [route, naviguer] = useRoute();
   const [menuOuvert, setMenuOuvert] = useState(false);
@@ -138,7 +148,8 @@ function Coquille() {
     return !x;
   });
   const section = route.split('/')[0] || 'accueil';
-  const page = PAGES_QRPOINT.find((p) => p.id === section) ?? (section === 'nouvel-etablissement' ? null : PAGES_QRPOINT[0]);
+  const ajout = section === 'nouvel-etablissement' && peutAjouter;
+  const page = PAGES_QRPOINT.find((p) => p.id === section) ?? (ajout ? null : PAGES_QRPOINT[0]);
   const aller = (id) => {
     setMenuOuvert(false);
     naviguer(id);
@@ -150,7 +161,7 @@ function Coquille() {
   // Le constructeur de page mobile s'ouvre en page entière depuis « Mes QR codes ».
   const constructeur = section === 'qr-codes' && route.split('/')[1] === 'page';
   let contenu;
-  if (section === 'nouvel-etablissement') {
+  if (ajout) {
     contenu = <CreationEspace donnees={api} onFait={async () => { await recharger(); aller('accueil'); }} onAnnuler={() => aller('accueil')} />;
   } else if (page.id === 'accueil') contenu = <Tableau naviguer={aller} />;
   else if (page.id === 'qr-codes') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="codes" sansTables />;
@@ -195,9 +206,11 @@ function Coquille() {
             </button>
           ))}
         </div>
-        <button type="button" className="qp-ajout" title={reduit ? 'Ajouter un établissement' : undefined} onClick={() => aller('nouvel-etablissement')}>
-          <Icone nom="plus" /> <span className="qp-libelle">Ajouter un établissement</span>
-        </button>
+        {peutAjouter && (
+          <button type="button" className="qp-ajout" title={reduit ? 'Ajouter un établissement' : undefined} onClick={() => aller('nouvel-etablissement')}>
+            <Icone nom="plus" /> <span className="qp-libelle">Ajouter un établissement</span>
+          </button>
+        )}
         <div className="qp-compte">
           <span className="qp-compte-nom" title={utilisateur?.email}>{nomUtilisateur(utilisateur, '') || 'Mon compte'}</span>
           <button type="button" className="lien" onClick={() => deconnecter()}>Se déconnecter</button>

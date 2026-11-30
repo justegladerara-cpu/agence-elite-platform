@@ -31,6 +31,7 @@ beforeAll(async () => {
   inconnu = await utilisateur('inconnu@limites.test');
   gerant = await utilisateur('gerant@limites.test');
   await db.query("insert into plateforme_admins(user_id, role) values($1, 'super_admin')", [sa]);
+  await db.query("insert into qrpoint_comptes(user_id, nom, cree_par) values ($1, 'Awa', $2)", [awa, sa]);
   espace = (await valeur(awa, 'select qrpoint_creer_espace($1::jsonb)', [json({ nom: 'Salon Awa' })])).etablissement_id;
   const client = await valeur(sa, "select creer_client('Boutique fictive')");
   classique = await valeur(sa, "select creer_etablissement($1, 'commerce', 'Boutique fictive')", [client]);

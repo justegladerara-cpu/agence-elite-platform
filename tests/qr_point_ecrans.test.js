@@ -52,3 +52,38 @@ describe('Bloc « liste » des pages mobiles', () => {
     expect(partiesListe({})).toEqual([]);
   });
 });
+
+describe('Comptes créés par Agence Elite : écrans QR Point', async () => {
+  const { etapeQrPoint } = await import('../src/qrpoint/marque.js');
+  const { erreurNouveauMotDePasse, forceMotDePasse } = await import('../src/qrpoint/Connexion.jsx');
+
+  test('l’écran suit ce que répond la base', () => {
+    const avec = { etablissements: [{ id: 1 }] };
+    const sans = { etablissements: [] };
+    expect(etapeQrPoint({ compte: { doit_changer_mot_de_passe: true } }, avec, { statut: 'actif' })).toBe('mot-de-passe');
+    expect(etapeQrPoint({ compte: {} }, sans, { statut: 'suspendu' })).toBe('suspendu');
+    expect(etapeQrPoint({ compte: {} }, sans, { statut: 'supprime' })).toBe('suspendu');
+    expect(etapeQrPoint({ compte: {} }, avec, { statut: 'actif', peut_creer_etablissement: true })).toBe('espace');
+    expect(etapeQrPoint({ compte: {} }, sans, { statut: 'actif', peut_creer_etablissement: true })).toBe('creation');
+    // Inscription libre (aucune fiche QR Point) ou fonction absente : page d'information, jamais la création.
+    expect(etapeQrPoint({ compte: {} }, sans, { compte_qrpoint: false, peut_creer_etablissement: false })).toBe('sans-acces');
+    expect(etapeQrPoint({ compte: {} }, sans, null)).toBe('sans-acces');
+  });
+
+  test('nouveau mot de passe : longueur, lettres et chiffres, confirmation identique', () => {
+    expect(erreurNouveauMotDePasse('abc1', 'abc1')).toMatch(/8 caractères/);
+    expect(erreurNouveauMotDePasse('abcdefghij', 'abcdefghij')).toMatch(/chiffres/);
+    expect(erreurNouveauMotDePasse('abcdefgh12', 'abcdefgh13')).toMatch(/pas les mêmes/);
+    expect(erreurNouveauMotDePasse('abcdefgh12', 'abcdefgh12')).toBe('');
+    expect(forceMotDePasse('abc').niveau).toBe(1);
+    expect(forceMotDePasse('abcdefg1').niveau).toBe(2);
+    expect(forceMotDePasse('Abcdefgh12!x').niveau).toBe(3);
+  });
+
+  test('plus aucun formulaire d’inscription dans QR Point', () => {
+    const connexion = readFileSync('src/qrpoint/Connexion.jsx', 'utf8');
+    expect(connexion).not.toMatch(/creerCompte|signUp|Créer un compte|Créer mon compte/);
+    expect(connexion).toMatch(/accessible sur création de compte par l’équipe Agence Elite/);
+    for (const f of ['src/qrpoint/QrPointApp.jsx', 'src/qrpoint/CreationEspace.jsx']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/creerCompte|signUp/);
+  });
+});
