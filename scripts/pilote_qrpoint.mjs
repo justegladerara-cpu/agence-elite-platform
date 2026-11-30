@@ -222,6 +222,55 @@ if (SITE_URL) {
   }
 }
 
+// 5 bis. Domaine dédié qr-point.agence-elite.fr (accord de Juste du 2026-11-30) : branché sur le projet Pages de la
+// plateforme par l'API « Adresses web » (super admin), comme les adresses clients. Seulement sur le site de production.
+if (SITE_URL && /\/\/saas\.agence-elite\.fr/.test(SITE_URL)) {
+  const nomDomaine = 'qr-point.agence-elite.fr';
+  await etape('domaine qr-point.agence-elite.fr branché sur la plateforme', async () => {
+    const { data } = await admin.auth.getSession();
+    const rep = await fetch(`${SITE_URL.replace(/\/?$/, '')}/api/adresses`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${data.session.access_token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ sous_domaine: 'qr-point' }),
+    });
+    const r = await rep.json().catch(() => ({}));
+    verifier(rep.ok, r.erreur ?? `HTTP ${rep.status}`);
+    return `${r.deja_existant ? 'déjà là' : 'ajouté'} · état ${r.etat}, certificat ${r.certificat ?? "?"} · DNS ${r.dns}`;
+  });
+  await etape('qr-point.agence-elite.fr répond en HTTPS avec QR Point', async () => {
+    const fin = Date.now() + 12 * 60 * 1000;
+    let dernier = '';
+    while (Date.now() < fin) {
+      try {
+        const rep = await fetch(`https://${nomDomaine}/`, { redirect: 'follow' });
+        const html = await rep.text();
+        if (rep.ok && /QR Point|qr-point/i.test(html)) return `HTTP ${rep.status}, certificat valide`;
+        dernier = `HTTP ${rep.status}`;
+      } catch (e) {
+        dernier = e.cause?.code ?? e.message;
+      }
+      await new Promise((ok) => setTimeout(ok, 30000));
+    }
+    throw new Error(`pas encore joignable après 12 minutes (${dernier}) : saas.agence-elite.fr/qrpoint reste l'adresse qui marche`);
+  });
+  if (SITE_URL) {
+    await etape('qr-point.agence-elite.fr : écran de connexion QR Point dans un navigateur', async () => {
+      const { chromium } = await import('playwright');
+      const navigateur = await chromium.launch();
+      const page = await navigateur.newPage();
+      try {
+        await page.goto(`https://${nomDomaine}/`);
+        await page.getByRole('button', { name: 'Se connecter' }).waitFor({ timeout: 30000 });
+        const titre = await page.title();
+        verifier(/QR Point/.test(titre), `titre « ${titre} »`);
+        return `titre « ${titre} »`;
+      } finally {
+        await navigateur.close();
+      }
+    });
+  }
+}
+
 // 6. Fin : suppression (accès fermé, rien d'effacé), puis neutralisation du lot par pilote_production.sh
 await etape('suppression du compte fictif (sans effacement)', async () => {
   const id = cree.user_id;
