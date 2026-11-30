@@ -110,3 +110,14 @@ comptes classiques intacts, passage d'offre, verrou), `tests/qr_point_ecrans.tes
 `tests/qr_point_limites.test.js` (limites de taille, menu et tables refusés, profils, clients classiques intacts,
 signature par jeton, tables de gestion remplies et invisibles, balayage de toutes les fonctions de la base) et
 `tests/qr_point_corrections.test.jsx` (signature, retour après l'e-mail, en-tête de partage serveur, type « Menu »).
+
+## Statistiques avancées (sprint 2, migration 20261201000200, non appliquée)
+
+- `qrpoint_statistiques(etab, p)` (lecture seule) : période (`jours` ou `debut`/`fin`), filtre `qr_code_id` / `campagne_id`.
+  Renvoie total, visiteurs différents, période d'avant, jours, heures, jours de la semaine, appareils, 10 meilleurs QR.
+  Avec Premium (ou hors QR Point) : pays, villes, sources, campagnes. Free : 30 jours au plus ; Premium : 366 jours.
+- `qrpoint_historique_scans(etab, p)` : liste des scans (5 000 au plus), Premium seulement, sans identifiant de visiteur.
+- Écran `src/qrpoint/Statistiques.jsx` (page « Statistiques » de QR Point). Tant que la base n'a pas la fonction, l'ancien
+  écran s'affiche.
+- Pays et ville ne sont connus que pour les scans passés par le lien court `/m/<jeton>`. Les QR imprimés aujourd'hui
+  encodent `#/q/<jeton>` : décision à prendre pour faire encoder le lien court aux nouveaux QR de QR Point.

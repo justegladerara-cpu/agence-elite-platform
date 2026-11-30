@@ -140,6 +140,8 @@ const PERMISES_QRPOINT = new Set([
   'enregistrer_qr_code', 'regler_apparence_qr', 'statistiques_qr', 'demander_renouvellement_licence', 'mon_abonnement',
   // QR Point Premium (migration 20261201000100) : offre de l'établissement, campagnes et rangement des QR codes.
   'qrpoint_mon_offre', 'qrpoint_fonction_permise', 'qr_enregistrer_campagne', 'qr_ranger',
+  // Statistiques avancées (migration 20261201000200) : lecture seule.
+  'qrpoint_statistiques', 'qrpoint_historique_scans',
 ]);
 
 describe('Balayage de toutes les fonctions de la base', () => {

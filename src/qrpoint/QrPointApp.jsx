@@ -42,6 +42,7 @@ const enAttente = <div className="ecran-centre qp-public"><Chargement texte="Ouv
 
 const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
 const Tableau = lazy(() => import('./Tableau.jsx'));
+const Statistiques = lazy(() => import('./Statistiques.jsx'));
 const Avis = lazy(() => import('./Avis.jsx'));
 const PagesMobiles = lazy(() => import('./PagesMobiles.jsx'));
 const Reglages = lazy(() => import('./Reglages.jsx'));
@@ -196,7 +197,9 @@ function Coquille({ peutAjouter = false }) {
     contenu = <CreationEspace donnees={api} onFait={async () => { await recharger(); aller('accueil'); }} onAnnuler={() => aller('accueil')} />;
   } else if (page.id === 'accueil') contenu = <Tableau naviguer={aller} />;
   else if (page.id === 'qr-codes') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="codes" sansTables outils />;
-  else if (page.id === 'statistiques') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="stats" sansTables />;
+  else if (page.id === 'statistiques') contenu = (
+    <Statistiques key={etablissement.id} repli={<QrCodes naviguer={aller} integre vue="stats" sansTables />} />
+  );
   else if (page.id === 'inscrits') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="inscrits" sansTables />;
   else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;
   else if (page.id === 'avis-clients') contenu = <Avis naviguer={aller} />;
