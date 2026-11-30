@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Campagnes, RangementQr, useOutilsQr } from './OutilsQr.jsx';
 import { useDonnees, useEspace } from '../../noyau/espace.jsx';
 import { formatDate } from '../../noyau/format.js';
 import {
@@ -535,7 +536,8 @@ function StatsQr({ codes, filtre, setFiltre }) {
 
 // QR Point (src/qrpoint/) : « vue » montre un seul onglet sans la barre d'onglets ; « sansTables » cache les liens vers les
 // QR codes des tables (absents de QR Point). Sans ces deux options, l'écran reste exactement le même.
-export default function QrCodes({ naviguer, sousRoute, integre = false, vue = null, sansTables = false }) {
+// outils (QR Point) : recherche, filtres, tri, favoris et campagnes au-dessus de la liste. Ailleurs : rien ne change.
+export default function QrCodes({ naviguer, sousRoute, integre = false, vue = null, sansTables = false, outils = false }) {
   const { api, etablissement, notifier } = useEspace();
   const etab = etablissement.id;
   const apparence = useApparenceQr();
@@ -559,14 +561,23 @@ export default function QrCodes({ naviguer, sousRoute, integre = false, vue = nu
       // Pages mobiles (migration 20261023200160) : sans la table, le bouton reste simplement sans badge.
       api.lire('pages_qr', { eq: { etablissement_id: etab }, colonnes: ['qr_code_id', 'active'] }).catch(() => []),
     ]);
-    return { codes, menu: menus[0] ?? { actif: false, qr_logo: false, qr_style: {} }, stats, pages: Object.fromEntries(pages.map((p) => [p.qr_code_id, p.active])) };
+    // Campagnes et offre (QR Point, migration 20261201000100) : absentes avant la migration, la liste reste la même.
+    const [campagnes, offre] = outils
+      ? await Promise.all([
+        api.lire('qr_campagnes', { eq: { etablissement_id: etab }, ordre: ['nom'] }).catch(() => []),
+        api.rpc('qrpoint_fonction_permise', { p_etablissement_id: etab, p_fonction: 'qr.campagnes' }).catch(() => null),
+      ])
+      : [[], null];
+    return { codes, menu: menus[0] ?? { actif: false, qr_logo: false, qr_style: {} }, stats, pages: Object.fromEntries(pages.map((p) => [p.qr_code_id, p.active])), campagnes, campagnesPermises: offre === true || (etablissement.solution_id && etablissement.solution_id !== 'qrpoint') };
   }, [etab]);
   useEffect(() => {
     if (imprime) imprimerQr();
   }, [imprime]);
+  const scansParQr = donnees ? Object.fromEntries(donnees.stats.codes.map((c) => [c.id, c])) : {};
+  const outilsQr = useOutilsQr(donnees?.codes ?? [], scansParQr, donnees?.campagnes ?? []);
   if (chargement && !donnees) return <Squelette lignes={6} />;
   if (erreur) return <Erreur message={erreur} />;
-  const { codes, menu, stats, pages } = donnees;
+  const { codes, menu, stats, pages, campagnes = [], campagnesPermises = false } = donnees;
   // Constructeur de la page mobile en page entière : #/qr-codes/page/<qr> (Juste, 2026-10-24).
   const [section, idPage] = (sousRoute ?? lireRoute().split('/').slice(1).join('/')).split('/');
   const qrPage = section === 'page' ? codes.find((q) => q.id === idPage && q.type !== 'wifi') : null;
@@ -661,8 +672,20 @@ export default function QrCodes({ naviguer, sousRoute, integre = false, vue = nu
             <EmptyState icone="cible" titre="Aucun QR code" texte="Un lien Instagram, un numéro WhatsApp, vos avis Google ou le Wi-Fi : le client scanne, c’est ouvert."
               action={<Bouton variante="principal" onClick={() => setFormulaire({})}>Nouveau QR code</Bouton>} />
           ) : (
+            <>
+            {outils && (
+              <>
+                {outilsQr.barre}
+                {outilsQr.rangement && (
+                  <Campagnes campagnes={campagnes} codes={codes} scans={scans} permise={campagnesPermises}
+                    onPremium={() => naviguer('reglages')}
+                    onEnregistrer={(p) => action(() => api.rpc('qr_enregistrer_campagne', { p_etablissement_id: etab, p }), 'Campagne enregistrée')} />
+                )}
+              </>
+            )}
+            {outils && outilsQr.filtre && !outilsQr.liste.length && <p className="texte-doux">Aucun QR code ne correspond à cette recherche.</p>}
             <div className="liste-qr liste-tuiles-qr">
-              {codes.map((q) => (
+              {(outils ? outilsQr.liste : codes).map((q) => (
                 // Grande tuile (Juste, 2026-10-24) : le QR code à gauche, ses informations, puis toutes les actions avec icône.
                 <article key={q.id} className={`tuile-qr ${q.actif ? '' : 'inactive'}`} aria-label={`QR code ${q.nom}`}>
                   <div className="tuile-qr-image">
@@ -673,6 +696,10 @@ export default function QrCodes({ naviguer, sousRoute, integre = false, vue = nu
                     <header className="tuile-qr-tete">
                       <strong className="tuile-qr-nom">{q.nom}</strong>
                       <span className="tuile-qr-type">{TYPES_QR[q.type]?.libelle ?? q.type}</span>
+                      {outils && outilsQr.rangement && (
+                        <RangementQr qr={q} campagnes={campagnesPermises ? campagnes : []}
+                          onRanger={(p) => action(() => api.rpc('qr_ranger', p))} />
+                      )}
                     </header>
                     <small className="tuile-qr-cible">{resume(q)}</small>
                     <div className="tuile-qr-chiffres">
@@ -708,6 +735,7 @@ export default function QrCodes({ naviguer, sousRoute, integre = false, vue = nu
                 </article>
               ))}
             </div>
+            </>
           )}
         </Section>
       )}
