@@ -1,1 +1,1 @@
-{"RAPPORT":{"date":"2026-12-01T23:04:55.603Z","commit":"4fe5a2847e24bd9570da07591bda5c1883a52c5e","etapes":[],"ok":false,"erreur":"Jeton ou compte Cloudflare absent"}}
+{"RAPPORT":{"date":"2026-12-01T23:38:39.662Z","commit":"40274636f30ec7ed46b39dd611a535e73c05346f","origine":"workers-builds","node":"v22.23.5","jetonPresent":true,"comptePresent":true,"variablesRetirees":["WRANGLER_CI_GENERATE_PREVIEW_ALIAS","WRANGLER_CI_OVERRIDE_NAME","WRANGLER_CI_MATCH_TAG","WRANGLER_CI_OVERRIDE_NETWORK_MODE_HOST"],"etat":"démarré","etapes":[],"ok":false}}
