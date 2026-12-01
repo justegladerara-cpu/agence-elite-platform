@@ -1,13 +1,13 @@
-// Publication d'Elite Emploi sur emploi.agence-elite.fr, lancée par scripts/publier_sites_clients.mjs
-// dans Cloudflare Workers Builds (branche main), avec le jeton fourni par Cloudflare.
+// Publication d'Elite Emploi sur emploi.agence-elite.fr, lancée par GitHub Actions (workflow « Elite Emploi en
+// ligne », branche main) avec les secrets de dépôt CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID.
 //
 // Étapes : construction du site → base D1 et espace de fichiers KV (créés au premier passage) → migrations de la
 // base (jamais destructives) → publication du Worker → rattachement du domaine emploi.agence-elite.fr →
 // vérification. Un rapport sans secret est publié sur le Worker « elite-emploi-sonde » (lu par GitHub Actions).
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 const env = process.env
 const racine = resolve(import.meta.dirname, '..')
@@ -17,7 +17,7 @@ const NOM = 'elite-emploi'
 const DOMAINE = 'emploi.agence-elite.fr'
 const ZONE = 'agence-elite.fr'
 const WRANGLER = 'wrangler@4.149.0'
-const rapport = { date: new Date().toISOString(), commit: env.WORKERS_CI_COMMIT_SHA ?? null, etapes: [], ok: false }
+const rapport = { date: new Date().toISOString(), commit: env.GITHUB_SHA ?? env.WORKERS_CI_COMMIT_SHA ?? null, etapes: [], ok: false }
 
 const nettoyer = (t) => {
   let s = String(t ?? '')
@@ -81,7 +81,7 @@ try {
     assets: { directory: './dist', binding: 'ASSETS', not_found_handling: 'single-page-application', run_worker_first: true },
     d1_databases: [{ binding: 'DB', database_name: NOM, database_id: base.uuid, migrations_dir: 'migrations' }],
     kv_namespaces: [{ binding: 'FICHIERS', id: kv.id }],
-    vars: { VERSION: env.WORKERS_CI_COMMIT_SHA ?? 'inconnue' },
+    vars: { VERSION: rapport.commit ?? 'inconnue' },
     observability: { enabled: true },
   }
   writeFileSync(join(racine, 'wrangler.genere.jsonc'), JSON.stringify(conf, null, 2))
@@ -125,6 +125,10 @@ try {
   rapport.erreur = e.message
   console.error(`[elite-emploi] ÉCHEC : ${e.message}`)
 } finally {
+  if (env.RAPPORT_FICHIER) {
+    mkdirSync(dirname(env.RAPPORT_FICHIER), { recursive: true })
+    writeFileSync(env.RAPPORT_FICHIER, JSON.stringify(rapport, null, 2))
+  }
   await sonde()
 }
 process.exit(rapport.ok ? 0 : 1)

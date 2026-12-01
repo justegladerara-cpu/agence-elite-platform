@@ -62,7 +62,7 @@ score d'adéquation, notes, évaluations, entretiens, studio de tests, talents e
   fichiers (CV, logos) dans le KV `elite-emploi-fichiers`. Aucun lien avec la base Supabase de la plateforme.
 - Base : `migrations/*.sql`, appliquées par `deploiement/publier.mjs` à chaque publication (jamais de suppression ;
   une migration publiée ne se modifie plus, on en ajoute une).
-- Publication : fusion sur `main` → Workers Builds → `deploiement/publier.mjs` (construction, D1/KV, migrations,
+- Publication : fusion sur `main` → workflow GitHub « Elite Emploi en ligne » (secrets de dépôt Cloudflare) → `npm run publier` (construction, D1/KV, migrations,
   Worker, domaine). Rapport sans secret sur `elite-emploi-sonde.justegladerara.workers.dev`, vérification par le
   workflow « Elite Emploi en ligne » qui pousse son rapport sur la branche `rapports-elite-emploi`.
 - Compte administrateur de départ : `direction@agence-elite.fr`, mot de passe provisoire remis au propriétaire,
