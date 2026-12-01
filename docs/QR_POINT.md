@@ -145,3 +145,11 @@ signature par jeton, tables de gestion remplies et invisibles, balayage de toute
 - `qrpoint_vitrines` (une par établissement), `enregistrer_vitrine_qrpoint`, `vitrine_qrpoint(adresse)` (anon, lecture).
 - Adresse publique `#/p/<adresse>` (3 à 40 caractères, mots réservés refusés). QR Wi-Fi jamais montrés.
 - Écrans : `src/qrpoint/MaVitrine.jsx` (menu « Ma page vitrine »), `src/public/VitrinePublique.jsx`. Offerte en Free.
+
+## Avis malins et Mes clients (sprint 6, migration 20261201000500, non appliquée)
+
+- `qrpoint_lien_avis_google(jeton)` (anon, lecture) : lien du QR « Avis Google » actif de l'établissement, seulement
+  pour QR Point. Sur la page d'avis, après une note de 4 ou 5, bouton « Laisser un avis sur Google ». Mauvaise note :
+  reste privée. `laisser_suggestion` n'est pas modifiée.
+- « Mes clients » (`src/qrpoint/Clients.jsx`, sans migration) : inscriptions regroupées par numéro ou e-mail, filtres,
+  export CSV, message WhatsApp tout prêt envoyé à la main client par client (aucun envoi automatique).
