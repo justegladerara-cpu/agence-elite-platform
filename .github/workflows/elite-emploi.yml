@@ -41,7 +41,7 @@ jobs:
       - name: Attendre la publication puis vérifier le site
         env:
           SORTIE: ${{ runner.temp }}/rapport
-          ATTENTE: ${{ github.ref == 'refs/heads/main' && '300' || '0' }}
+          ATTENTE: ${{ github.ref == 'refs/heads/main' && '1200' || '0' }}
           COMMIT: ${{ github.sha }}
         run: sites-clients/elite-emploi/verification/verifier.sh
       - name: Publier le rapport

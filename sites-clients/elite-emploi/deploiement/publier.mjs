@@ -10,7 +10,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
-const env = process.env
+// Workers Builds ajoute des variables WRANGLER_CI_* (dont le nom du Worker relié au dépôt) : sans ce filtre,
+// wrangler publierait Elite Emploi à la place de la plateforme. Elles sont retirées pour tous nos appels.
+const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('WRANGLER_CI')))
+const variablesRetirees = Object.keys(process.env).filter((k) => k.startsWith('WRANGLER_CI'))
 const racine = resolve(import.meta.dirname, '..')
 const ACC = env.CLOUDFLARE_ACCOUNT_ID
 const API = 'https://api.cloudflare.com/client/v4'
@@ -25,6 +28,7 @@ const rapport = {
   node: process.version,
   jetonPresent: Boolean(env.CLOUDFLARE_API_TOKEN),
   comptePresent: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
+  variablesRetirees,
   etat: 'démarré',
   etapes: [],
   ok: false,
