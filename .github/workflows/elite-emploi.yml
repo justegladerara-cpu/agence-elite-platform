@@ -19,10 +19,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Tests du code Elite Emploi
-        if: hashFiles('sites-clients/elite-emploi/app/package-lock.json') != ''
-        working-directory: sites-clients/elite-emploi/app
-        run: npm ci --no-audit --no-fund && npm test
+      - name: Tests, construction et parcours complet dans un navigateur
+        working-directory: sites-clients/elite-emploi
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          npm run e2e
       - name: Attendre la publication puis vérifier le site
         env:
           SORTIE: ${{ runner.temp }}/rapport

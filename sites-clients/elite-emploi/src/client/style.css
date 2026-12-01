@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-slate-50 text-slate-800 antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  h1, h2, h3 { @apply text-marine-900 tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-marine-500 ring-offset-1; }
+}
+
+@layer components {
+  .champ { @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition focus:border-marine-500 focus:outline-none focus:ring-2 focus:ring-marine-500/20 disabled:bg-slate-100; }
+  .etiquette { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .carte { @apply rounded-lg border border-slate-200 bg-white shadow-carte; }
+  .lien { @apply font-medium text-marine-600 hover:text-marine-800 hover:underline underline-offset-2; }
+  .tableau { @apply w-full text-left text-sm; }
+  .tableau th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .tableau td { @apply border-b border-slate-100 px-4 py-3 align-middle; }
+  .tableau tbody tr { @apply transition-colors hover:bg-slate-50/70; }
+  .prose-ee { @apply text-sm leading-relaxed text-slate-700; }
+  .prose-ee h1 { @apply mb-4 text-2xl font-semibold; }
+  .prose-ee h2 { @apply mb-2 mt-8 text-lg font-semibold; }
+  .prose-ee h3 { @apply mb-2 mt-6 font-semibold; }
+  .prose-ee p { @apply my-3; }
+  .prose-ee ul { @apply my-3 list-disc pl-6; }
+  .prose-ee ol { @apply my-3 list-decimal pl-6; }
+  .prose-ee a { @apply text-marine-600 underline; }
+  .prose-ee table { @apply my-4 w-full text-sm; }
+  .prose-ee td, .prose-ee th { @apply border border-slate-200 px-2 py-1; }
+}
+
+.squelette { background: linear-gradient(90deg, #eef1f5 25%, #e2e7ee 37%, #eef1f5 63%); background-size: 400% 100%; animation: squelette 1.4s ease infinite; }
+@keyframes squelette { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

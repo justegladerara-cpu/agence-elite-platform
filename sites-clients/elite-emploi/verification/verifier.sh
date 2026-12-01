@@ -20,9 +20,9 @@ fi
 curl -sS --max-time 20 https://elite-emploi-sonde.justegladerara.workers.dev/ > "$SORTIE/sonde.json" 2>&1 || true
 curl -sS --max-time 20 -D "$SORTIE/site-entetes.txt" https://emploi.agence-elite.fr/ -o "$SORTIE/site-accueil.html" 2>&1 || true
 curl -sS --max-time 20 https://emploi.agence-elite.fr/api/sante > "$SORTIE/site-sante.json" 2>&1 || true
-# Offres publiques de l'ancienne version (base du CRM, clé publique) : pour les reprendre.
-CLE=sb_publishable_IsrXE3PY3c3HFTfy6zGkyw_wGyYPXzA
-curl -sS --max-time 20 "https://mylgnsuoppplmfaanyze.supabase.co/rest/v1/emploi_offres?select=*" \
-  -H "apikey: $CLE" -H "Authorization: Bearer $CLE" > "$SORTIE/anciennes-offres.json" 2>&1 || true
+# Contrôles rapides du site en ligne (codes HTTP uniquement).
+for chemin in / /offres /api/offres /api/catalogue-tests /connexion /espace /robots.txt; do
+  echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
+done
 if [ -x "$(dirname "$0")/parcours.sh" ]; then "$(dirname "$0")/parcours.sh" "$SORTIE" || true; fi
 ls -la "$SORTIE"
