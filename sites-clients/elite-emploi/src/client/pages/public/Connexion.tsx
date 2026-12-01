@@ -11,6 +11,7 @@ function Cadre({ titre, sousTitre, children, large }: { titre: string; sousTitre
   return (
     <div className="flex min-h-[calc(100vh-4rem)] items-start justify-center bg-slate-50 px-4 py-10 sm:py-16">
       <div className={cx('w-full', large ? 'max-w-2xl' : 'max-w-md')}>
+        <img src="/elite-emploi-logo.png" alt="Elite Emploi : l’innovation au service de votre carrière" className="mx-auto mb-6 h-28 w-auto" />
         <h1 className="text-center text-2xl font-semibold">{titre}</h1>
         {sousTitre && <p className="mt-2 text-center text-sm text-slate-500">{sousTitre}</p>}
         <div className="carte mt-6 p-6 sm:p-8">{children}</div>
