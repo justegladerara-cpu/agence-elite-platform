@@ -1,0 +1,14 @@
+HTTP/2 200 
+date: Tue, 01 Dec 2026 20:54:06 GMT
+content-type: text/html
+cf-cache-status: HIT
+cache-control: public, max-age=0, must-revalidate
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=KrRcf6MwPBa4ryuCRMnuIVNwUQZeWIozLj2vKlicC%2Fw%2BfsBn62mKzDp0L9DsmmzqrP9TEHZt3G16DHbpnmaIQMMhJImNyrML5ZmLFIEG%2BRrvRjLfhmvOMdGjSLqAkIRmWajJkl%2BGNFZE"}]}
+server: cloudflare
+cf-ray: a634fc3428694900-SJC
+alt-svc: h3=":443"; ma=86400
+
