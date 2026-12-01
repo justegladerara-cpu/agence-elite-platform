@@ -32,10 +32,12 @@ import { Avatar, cx } from './ui'
 
 export function Logo({ clair = false }: { clair?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5">
-      <img src={clair ? '/marque-ae-blanc.png' : '/marque-ae.png'} alt="" className="h-8 w-auto" />
-      <span className={cx('text-[15px] font-semibold tracking-tight', clair ? 'text-white' : 'text-marine-900')}>
-        Elite <span className={clair ? 'text-marine-200' : 'text-marine-500'}>Emploi</span>
+    <Link to="/" className="flex items-center gap-2.5" aria-label="Elite Emploi, accueil">
+      <span className={cx('flex shrink-0 items-center justify-center', clair && 'rounded-md bg-white p-1')}>
+        <img src="/elite-emploi-icone.png" alt="" className={clair ? 'h-7 w-auto' : 'h-10 w-auto'} />
+      </span>
+      <span className={cx('text-[15px] font-extrabold uppercase tracking-tight', clair ? 'text-white' : 'text-marine-900')}>
+        Elite <span className={clair ? 'text-red-400' : 'text-accent-600'}>Emploi</span>
       </span>
     </Link>
   )
