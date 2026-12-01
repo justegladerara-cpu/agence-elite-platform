@@ -50,3 +50,22 @@ qui a un script `cf:deploy` : `npm ci` puis `npm run cf:deploy` (Worker du même
   la plateforme.
 - Vérifier : le connecteur Cloudflare (`workers_get_worker_code express-congo`) ne doit plus montrer « Hello world ».
 - Coût : quelques minutes de plus sur chaque build de la plateforme.
+
+## Elite Emploi (`sites-clients/elite-emploi`, emploi.agence-elite.fr)
+
+Plateforme de recrutement d'Agence Elite : site public des offres, espace candidat (profil, CV, candidatures, tests
+chronométrés, entretiens, alertes), espace entreprise (offres, suivi des candidatures en colonnes, fiche candidat avec
+score d'adéquation, notes, évaluations, entretiens, studio de tests, talents et viviers, équipe) et administration
+(comptes, vérification des entreprises, validation des offres, journal d'audit, paramètres).
+
+- Technique : un Worker Cloudflare (`src/worker`, API) + le site React (`src/client`), base **D1** `elite-emploi`,
+  fichiers (CV, logos) dans le KV `elite-emploi-fichiers`. Aucun lien avec la base Supabase de la plateforme.
+- Base : `migrations/*.sql`, appliquées par `deploiement/publier.mjs` à chaque publication (jamais de suppression ;
+  une migration publiée ne se modifie plus, on en ajoute une).
+- Publication : fusion sur `main` → Workers Builds → `deploiement/publier.mjs` (construction, D1/KV, migrations,
+  Worker, domaine). Rapport sans secret sur `elite-emploi-sonde.justegladerara.workers.dev`, vérification par le
+  workflow « Elite Emploi en ligne » qui pousse son rapport sur la branche `rapports-elite-emploi`.
+- Compte administrateur de départ : `direction@agence-elite.fr`, mot de passe provisoire remis au propriétaire,
+  changement obligatoire à la première connexion.
+- Local : `npm ci`, `npm test` (API), `npm run build`, `npm run dev` (http://127.0.0.1:8787), `npm run e2e`
+  (parcours complet dans Chromium : 15 étapes candidat / entreprise / admin / sécurité / mobile).

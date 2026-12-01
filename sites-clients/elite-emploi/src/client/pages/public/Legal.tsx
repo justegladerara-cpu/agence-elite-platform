@@ -1,0 +1,48 @@
+import { useMemo } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { marked } from 'marked'
+import cgu from '../../legal/conditions-generales-utilisation.md?raw'
+import confidentialite from '../../legal/politique-de-confidentialite.md?raw'
+import recruteurs from '../../legal/conditions-recruteurs.md?raw'
+import tests from '../../legal/reglement-des-tests.md?raw'
+import discrimination from '../../legal/charte-non-discrimination.md?raw'
+import { SOCIETE } from '../../legal/societe'
+
+const PAGES: Record<string, { titre: string; md: string; pdf: string }> = {
+  cgu: { titre: 'Conditions générales d’utilisation', md: cgu, pdf: 'conditions-generales-utilisation.pdf' },
+  confidentialite: { titre: 'Politique de confidentialité', md: confidentialite, pdf: 'politique-de-confidentialite.pdf' },
+  'conditions-recruteurs': { titre: 'Conditions recruteurs', md: recruteurs, pdf: 'conditions-recruteurs.pdf' },
+  'reglement-tests': { titre: 'Règlement des tests', md: tests, pdf: 'reglement-des-tests.pdf' },
+  'non-discrimination': { titre: 'Charte de non-discrimination', md: discrimination, pdf: 'charte-non-discrimination.pdf' },
+}
+
+export function Legal() {
+  const { page = 'cgu' } = useParams()
+  const p = PAGES[page]
+  const html = useMemo(() => {
+    if (!p) return ''
+    const texte = p.md.replace(/^---[\s\S]*?\n---\n/, '').replace(/\{\{(\w+)\}\}/g, (_, k) => SOCIETE[k] ?? 'communiqué sur simple demande')
+    return marked.parse(texte, { async: false }) as string
+  }, [p])
+  if (!p)
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-sm">
+        Page introuvable. <Link to="/" className="lien">Accueil</Link>
+      </div>
+    )
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div className="mb-6 flex flex-wrap gap-2 text-xs">
+        {Object.entries(PAGES).map(([k, v]) => (
+          <Link key={k} to={`/legal/${k}`} className={`rounded-md border px-2.5 py-1 ${k === page ? 'border-marine-600 bg-marine-50 text-marine-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+            {v.titre}
+          </Link>
+        ))}
+      </div>
+      <article className="prose-ee" dangerouslySetInnerHTML={{ __html: html }} />
+      <a href={`/documents/${p.pdf}`} className="lien mt-8 inline-block text-sm" target="_blank" rel="noreferrer">
+        Télécharger en PDF
+      </a>
+    </div>
+  )
+}

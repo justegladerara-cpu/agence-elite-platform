@@ -1,0 +1,83 @@
+// Worker Elite Emploi : API (/api/*) sur D1 et KV, puis fichiers du site (React) pour tout le reste.
+import { routesAdmin } from './routes-admin'
+import { routesCandidat } from './routes-candidat'
+import { routesCommunes } from './routes-communs'
+import { routesPubliques } from './routes-public'
+import { routesRecruteur } from './routes-recruteur'
+import { routesStudio } from './routes-studio'
+import { compiler, trouver } from './routeur'
+import { Ctx, Env, ErreurHttp, json, utilisateurSession } from './noyau'
+
+const ROUTES = compiler([...routesPubliques, ...routesCandidat, ...routesRecruteur, ...routesStudio, ...routesCommunes, ...routesAdmin])
+
+const SECURITE: Record<string, string> = {
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'x-frame-options': 'DENY',
+  'strict-transport-security': 'max-age=31536000',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+}
+
+export async function traiterApi(req: Request, env: Env): Promise<Response> {
+  const url = new URL(req.url)
+  if (url.pathname === '/api/sante') {
+    let base = 'ok'
+    try {
+      await env.DB.prepare('SELECT COUNT(*) AS n FROM utilisateurs').first()
+    } catch (e) {
+      base = `erreur : ${(e as Error).message}`
+    }
+    return json({ ok: base === 'ok', version: env.VERSION ?? 'locale', base, date: new Date().toISOString() })
+  }
+  const r = trouver(ROUTES, req.method, url.pathname)
+  if (!r) return json({ erreur: 'Adresse inconnue.' }, 404)
+  if (r === 'methode') return json({ erreur: 'Méthode non autorisée.' }, 405)
+  // Protection CSRF : les écritures doivent venir du site (en-tête ajouté par notre client, refusé en cross-origin sans CORS).
+  if (req.method !== 'GET' && req.headers.get('x-elite') !== '1') return json({ erreur: 'Requête refusée.' }, 403)
+  try {
+    let corpsLu: unknown
+    const c: Ctx = {
+      env,
+      req,
+      url,
+      params: r.params,
+      user: await utilisateurSession(env, req),
+      corps: async () => {
+        if (corpsLu === undefined) {
+          const t = await req.text()
+          if (t.length > 200_000) throw new ErreurHttp(413, 'Requête trop volumineuse.')
+          try {
+            corpsLu = t ? JSON.parse(t) : {}
+          } catch {
+            throw new ErreurHttp(400, 'Requête invalide.')
+          }
+          if (typeof corpsLu !== 'object' || corpsLu === null) corpsLu = {}
+        }
+        return corpsLu
+      },
+    }
+    const res = await r.traitement(c)
+    return res instanceof Response ? res : json(res ?? { ok: true })
+  } catch (e) {
+    if (e instanceof ErreurHttp) return json({ erreur: e.message }, e.statut)
+    console.error('Erreur API', req.method, url.pathname, e)
+    return json({ erreur: 'Une erreur est survenue. Réessayez dans un instant.' }, 500)
+  }
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url)
+    const res = url.pathname.startsWith('/api/') ? await traiterApi(req, env) : env.ASSETS ? await env.ASSETS.fetch(req) : new Response('Introuvable', { status: 404 })
+    const h = new Headers(res.headers)
+    for (const [k, v] of Object.entries(SECURITE)) if (!h.has(k)) h.set(k, v)
+    if (url.pathname.startsWith('/api/fichiers/')) h.set('x-frame-options', 'SAMEORIGIN')
+    if (!url.pathname.startsWith('/api/') && (h.get('content-type') ?? '').includes('text/html')) {
+      h.set(
+        'content-security-policy',
+        "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      )
+    }
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h })
+  },
+}
