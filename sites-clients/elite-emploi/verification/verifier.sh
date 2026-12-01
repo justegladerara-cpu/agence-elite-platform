@@ -13,7 +13,7 @@ if [ "$ATTENTE" -gt 0 ] && [ -n "$COMMIT" ]; then
     v=$(curl -fsS --max-time 15 https://emploi.agence-elite.fr/api/sante 2>/dev/null | grep -o "\"version\":\"[^\"]*\"" || true)
     s=$(curl -fsS --max-time 15 https://elite-emploi-sonde.justegladerara.workers.dev/ 2>/dev/null | grep -o "\"commit\":\"[^\"]*\"" || true)
     echo "$(date -u +%T) site=$v sonde=$s"
-    case "$v$s" in *"$COMMIT"*) break;; esac
+    case "$v" in *"$COMMIT"*) break;; esac
     sleep 30
   done
 fi
