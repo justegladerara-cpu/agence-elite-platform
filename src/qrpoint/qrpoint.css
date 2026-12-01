@@ -424,3 +424,7 @@
 .qp-app .qp-vitrine-qr { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
 @media (max-width: 640px) { .qp-app .qp-vitrine-ligne { grid-template-columns: 1fr; } }
 .qp-app .qp-clients { display: grid; gap: 16px; } .qp-app .qp-clients > .carte { margin: 0; }
+.qp-app .qp-tampon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+.qp-app .qp-tampon-resultat { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding: 12px; border-radius: 12px; background: #f3ecff; }
+.qp-app .qp-actions-ligne { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 640px) { .qp-app .qp-tampon { grid-template-columns: 1fr; } }

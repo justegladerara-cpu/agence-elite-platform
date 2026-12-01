@@ -153,3 +153,11 @@ signature par jeton, tables de gestion remplies et invisibles, balayage de toute
   reste privée. `laisser_suggestion` n'est pas modifiée.
 - « Mes clients » (`src/qrpoint/Clients.jsx`, sans migration) : inscriptions regroupées par numéro ou e-mail, filtres,
   export CSV, message WhatsApp tout prêt envoyé à la main client par client (aucun envoi automatique).
+
+## Carte de fidélité (sprint 7, migration 20261201000600, non appliquée)
+
+- Tables `qrpoint_fidelite_reglages`, `qrpoint_cartes`, `qrpoint_cartes_journal` (séparées du module `fidelite_*`).
+- `qrpoint_regler_fidelite`, `qrpoint_tamponner` (par l'équipe, 1 tampon par heure sauf « forcer »),
+  `qrpoint_donner_recompense`, `carte_fidelite_qrpoint(jeton)` (anon : prénom et tampons, jamais le numéro).
+- Premium sur QR Point ; offres Agence Elite : permis avec le droit QR. Écrans : `src/qrpoint/Fidelite.jsx`,
+  `src/public/CarteFidelite.jsx` (`#/carte/<jeton>`).

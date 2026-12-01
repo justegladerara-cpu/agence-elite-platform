@@ -536,11 +536,12 @@ function Fidelisation() {
         <div className="qpl-apparait">
           <p className="qpl-surtitre">Fidélisation</p>
           <h2 id="qpl-fid-titre">Un client qui revient vaut plus qu’un nouveau client.</h2>
-          <p className="qpl-intro">Aujourd’hui, vous gardez le contact des clients inscrits et vous affichez vos offres sur votre page. Demain, cartes fidélité, points et coupons, validés par vous, jamais donnés au hasard.</p>
+          <p className="qpl-intro">Vous gardez le contact des clients inscrits, vous leur écrivez sur WhatsApp, et avec Premium vous donnez une carte de fidélité à tampons. C’est toujours vous qui tamponnez : rien n’est donné au hasard.</p>
           <ul className="qpl-liste-etat">
             <li><Badge etat="disponible" /> Inscription des clients avec leur accord</li>
             <li><Badge etat="disponible" /> Offres et promotions affichées sur votre page</li>
-            <li><Badge etat="bientot" /> Carte fidélité, points, récompenses après X visites</li>
+            <li><Badge etat="disponible" /> Carte fidélité à tampons, cadeau après X visites (Premium)</li>
+            <li><Badge etat="disponible" /> Vos clients regroupés, message WhatsApp tout prêt</li>
             <li><Badge etat="bientot" /> Coupons et offre de bienvenue</li>
           </ul>
         </div>

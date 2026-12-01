@@ -146,6 +146,8 @@ const PERMISES_QRPOINT = new Set([
   'enregistrer_code_page_qr',
   // Page vitrine (migration 20261201000400).
   'enregistrer_vitrine_qrpoint',
+  // Carte de fidélité (migration 20261201000600).
+  'qrpoint_regler_fidelite', 'qrpoint_tamponner', 'qrpoint_donner_recompense',
 ]);
 
 describe('Balayage de toutes les fonctions de la base', () => {
