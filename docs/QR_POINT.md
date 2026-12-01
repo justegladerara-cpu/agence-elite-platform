@@ -161,3 +161,17 @@ signature par jeton, tables de gestion remplies et invisibles, balayage de toute
   `qrpoint_donner_recompense`, `carte_fidelite_qrpoint(jeton)` (anon : prénom et tampons, jamais le numéro).
 - Premium sur QR Point ; offres Agence Elite : permis avec le droit QR. Écrans : `src/qrpoint/Fidelite.jsx`,
   `src/public/CarteFidelite.jsx` (`#/carte/<jeton>`).
+
+## Sprint 8 : outils pour les entreprises (2026-12-01, aucune migration)
+
+- **Comparer mes établissements** (`src/qrpoint/Comparaison.jsx`) : dans Statistiques, quand le compte a plus d'un
+  établissement, un tableau met côte à côte scans, part du total, visiteurs différents, scans par jour, évolution et
+  QR le plus scanné, sur la même période. Pas de nouvelle fonction en base : `qrpoint_statistiques` est appelée pour
+  chaque établissement (la base vérifie le droit et la limite de l'offre de chacun). Le filtre QR code / campagne ne
+  s'applique qu'à l'établissement ouvert.
+- **Rapport imprimable** (Premium) : bouton « Imprimer le rapport (ou PDF) ». Le navigateur imprime ou enregistre en
+  PDF ; pendant l'impression (`body.qp-impression-rapport`), le menu, les filtres et la liste des scans sont cachés et
+  un en-tête (établissement, période, date) apparaît.
+- Offre Premium : « Rapport des statistiques à imprimer ou en PDF » passe à « disponible ». « Plusieurs
+  établissements et une équipe » reste « bientôt ».
+- Tests : `tests/qr_point_business_ecran.test.jsx`.

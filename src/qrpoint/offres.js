@@ -41,7 +41,7 @@ export const OFFRES_QRPOINT = {
       { texte: 'Campagnes pour ranger vos QR et comparer leurs scans', etat: 'disponible' },
       { texte: 'Sans la signature QR Point (votre marque seule)', etat: 'bientot' },
       { texte: 'Plusieurs établissements et une équipe', etat: 'bientot' },
-      { texte: 'Rapports PDF et supports à imprimer', etat: 'bientot' },
+      { texte: 'Rapport des statistiques à imprimer ou en PDF', etat: 'disponible' },
     ],
   },
 };
