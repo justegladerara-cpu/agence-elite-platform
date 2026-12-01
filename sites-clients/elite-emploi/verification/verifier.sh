@@ -20,6 +20,14 @@ fi
 curl -sS --max-time 20 https://elite-emploi-sonde.justegladerara.workers.dev/ > "$SORTIE/sonde.json" 2>&1 || true
 curl -sS --max-time 20 -D "$SORTIE/site-entetes.txt" https://emploi.agence-elite.fr/ -o "$SORTIE/site-accueil.html" 2>&1 || true
 curl -sS --max-time 20 https://emploi.agence-elite.fr/api/sante > "$SORTIE/site-sante.json" 2>&1 || true
+# Diagnostic de la publication (adresses *.workers.dev du compte, aucun secret).
+for u in https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-emploi.json \
+  https://elite-emploi.justegladerara.workers.dev/api/sante https://elite-emploi-sonde.justegladerara.workers.dev/ \
+  https://express-congo.justegladerara.workers.dev/ https://sites-clients-rapport.justegladerara.workers.dev/ \
+  https://nom-inexistant-test.justegladerara.workers.dev/; do
+  echo "== $u" >> "$SORTIE/diagnostic.txt"
+  curl -sS --max-time 20 -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 3000 >> "$SORTIE/diagnostic.txt"
+done
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
 for chemin in / /offres /api/offres /api/catalogue-tests /connexion /espace /robots.txt; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"

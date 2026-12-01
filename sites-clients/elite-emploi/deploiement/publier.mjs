@@ -1,5 +1,6 @@
-// Publication d'Elite Emploi sur emploi.agence-elite.fr, lancée par GitHub Actions (workflow « Elite Emploi en
-// ligne », branche main) avec les secrets de dépôt CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID.
+// Publication d'Elite Emploi sur emploi.agence-elite.fr. Lancée sur main par Cloudflare Workers Builds
+// (scripts/publier_sites_clients.mjs, jeton fourni par Cloudflare) ou par GitHub Actions si les secrets de dépôt
+// CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID existent.
 //
 // Étapes : construction du site → base D1 et espace de fichiers KV (créés au premier passage) → migrations de la
 // base (jamais destructives) → publication du Worker → rattachement du domaine emploi.agence-elite.fr →
@@ -17,7 +18,31 @@ const NOM = 'elite-emploi'
 const DOMAINE = 'emploi.agence-elite.fr'
 const ZONE = 'agence-elite.fr'
 const WRANGLER = 'wrangler@4.149.0'
-const rapport = { date: new Date().toISOString(), commit: env.GITHUB_SHA ?? env.WORKERS_CI_COMMIT_SHA ?? null, etapes: [], ok: false }
+const rapport = {
+  date: new Date().toISOString(),
+  commit: env.GITHUB_SHA ?? env.WORKERS_CI_COMMIT_SHA ?? null,
+  origine: env.WORKERS_CI === '1' ? 'workers-builds' : env.GITHUB_ACTIONS ? 'github-actions' : 'local',
+  node: process.version,
+  jetonPresent: Boolean(env.CLOUDFLARE_API_TOKEN),
+  comptePresent: Boolean(env.CLOUDFLARE_ACCOUNT_ID),
+  etat: 'démarré',
+  etapes: [],
+  ok: false,
+}
+// Dans Workers Builds, le rapport est aussi déposé dans le site de la plateforme (publié juste après) :
+// https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-emploi.json (aucun secret).
+const RAPPORT_PLATEFORME = env.WORKERS_CI === '1' ? resolve(racine, '..', '..', 'dist', 'rapport-elite-emploi.json') : null
+function ecrireRapport() {
+  for (const f of [env.RAPPORT_FICHIER, RAPPORT_PLATEFORME]) {
+    if (!f) continue
+    try {
+      mkdirSync(dirname(f), { recursive: true })
+      writeFileSync(f, JSON.stringify(rapport, null, 2))
+    } catch (e) {
+      console.log(`[elite-emploi] rapport non écrit (${e.message})`)
+    }
+  }
+}
 
 const nettoyer = (t) => {
   let s = String(t ?? '')
@@ -26,6 +51,7 @@ const nettoyer = (t) => {
 }
 const noter = (nom, donnees) => {
   rapport.etapes.push({ nom, ...donnees })
+  ecrireRapport()
   console.log(`[elite-emploi] ${nom} : ${JSON.stringify(donnees).slice(0, 400)}`)
 }
 async function appel(nom, chemin, init = {}) {
@@ -48,17 +74,22 @@ function lancer(nom, cmd, args, minutes = 8) {
   return sortie
 }
 
-async function sonde() {
+function sonde() {
   // Rapport public minimal (aucun secret, aucune donnée personnelle), lu par la vérification GitHub Actions.
   const dossier = mkdtempSync(join(tmpdir(), 'sonde-'))
   writeFileSync(join(dossier, 'index.js'), `const RAPPORT = ${JSON.stringify(rapport)};\nexport default { fetch: () => Response.json({ RAPPORT }) };\n`)
   writeFileSync(join(dossier, 'wrangler.json'), JSON.stringify({ name: 'elite-emploi-sonde', main: 'index.js', compatibility_date: '2026-10-01', workers_dev: true, preview_urls: false }))
   const r = spawnSync('npx', ['--yes', WRANGLER, 'deploy', '--no-bundle'], { cwd: dossier, encoding: 'utf8', timeout: 180_000, env })
-  console.log(`[elite-emploi] rapport : ${r.status === 0 ? 'publié' : `non publié (${r.status})`}`)
+  rapport.sonde = r.status === 0 ? 'publiée' : `non publiée (${r.status ?? r.error?.message}) ${nettoyer(`${r.stdout ?? ''}${r.stderr ?? ''}`).slice(-600)}`
+  console.log(`[elite-emploi] rapport : ${rapport.sonde}`)
+  ecrireRapport()
 }
 
+ecrireRapport()
 try {
   if (!env.CLOUDFLARE_API_TOKEN || !ACC) throw new Error('Jeton ou compte Cloudflare absent')
+  // Rapport « démarré » publié tout de suite : si une étape bloque, on sait au moins que la publication a commencé.
+  sonde()
 
   // 1. Construction (contrôle des types + site).
   lancer('construction', 'npm', ['run', 'build'], 6)
@@ -121,14 +152,13 @@ try {
     await new Promise((r) => setTimeout(r, 15_000))
   }
   rapport.ok = rapport.sante?.version === conf.vars.VERSION
+  rapport.etat = rapport.ok ? 'en ligne' : 'publié, version en ligne différente'
 } catch (e) {
   rapport.erreur = e.message
+  rapport.etat = 'échec'
   console.error(`[elite-emploi] ÉCHEC : ${e.message}`)
 } finally {
-  if (env.RAPPORT_FICHIER) {
-    mkdirSync(dirname(env.RAPPORT_FICHIER), { recursive: true })
-    writeFileSync(env.RAPPORT_FICHIER, JSON.stringify(rapport, null, 2))
-  }
-  await sonde()
+  ecrireRapport()
+  if (env.CLOUDFLARE_API_TOKEN && ACC) sonde()
 }
 process.exit(rapport.ok ? 0 : 1)
