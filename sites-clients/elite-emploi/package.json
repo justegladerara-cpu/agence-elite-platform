@@ -8,7 +8,7 @@
     "build": "tsc --noEmit -p . && vite build",
     "test": "vitest run",
     "e2e": "node outils/parcours.mjs",
-    "cf:deploy": "node deploiement/publier.mjs"
+    "publier": "node deploiement/publier.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

@@ -28,10 +28,20 @@ jobs:
           npm i --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
           npm run e2e
+      # Publication (main uniquement) avec les secrets de dépôt ; le rapport sans secret rejoint le rapport final.
+      - name: Publier sur emploi.agence-elite.fr
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        working-directory: sites-clients/elite-emploi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RAPPORT_FICHIER: ${{ runner.temp }}/rapport/publication.json
+        run: npm run publier
       - name: Attendre la publication puis vérifier le site
         env:
           SORTIE: ${{ runner.temp }}/rapport
-          ATTENTE: ${{ github.ref == 'refs/heads/main' && '1500' || '0' }}
+          ATTENTE: ${{ github.ref == 'refs/heads/main' && '300' || '0' }}
           COMMIT: ${{ github.sha }}
         run: sites-clients/elite-emploi/verification/verifier.sh
       - name: Publier le rapport
