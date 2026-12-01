@@ -152,8 +152,9 @@ F. BUGS, RISQUES, PROBLÈMES CONNUS
 P0 — AVIS GOOGLE NON CONFORME : src/public/AvisPublic.jsx n'affiche « Laisser un avis sur Google » qu'après une
   note >= 4. C'est du filtrage d'avis (« review gating »), interdit par les règles Google. À corriger avant toute
   mise en ligne : proposer le lien Google à tout le monde (ou à personne), indépendamment de la note ; mettre à jour
-  tests/qr_point_avis_malins.test.js et le texte de docs/QR_POINT.md / offres. La fonction SQL 500 ne filtre pas
-  par note (elle renvoie le lien) : la correction est côté écran, à vérifier.
+  tests/qr_point_avis_malins.test.js et le texte de docs/QR_POINT.md / offres. La fonction SQL 500 ne lit pas la
+  note (elle renvoie le lien), mais son commentaire d'en-tête décrit ce filtrage : corriger l'écran, et le commentaire
+  par une nouvelle migration seulement si elle a déjà été appliquée (sinon le fichier peut encore être modifié).
 - Aperçus de branche branchés sur la base de prod sans les migrations : écrans nouveaux non testables en ligne.
 - Comparaison d'établissements et panneaux QR Point-only jamais vus dans un vrai navigateur.
 - Lien court /m/ : pays/ville viennent de Cloudflare (en-têtes) ; jamais testé en vrai sur qr-point.agence-elite.fr.
