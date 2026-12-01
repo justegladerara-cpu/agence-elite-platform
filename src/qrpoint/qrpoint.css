@@ -428,3 +428,25 @@
 .qp-app .qp-tampon-resultat { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding: 12px; border-radius: 12px; background: #f3ecff; }
 .qp-app .qp-actions-ligne { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 640px) { .qp-app .qp-tampon { grid-template-columns: 1fr; } }
+
+/* Sprint 8 : rapport imprimable et comparaison des établissements. */
+.qp-app .qp-rapport-entete { display: none; }
+.qp-app .qp-rapport-action { display: flex; justify-content: flex-end; }
+.qp-app .qp-comparaison .qp-comparaison-ouvert td { background: #f6f0ff; }
+@media print {
+  body.qp-impression-rapport .qp-menu,
+  body.qp-impression-rapport .qp-barre-mobile,
+  body.qp-impression-rapport .qp-voile,
+  body.qp-impression-rapport .qp-entete,
+  body.qp-impression-rapport .qp-stats-filtres,
+  body.qp-impression-rapport .qp-rapport-action,
+  body.qp-impression-rapport .qp-historique,
+  body.qp-impression-rapport .qp-stats-premium { display: none !important; }
+  body.qp-impression-rapport .qp-app { display: block; background: #fff; }
+  body.qp-impression-rapport .qp-contenu { padding: 0; margin: 0; max-width: none; }
+  body.qp-impression-rapport .qp-rapport-entete { display: grid; gap: 2px; border-bottom: 2px solid #5a17d0; padding-bottom: 8px; }
+  body.qp-impression-rapport .qp-rapport-entete strong { font-size: 1.2rem; }
+  body.qp-impression-rapport .carte,
+  body.qp-impression-rapport .stat-card { break-inside: avoid; box-shadow: none; }
+  body.qp-impression-rapport button.lien { color: inherit; text-decoration: none; }
+}

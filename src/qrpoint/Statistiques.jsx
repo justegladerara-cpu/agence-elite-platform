@@ -6,6 +6,18 @@ import { exporterCsv } from '../ui/communs.jsx';
 import { Bouton, Champ, Erreur, GraphiqueBarres, Section, Squelette, StatCard } from '../ui/composants.jsx';
 import { fonctionAbsente } from './vitrine/PagesInfo.jsx';
 
+const Comparaison = React.lazy(() => import('./Comparaison.jsx'));
+
+// Rapport imprimable (Premium, sprint 8) : le navigateur imprime la page ou l'enregistre en PDF. Pendant l'impression,
+// le menu, les filtres et la liste des scans sont cachés et un en-tête (établissement, période) apparaît.
+export function imprimerRapport(fenetre = window) {
+  const corps = fenetre.document.body;
+  corps.classList.add('qp-impression-rapport');
+  const fin = () => { corps.classList.remove('qp-impression-rapport'); fenetre.removeEventListener('afterprint', fin); };
+  fenetre.addEventListener('afterprint', fin);
+  fenetre.print();
+}
+
 // Statistiques de QR Point (sprint 2, migration 20261201000200) : période au choix, visiteurs uniques, comparaison avec
 // la période d'avant, jours, heures, jours de la semaine, appareils, meilleurs QR codes ; avec Premium : pays, villes,
 // sources, campagnes et historique des scans (export CSV). Tant que la base n'a pas la fonction, l'ancien écran
@@ -127,7 +139,7 @@ function Historique({ etab, filtres }) {
     }
   };
   return (
-    <Section titre="Historique des scans" sousTitre="Chaque scan, du plus récent au plus ancien. Aucune donnée personnelle : ni adresse IP, ni position GPS."
+    <Section className="qp-historique" titre="Historique des scans" sousTitre="Chaque scan, du plus récent au plus ancien. Aucune donnée personnelle : ni adresse IP, ni position GPS."
       action={<Bouton icone="telecharger" onClick={exporter}>Télécharger (CSV)</Bouton>}>
       <Erreur message={etat.erreur} />
       {!etat.ouvert && <Bouton onClick={ouvrir}>Voir les derniers scans</Bouton>}
@@ -165,7 +177,7 @@ function Premium() {
 }
 
 export default function Statistiques({ repli = null }) {
-  const { api, etablissement } = useEspace();
+  const { api, etablissement, etablissements = [] } = useEspace();
   const etab = etablissement.id;
   const [periode, setPeriode] = useState('30');
   const [perso, setPerso] = useState({ debut: '', fin: '' });
@@ -241,6 +253,17 @@ export default function Statistiques({ repli = null }) {
         </p>
       </div>
 
+      <div className="qp-rapport-entete" aria-hidden="true">
+        <strong>Rapport des scans · {etablissement.nom}</strong>
+        <span>Du {formatDate(s.periode.debut)} au {formatDate(s.periode.fin)}{qr && ` · QR code : ${codes.find((c) => c.id === qr)?.nom ?? ''}`}</span>
+        <small>Fait avec QR Point le {formatDate(new Date().toISOString().slice(0, 10))}</small>
+      </div>
+      {s.avancees && (
+        <div className="qp-rapport-action">
+          <Bouton icone="imprimer" onClick={() => imprimerRapport()}>Imprimer le rapport (ou PDF)</Bouton>
+        </div>
+      )}
+
       <div className="grille-stats">
         <StatCard libelle="Scans" valeur={s.total} detail={evo.texte} ton={evo.ton} icone="qr" />
         <StatCard libelle="Visiteurs différents" valeur={s.uniques} detail={`avant : ${s.precedent?.uniques ?? 0}`} icone="clients" />
@@ -281,6 +304,10 @@ export default function Statistiques({ repli = null }) {
           ) : <p className="texte-doux">Pas encore de scan.</p>}
         </Section>
       </div>
+
+      {etablissements.length > 1 && (
+        <React.Suspense fallback={null}><Comparaison filtres={filtres} /></React.Suspense>
+      )}
 
       {s.avancees ? (
         <>
