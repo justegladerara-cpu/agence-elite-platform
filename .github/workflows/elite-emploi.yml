@@ -1,0 +1,43 @@
+# Elite Emploi (sites-clients/elite-emploi) : vérification en ligne après publication.
+# Le rapport est poussé sur la branche « rapports-elite-emploi » (pas de données personnelles).
+name: Elite Emploi en ligne
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['sites-clients/elite-emploi/**', '.github/workflows/elite-emploi.yml']
+permissions:
+  contents: write
+concurrency:
+  group: elite-emploi-verification
+  cancel-in-progress: true
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests du code Elite Emploi
+        if: hashFiles('sites-clients/elite-emploi/app/package-lock.json') != ''
+        working-directory: sites-clients/elite-emploi/app
+        run: npm ci --no-audit --no-fund && npm test
+      - name: Attendre la publication puis vérifier le site
+        env:
+          SORTIE: ${{ runner.temp }}/rapport
+          ATTENTE: ${{ github.ref == 'refs/heads/main' && '1500' || '0' }}
+          COMMIT: ${{ github.sha }}
+        run: sites-clients/elite-emploi/verification/verifier.sh
+      - name: Publier le rapport
+        env:
+          SORTIE: ${{ runner.temp }}/rapport
+        run: |
+          git config user.name "elite-emploi-verification"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin rapports-elite-emploi || true
+          git switch rapports-elite-emploi 2>/dev/null || git switch --orphan rapports-elite-emploi
+          git rm -rq . 2>/dev/null || true
+          cp -r "$SORTIE"/. .
+          echo "${GITHUB_REF_NAME} ${GITHUB_SHA} $(date -u +%FT%TZ)" > COMMIT.txt
+          git add -A && git commit -qm "Rapport ${GITHUB_SHA::7}" && git push -q origin rapports-elite-emploi

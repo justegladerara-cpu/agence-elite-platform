@@ -1,0 +1,3 @@
+// Elite Emploi (emploi.agence-elite.fr). La vraie configuration est générée par deploiement/publier.mjs
+// (identifiants de la base D1 et de l'espace de fichiers KV créés au premier passage).
+{ "name": "elite-emploi", "compatibility_date": "2026-10-01" }

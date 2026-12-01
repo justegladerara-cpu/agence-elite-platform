@@ -1,0 +1,8 @@
+{
+  "name": "elite-emploi-publication",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cf:deploy": "node deploiement/publier.mjs"
+  }
+}
