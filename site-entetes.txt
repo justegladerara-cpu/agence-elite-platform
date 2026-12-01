@@ -1,5 +1,5 @@
 HTTP/2 200 
-date: Tue, 01 Dec 2026 20:54:06 GMT
+date: Tue, 01 Dec 2026 21:40:40 GMT
 content-type: text/html
 cf-cache-status: HIT
 cache-control: public, max-age=0, must-revalidate
@@ -7,8 +7,8 @@ nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 referrer-policy: strict-origin-when-cross-origin
 x-content-type-options: nosniff
 x-frame-options: DENY
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=KrRcf6MwPBa4ryuCRMnuIVNwUQZeWIozLj2vKlicC%2Fw%2BfsBn62mKzDp0L9DsmmzqrP9TEHZt3G16DHbpnmaIQMMhJImNyrML5ZmLFIEG%2BRrvRjLfhmvOMdGjSLqAkIRmWajJkl%2BGNFZE"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=JSDqyCuFgyp5uemogeXaThuWvUnaHNevDjXjzrOoMh5NgIp3LjYwg9EZItEB%2BcIrkBzT4zGFPiGc3WHxoMSKqnq%2BxX0UVBe0d%2FMXEdX%2BU5QiCLlK22GjN%2BfLteA1V1NHhNQ9yrPYBI3X"}]}
 server: cloudflare
-cf-ray: a634fc3428694900-SJC
+cf-ray: a63540680c5e9203-SJC
 alt-svc: h3=":443"; ma=86400
 
