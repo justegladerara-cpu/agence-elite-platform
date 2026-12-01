@@ -36,6 +36,7 @@ export const OFFRES_QRPOINT = {
       { texte: 'Aide prioritaire par l’équipe Agence Elite', etat: 'disponible' },
       { texte: 'Statistiques avancées : pays, ville, source, campagnes, un an d’historique, export des scans', etat: 'disponible' },
       { texte: 'Mode code : votre propre HTML et CSS, dans un cadre sûr', etat: 'disponible' },
+      { texte: 'Carte de fidélité à tampons sur le téléphone du client', etat: 'disponible' },
       { texte: 'Créateur de pages complet : galerie, vidéo, horaires, carte, FAQ, coupon', etat: 'bientot' },
       { texte: 'Campagnes pour ranger vos QR et comparer leurs scans', etat: 'disponible' },
       { texte: 'Sans la signature QR Point (votre marque seule)', etat: 'bientot' },

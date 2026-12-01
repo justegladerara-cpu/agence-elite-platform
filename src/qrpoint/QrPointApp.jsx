@@ -21,6 +21,7 @@ function pagePublique(charger, nom) {
 const QrPublic = pagePublique(() => import('../public/QrPublic.jsx'), 'QrPublic');
 const AvisPublic = pagePublique(() => import('../public/AvisPublic.jsx'), 'AvisPublic');
 const MenuPublic = pagePublique(() => import('../public/MenuPublic.jsx'), 'MenuPublic');
+const CarteFidelite = pagePublique(() => import('../public/CarteFidelite.jsx'), 'CarteFidelite');
 const VitrinePublique = pagePublique(() => import('../public/VitrinePublique.jsx'), 'VitrinePublique');
 
 // Page d'accueil publique (vitrine) et pages d'information : chargées seulement pour un visiteur, jamais lors d'un scan.
@@ -46,6 +47,7 @@ const Tableau = lazy(() => import('./Tableau.jsx'));
 const Statistiques = lazy(() => import('./Statistiques.jsx'));
 const MaVitrine = lazy(() => import('./MaVitrine.jsx'));
 const Clients = lazy(() => import('./Clients.jsx'));
+const Fidelite = lazy(() => import('./Fidelite.jsx'));
 const Avis = lazy(() => import('./Avis.jsx'));
 const PagesMobiles = lazy(() => import('./PagesMobiles.jsx'));
 const Reglages = lazy(() => import('./Reglages.jsx'));
@@ -59,6 +61,7 @@ export const PAGES_QRPOINT = [
   { id: 'statistiques', libelle: 'Statistiques', icone: 'graphique', titre: 'Statistiques des scans', aide: 'Combien de scans, quels jours, à quelle heure, sur quel appareil.' },
   { id: 'avis-clients', libelle: 'Avis des clients', icone: 'etoile', titre: 'Avis des clients', aide: 'Les notes et les mots laissés par vos clients, sans nom ni numéro.' },
   { id: 'inscrits', libelle: 'Mes clients', icone: 'contacts', titre: 'Mes clients', aide: 'Les clients qui ont laissé leurs coordonnées, un par personne, avec un message WhatsApp tout prêt.' },
+  { id: 'fidelite', libelle: 'Fidélité', icone: 'carte', titre: 'Carte de fidélité', aide: 'Un tampon à chaque visite, un cadeau au bout. La carte est sur le téléphone du client.' },
   { id: 'reglages', libelle: 'Réglages', icone: 'parametres', titre: 'Réglages', aide: 'Le style de vos QR codes, votre logo et votre compte.' },
 ];
 
@@ -142,6 +145,7 @@ export default function QrPointApp({ demarrer = demarrerDonnees }) {
   if (publique === 'q' && cle) return <QrPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'avis' && cle) return <AvisPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'menu' && cle) return <MenuPublic key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
+  if (publique === 'carte' && cle) return <CarteFidelite key={cle} donnees={donnees} jeton={cle.toLowerCase()} />;
   if (publique === 'p' && cle) return <VitrinePublique key={cle} donnees={donnees} adresse={cle.toLowerCase()} />;
 
   // Pages d'information (demande d'accès, contact, conditions, confidentialité) : ouvertes à tous.
@@ -208,6 +212,7 @@ function Coquille({ peutAjouter = false }) {
   else if (page.id === 'inscrits') contenu = <Clients key={etablissement.id} />;
   else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;
   else if (page.id === 'vitrine') contenu = <MaVitrine key={etablissement.id} />;
+  else if (page.id === 'fidelite') contenu = <Fidelite key={etablissement.id} />;
   else if (page.id === 'avis-clients') contenu = <Avis naviguer={aller} />;
   else contenu = <Reglages naviguer={aller} />;
 
