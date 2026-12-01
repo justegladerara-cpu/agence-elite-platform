@@ -45,6 +45,7 @@ const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
 const Tableau = lazy(() => import('./Tableau.jsx'));
 const Statistiques = lazy(() => import('./Statistiques.jsx'));
 const MaVitrine = lazy(() => import('./MaVitrine.jsx'));
+const Clients = lazy(() => import('./Clients.jsx'));
 const Avis = lazy(() => import('./Avis.jsx'));
 const PagesMobiles = lazy(() => import('./PagesMobiles.jsx'));
 const Reglages = lazy(() => import('./Reglages.jsx'));
@@ -57,7 +58,7 @@ export const PAGES_QRPOINT = [
   { id: 'vitrine', libelle: 'Ma page vitrine', icone: 'globe', titre: 'Ma page vitrine', aide: 'Un seul lien pour tout : présentation, contacts, liens et QR codes.' },
   { id: 'statistiques', libelle: 'Statistiques', icone: 'graphique', titre: 'Statistiques des scans', aide: 'Combien de scans, quels jours, à quelle heure, sur quel appareil.' },
   { id: 'avis-clients', libelle: 'Avis des clients', icone: 'etoile', titre: 'Avis des clients', aide: 'Les notes et les mots laissés par vos clients, sans nom ni numéro.' },
-  { id: 'inscrits', libelle: 'Clients inscrits', icone: 'contacts', titre: 'Clients inscrits', aide: 'Les clients qui ont laissé leurs coordonnées sur une page mobile.' },
+  { id: 'inscrits', libelle: 'Mes clients', icone: 'contacts', titre: 'Mes clients', aide: 'Les clients qui ont laissé leurs coordonnées, un par personne, avec un message WhatsApp tout prêt.' },
   { id: 'reglages', libelle: 'Réglages', icone: 'parametres', titre: 'Réglages', aide: 'Le style de vos QR codes, votre logo et votre compte.' },
 ];
 
@@ -204,7 +205,7 @@ function Coquille({ peutAjouter = false }) {
   else if (page.id === 'statistiques') contenu = (
     <Statistiques key={etablissement.id} repli={<QrCodes naviguer={aller} integre vue="stats" sansTables />} />
   );
-  else if (page.id === 'inscrits') contenu = <QrCodes key={etablissement.id} naviguer={aller} integre vue="inscrits" sansTables />;
+  else if (page.id === 'inscrits') contenu = <Clients key={etablissement.id} />;
   else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;
   else if (page.id === 'vitrine') contenu = <MaVitrine key={etablissement.id} />;
   else if (page.id === 'avis-clients') contenu = <Avis naviguer={aller} />;

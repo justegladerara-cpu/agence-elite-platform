@@ -423,3 +423,4 @@
 .qp-app .qp-vitrine-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; }
 .qp-app .qp-vitrine-qr { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
 @media (max-width: 640px) { .qp-app .qp-vitrine-ligne { grid-template-columns: 1fr; } }
+.qp-app .qp-clients { display: grid; gap: 16px; } .qp-app .qp-clients > .carte { margin: 0; }
