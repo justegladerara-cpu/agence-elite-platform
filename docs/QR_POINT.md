@@ -203,3 +203,15 @@ Demande de Juste : « tout ce qui est mentionné Bientôt, rends-le prêt et met
      horaires, adresse et carte (lien Google Maps ou recherche sur l'adresse), questions, coupon.
 - Avis Google : le bouton est proposé à tout le monde après l'envoi, quelle que soit la note (plus de tri).
 - Tests : `tests/qr_point_version_finale.test.js` (base) et `tests/qr_point_version_finale_ecran.test.jsx`.
+
+## Inscription des commerces, suivi des paiements et accueil « résultats » (2026-12-02)
+- **#/inscription** (page à part, sans compte) : fiche du commerce + dépôt du menu (photos ou PDF ≤ 5 Mo), du logo et de
+  6 photos au plus (12 fichiers). Numéro de dossier `QP-XXXXXX`. Rien n'est activé automatiquement.
+- **Admin** : saas.agence-elite.fr/#/editeur/qrpoint (super admin). Onglet « Inscriptions » : fichiers, statut (reçue,
+  en préparation, aperçu envoyé, payée, active, refusée), note interne. Onglet « Clients et paiements » : enregistrer un
+  paiement (numéro `QP-AAAA-NNNN`), reçu `AE-REC-…` et facture payée `AE-FAC-…` imprimables en PDF, message WhatsApp,
+  échéance des 12 mois, clients à renouveler (30 jours) et expirés. Un paiement s'annule (motif), ne se supprime pas.
+- Base : migration `20261202000200_qr_point_inscriptions.sql` (tables fermées à anon et aux clients ; seules
+  `qrpoint_inscrire` et `qrpoint_inscription_fichier` sont ouvertes à anon, avec anti-abus).
+- Accueil : résultats d'abord (section « Ce que vous obtenez »), emplacement vidéo (mettre le fichier dans
+  `public/qrpoint/` et son chemin dans `VIDEO_QRPOINT`, contenu.js), garantie « vous voyez votre page avant de payer ».

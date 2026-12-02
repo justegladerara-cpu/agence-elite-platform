@@ -105,7 +105,7 @@ export function Connexion({ donnees, message, onConnecte }) {
         <button type="button" className="lien" onClick={() => setVue('oubli')}>Mot de passe oublié ?</button>
       </form>
       <p className="qp-acces-note">
-        Pas encore d’accès ? <a className="lien" href="#/demande-acces">Demander un accès</a>
+        Pas encore d’accès ? <a className="lien" href="#/inscription">Inscrire mon commerce</a>
       </p>
       <p className="qp-acces-note"><a className="lien" href="#/">Découvrir QR Point</a></p>
       {local && comptes.length > 0 && (

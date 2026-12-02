@@ -14,7 +14,7 @@
 }
 .page-qr.apercu { min-height: 0; padding: 14px 12px 24px; }
 .page-qr-bloc { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
-.page-qr h1 { margin: 6px 0 4px; font-size: 1.45rem; }
+.page-qr h1, .page-qr .page-qr-entete h2 { margin: 6px 0 4px; font-size: 1.45rem; }
 .page-qr h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .page-qr h3 { margin: 10px 0 6px; font-size: .95rem; color: var(--page-qr-couleur); }
 .page-qr p { margin: 0 0 8px; line-height: 1.45; }

@@ -157,7 +157,7 @@ describe("contexte d'appel", () => {
       'boutique_publique', 'carte_fidelite_qrpoint', 'commander_boutique', 'commander_par_qr', 'demande_partenaire', 'envoyer_inscription_qr', 'envoyer_message_site', 'jeton_qrpoint', 'laisser_suggestion', 'marque_connexion', 'menu_public', 'noter_scan_menu', 'ouvrir_lien_partage', 'ouvrir_qr_code', 'pages_connexion', 'partenaire_public',
       'photos_menu_page_qr', 'portail_agenda', 'portail_aide', 'portail_annuler_rdv', 'portail_bilan_vu', 'portail_confirmer_rdv', 'portail_decider_livrable', 'portail_demander_rdv',
       'portail_deplacer_rdv', 'portail_deposer_fichier', 'portail_document_vu', 'portail_envoyer_message', 'portail_ouvrir',
-      'portail_recommander', 'portail_repondre_devis', 'portail_suivi', 'portail_telecharger', 'qr_redirection', 'qrpoint_demander_acces', 'qrpoint_lien_avis_google', 'resoudre_connexion', 'site_public', 'suivi_commande_boutique',
+      'portail_recommander', 'portail_repondre_devis', 'portail_suivi', 'portail_telecharger', 'qr_redirection', 'qrpoint_demander_acces', 'qrpoint_inscription_fichier', 'qrpoint_inscrire', 'qrpoint_lien_avis_google', 'resoudre_connexion', 'site_public', 'suivi_commande_boutique',
       'suivi_commande_qr', 'verifier_coupon_boutique', 'vitrine_qrpoint',
     ]);
     await expect(commeRole(db, 'anon', null, (tx) => tx.query('select ouvrir_caisse($1)', [etabA]))).rejects.toThrow(/permission denied/);

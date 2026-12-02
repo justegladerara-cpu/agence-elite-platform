@@ -41,12 +41,16 @@ describe('Vitrine (page d’accueil publique)', () => {
     expect(container.querySelectorAll('a[href="#"], a[href=""]').length).toBe(0);
   });
 
-  test('pas d’inscription libre : les boutons « Commencer » mènent à la demande d’accès', () => {
+  test('pas de compte libre : les boutons d’action mènent à l’inscription (fiche + menu), activée par l’équipe', () => {
     const { container } = render(<Vitrine />);
     expect(container.textContent).not.toMatch(/Créer un compte|Créer mon compte/);
-    const commencer = screen.getAllByRole('link', { name: /^Je veux QR Point/ });
+    const commencer = screen.getAllByRole('link', { name: /^(Préparez ma page|Je veux ces résultats)/ });
     expect(commencer.length).toBeGreaterThan(2);
-    for (const a of commencer) expect(a.getAttribute('href')).toMatch(/^#\/demande-acces/);
+    for (const a of commencer) expect(a.getAttribute('href')).toMatch(/^#\/inscription/);
+    // Le résultat est vendu avant les fonctions, avec la garantie et l'emplacement de la vidéo.
+    expect(container.querySelector('#qpl-resultats')).toBeTruthy();
+    expect(container.querySelector('#qpl-video .qpl-film')).toBeTruthy();
+    expect(screen.getByText('Vous voyez votre page avant de payer.', { selector: 'h3' })).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Connexion' })[0].getAttribute('href')).toBe('#/connexion');
   });
 
@@ -58,9 +62,9 @@ describe('Vitrine (page d’accueil publique)', () => {
     expect(container.textContent).not.toMatch(/gratuit|Premium|par mois/i);
   });
 
-  test('page courte : on ne vend que ce qui existe, l’exemple est annoncé comme tel', () => {
+  test('page riche : on ne vend que ce qui existe, l’exemple est annoncé comme tel', () => {
     const { container } = render(<Vitrine />);
-    expect(container.querySelectorAll('.qpl-section').length).toBeLessThanOrEqual(5);
+    for (const id of ['demo', 'fonctionnalites', 'valeur', 'calcul', 'tarifs', 'faq']) expect(container.querySelector(`#qpl-${id}`), id).toBeTruthy();
     expect(container.textContent).not.toMatch(/Bientôt/);
     expect(screen.getByText('Exemple')).toBeTruthy();
   });
@@ -186,5 +190,50 @@ describe('Vitrine sans attendre la base', () => {
     const jamais = () => new Promise(() => {});
     render(<QrPointApp demarrer={jamais} />);
     await waitFor(() => expect(document.querySelector('.qpl-hero')).toBeTruthy());
+  });
+});
+
+describe('Vitrine riche (version finale)', () => {
+  test('démo en direct : le métier, le nom et les blocs changent la vraie page', () => {
+    const { container } = render(<Vitrine />);
+    const demo = container.querySelector('#qpl-demo');
+    fireEvent.change(demo.querySelector('input'), { target: { value: 'Démo Chez Awa' } });
+    expect(demo.textContent).toMatch(/Bienvenue chez Démo Chez Awa/);
+    fireEvent.click(screen.getByRole('button', { name: /Salon de beauté/ }));
+    expect(screen.getByRole('button', { name: /Salon de beauté/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(demo.querySelector('.page-qr-coupon')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Questions$/ }));
+    expect(demo.querySelector('.page-qr-faq')).toBeTruthy();
+    expect(demo.textContent).not.toMatch(/Exemple :/);
+  });
+
+  test('fonctions : onglets et fenêtre de détail', () => {
+    render(<Vitrine />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Fidéliser' }));
+    fireEvent.click(screen.getByRole('button', { name: /Carte de fidélité à tampons/ }));
+    const fenetre = screen.getByRole('dialog', { name: 'Carte de fidélité à tampons' });
+    expect(fenetre.textContent).toMatch(/25 000 FCFA/);
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('calculateur : fait le calcul avec les chiffres du visiteur', async () => {
+    const { calculEconomie } = await import('../src/qrpoint/vitrine/Sections.jsx');
+    expect(calculEconomie({ impression: 10000, fois: 3 })).toEqual({ depense: 30000, difference: 5000 });
+    expect(calculEconomie({ impression: 'x', fois: 2 })).toEqual({ depense: 0, difference: -25000 });
+    render(<Vitrine />);
+    fireEvent.change(screen.getByLabelText('Prix d’une impression en FCFA'), { target: { value: '20000' } });
+    expect(document.querySelector('.qpl-calcul-resultat').textContent).toMatch(/60 000 FCFA/);
+  });
+
+  test('fenêtre « avant de partir » : une seule fois, quand la souris quitte la page', () => {
+    window.sessionStorage.clear();
+    render(<Vitrine />);
+    fireEvent.mouseOut(document, { clientY: 0, relatedTarget: null });
+    expect(screen.getByRole('dialog', { name: 'Avant de partir' })).toBeTruthy();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.mouseOut(document, { clientY: 0, relatedTarget: null });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

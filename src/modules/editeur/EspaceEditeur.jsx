@@ -12,6 +12,7 @@ import HubsEditeur from './HubsEditeur.jsx';
 import ModulesEditeur from './ModulesEditeur.jsx';
 import OffresEditeur from './OffresEditeur.jsx';
 import PartnersEditeur from './PartnersEditeur.jsx';
+import QrPointEditeur from './QrPointEditeur.jsx';
 import SitesEditeur from './SitesEditeur.jsx';
 import IdentiteEditeur from './PagesAuthEditeur.jsx';
 import TableauEditeur from './TableauEditeur.jsx';
@@ -22,6 +23,7 @@ import TableauEditeur from './TableauEditeur.jsx';
 // outils du CRM ou la liste « Accès de secours », au cas où le CRM serait indisponible.
 export const MENU_EDITEUR = [
   { id: 'editeur', libelle: 'Administration (CRM)', icone: 'clients' },
+  { id: 'editeur/qrpoint', libelle: 'QR Point : inscriptions et paiements', icone: 'qr', superAdmin: true },
   { id: 'editeur/tableau', libelle: 'Tableau de bord', icone: 'tableau', secours: true },
   { id: 'editeur/clients', libelle: 'Clients', icone: 'clients', secours: true },
   { id: 'editeur/hubs', libelle: 'Hubs', icone: 'hub', secours: true },
@@ -93,6 +95,8 @@ export default function EspaceEditeur({ route, naviguer }) {
       return <SitesEditeur key={id ?? ''} siteId={id} naviguer={naviguer} />;
     case 'crm':
       return <CrmEditeur />;
+    case 'qrpoint':
+      return <QrPointEditeur />;
     case 'copie-articles':
       return <CopieArticlesEditeur />;
     case 'identite':

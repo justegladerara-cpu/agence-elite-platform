@@ -1,15 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Icone } from '../../ui/composants.jsx';
-import { svgQr } from '../../noyau/qr.js';
 import { LogoQrPoint } from '../Signature.jsx';
 import { EDITEUR_QRPOINT, SITE_QRPOINT } from '../marque.js';
 import { OFFRE_QRPOINT, prixQrPoint } from '../offres.js';
 import { DESTINATIONS, FAQ, SECTIONS_VITRINE } from './contenu.js';
+import { BarreAction, Calculateur, Demo, FenetreSortie, Fonctions, Garantie, Resultats, Valeur, Video, VraiQr } from './Sections.jsx';
 import './vitrine.css';
 
 // Page d'accueil publique de QR Point (visiteur non connecté). Chargée à part : un scan de QR code (#/q/…) ne la
 // charge jamais. Les ancres sont des routes « #/tarifs », « #/faq »… : un lien partagé ouvre la bonne section.
-// Aucune inscription libre : « Je veux QR Point » mène à la demande d'accès (#/demande-acces).
+// « Préparez ma page » mène à l’inscription (#/inscription) : fiche + menu, rien n’est activé sans l’équipe.
 
 const allerSection = (id, e) => {
   e?.preventDefault();
@@ -49,12 +49,6 @@ function useApparition(racine) {
     elements.forEach((x) => obs.observe(x));
     return () => obs.disconnect();
   }, [racine]);
-}
-
-// Un vrai QR code (il mène à QR Point), dessiné par le même moteur que celui des clients.
-function VraiQr({ texte = SITE_QRPOINT, couleur = '#1c0b46', degrade = '#5a17d0', className = '', titre = 'QR code vers QR Point' }) {
-  const svg = useMemo(() => svgQr(texte, { style: { modules: 'arrondi', yeux: 'arrondi', couleur, degrade, fond: '#ffffff', marge: 1 } }), [texte, couleur, degrade]);
-  return <span className={`qpl-vrai-qr ${className}`} role="img" aria-label={titre} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export default function Vitrine({ section = '', connecte = false }) {
@@ -116,7 +110,7 @@ export default function Vitrine({ section = '', connecte = false }) {
               : (
                 <>
                   <a className="qpl-nav-connexion" href="#/connexion">Connexion</a>
-                  <a className="qpl-btn principal petit" href="#/demande-acces">Je veux QR Point</a>
+                  <a className="qpl-btn principal petit" href="#/inscription">Préparez ma page</a>
                 </>
               )}
             <button type="button" className="qpl-burger" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={menu} aria-controls="qpl-tiroir" onClick={() => setMenu((x) => !x)}>
@@ -129,7 +123,7 @@ export default function Vitrine({ section = '', connecte = false }) {
           <div className="qpl-tiroir-actions">
             {connecte ? <a className="qpl-btn principal" href="#/accueil">Mon espace</a> : (
               <>
-                <a className="qpl-btn principal" href="#/demande-acces">Je veux QR Point</a>
+                <a className="qpl-btn principal" href="#/inscription">Préparez ma page</a>
                 <a className="qpl-btn" href="#/connexion">Connexion</a>
               </>
             )}
@@ -139,13 +133,21 @@ export default function Vitrine({ section = '', connecte = false }) {
 
       <main id="qpl-contenu" tabIndex={-1}>
         <Hero connecte={connecte} />
+        <Resultats />
+        <Video />
         <AvantApres />
+        <Demo />
         <Dynamique />
+        <Valeur />
+        <Fonctions />
+        <Calculateur />
         <Tarifs connecte={connecte} />
         <Questions />
         <Final connecte={connecte} />
       </main>
       <PiedDePage />
+      <BarreAction connecte={connecte} />
+      <FenetreSortie connecte={connecte} />
     </div>
   );
 }
@@ -157,18 +159,18 @@ function Hero({ connecte }) {
       <div className="qpl-cadre qpl-hero-grille">
         <div className="qpl-hero-texte">
           <p className="qpl-surtitre"><span className="qpl-point" /> Restaurants · bars · salons · hôtels · boutiques</p>
-          <h1 id="qpl-hero-titre">Un scan, et votre client voit vos prix <em>puis vous écrit sur WhatsApp.</em></h1>
-          <p className="qpl-hero-sous">QR Point met votre menu, vos tarifs, votre WhatsApp et votre Wi-Fi dans le téléphone de chaque client. Vous changez vos prix quand vous voulez, sans réimprimer. Notre équipe prépare tout pour vous.</p>
+          <h1 id="qpl-hero-titre">Plus de clients qui commandent. <em>Plus de messages sur votre WhatsApp.</em></h1>
+          <p className="qpl-hero-sous">Envoyez-nous juste une photo de votre menu. On crée votre page, votre menu en ligne et vos QR codes. Vos clients scannent, choisissent et vous écrivent. Vous, vous servez.</p>
           <div className="qpl-hero-actions">
             {connecte
               ? <a className="qpl-btn principal grand" href="#/accueil">Ouvrir mon espace</a>
-              : <a className="qpl-btn principal grand" href="#/demande-acces">Je veux QR Point <Icone nom="chevron" taille={18} /></a>}
-            <Lien vers="comment" className="qpl-btn grand fantome">Voir comment ça marche</Lien>
+              : <a className="qpl-btn principal grand" href="#/inscription">Préparez ma page <Icone nom="chevron" taille={18} /></a>}
+            <Lien vers="demo" className="qpl-btn grand fantome">Essayer la démo en direct</Lien>
           </div>
           <ul className="qpl-hero-preuves">
+            <li><Icone nom="coche" taille={16} /> Vous voyez votre page avant de payer</li>
+            <li><Icone nom="coche" taille={16} /> On fait tout le travail</li>
             <li><Icone nom="coche" taille={16} /> 25 000 FCFA pour 12 mois</li>
-            <li><Icone nom="coche" taille={16} /> Prêt sous 48 heures</li>
-            <li><Icone nom="coche" taille={16} /> Rien à installer pour vos clients</li>
           </ul>
         </div>
         <div className="qpl-hero-scene" aria-hidden="true">
@@ -202,6 +204,7 @@ function Hero({ connecte }) {
           </div>
           <div className="qpl-pastille scan"><Icone nom="activite" taille={16} /> <span><b>+1 scan</b> · il y a 2 min</span></div>
           <div className="qpl-pastille avis"><span className="qpl-etoiles">★★★★★</span> <span>« Service rapide ! »</span></div>
+          <div className="qpl-pastille wa"><Icone nom="message" taille={16} /> <span><b>Nouveau message</b> · 2 poulets à emporter</span></div>
           <span className="qpl-legende-exemple">Exemple</span>
         </div>
       </div>
@@ -285,24 +288,25 @@ function Tarifs({ connecte }) {
       <div className="qpl-cadre">
         <div className="qpl-tete-section centre qpl-apparait">
           <p className="qpl-surtitre">L’offre</p>
-          <h2 id="qpl-tarifs-titre">Tout ce que vous recevez pour {prixQrPoint(o)} par an.</h2>
+          <h2 id="qpl-tarifs-titre">Le pack « Menu QR clé en main » : {prixQrPoint(o)} pour 12 mois.</h2>
           <p className="qpl-intro">Un seul prix, le même pour tous les métiers. Moins de 70 FCFA par jour. Pas d’abonnement mensuel.</p>
         </div>
         <div className="qpl-offres">
           <article className="qpl-offre premium qpl-apparait">
             <span className="qpl-offre-ruban">Fait pour vous</span>
-            <h3>{o.nom}</h3>
+            <h3>Menu QR clé en main</h3>
             <p className="qpl-prix"><b>{prixQrPoint(o)}</b> <span>{o.periode}</span></p>
             <ul>
               {o.fonctions.map((f) => <li key={f.texte}><Icone nom="coche" taille={16} /> <span>{f.texte}</span></li>)}
             </ul>
             {connecte
               ? <a className="qpl-btn principal large" href="#/accueil">Ouvrir mon espace</a>
-              : <a className="qpl-btn principal large" href={`#/demande-acces?offre=${o.id}`}>Je veux QR Point</a>}
+              : <a className="qpl-btn principal large" href="#/inscription">Préparez ma page</a>}
           </article>
         </div>
+        <Garantie />
         <ul className="qpl-rassurance qpl-apparait">
-          <li><Icone nom="telephone" taille={18} /> <span><b>Vous voyez avant de payer.</b> On vous montre QR Point sur votre propre téléphone.</span></li>
+          <li><Icone nom="telephone" taille={18} /> <span><b>Rien à faire de votre côté.</b> Une photo de votre menu suffit.</span></li>
           <li><Icone nom="coche" taille={18} /> <span><b>Aucun paiement en ligne.</b> Espèces contre reçu ou Mobile Money.</span></li>
           <li><Icone nom="horloge" taille={18} /> <span><b>Prêt sous 48 heures</b> après le paiement. Renouvellement : 25 000 FCFA par an.</span></li>
         </ul>
@@ -338,12 +342,12 @@ function Final({ connecte }) {
     <section className="qpl-final" aria-labelledby="qpl-final-titre">
       <div className="qpl-cadre qpl-final-in qpl-apparait">
         <div>
-          <h2 id="qpl-final-titre">Vos QR codes peuvent être sur vos tables dans 48 heures.</h2>
-          <p>25 000 FCFA pour 12 mois. Envoyez-nous votre logo, votre menu ou vos tarifs et votre WhatsApp : on s’occupe du reste.</p>
+          <h2 id="qpl-final-titre">Chaque jour sans QR Point, des clients repartent sans avoir vu votre menu.</h2>
+          <p>Inscrivez votre commerce en deux minutes et envoyez une photo de votre menu. On prépare votre page, vous la voyez avant de payer. 25 000 FCFA pour 12 mois.</p>
           <div className="qpl-hero-actions">
             {connecte
               ? <a className="qpl-btn blanc grand" href="#/accueil">Ouvrir mon espace</a>
-              : <a className="qpl-btn blanc grand" href="#/demande-acces">Je veux QR Point <Icone nom="chevron" taille={18} /></a>}
+              : <a className="qpl-btn blanc grand" href="#/inscription">Préparez ma page <Icone nom="chevron" taille={18} /></a>}
             <a className="qpl-btn grand fantome-clair" href="#/connexion">J’ai déjà un accès</a>
           </div>
         </div>
@@ -364,7 +368,9 @@ export function PiedDePage() {
         </div>
         <nav aria-label="Produit">
           <h3>Produit</h3>
+          <a href="#/demo">Démo en direct</a>
           <a href="#/comment">Comment ça marche</a>
+          <a href="#/fonctionnalites">Toutes les fonctions</a>
           <a href="#/tarifs">L’offre</a>
           <a href="#/faq">Questions</a>
         </nav>
@@ -373,7 +379,7 @@ export function PiedDePage() {
           <a href="#/faq">Questions</a>
           <a href="#/contact">Contact</a>
           <a href="#/connexion">Connexion</a>
-          <a href="#/demande-acces">Demander un accès</a>
+          <a href="#/inscription">S’inscrire</a>
         </nav>
         <nav aria-label="Informations légales">
           <h3>Légal</h3>

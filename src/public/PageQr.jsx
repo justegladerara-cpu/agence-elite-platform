@@ -173,7 +173,8 @@ function Coupon({ bloc, apercu }) {
 }
 
 // signature : petite mention « Fait avec QR Point », seulement pour un établissement QR Point.
-export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom, chargerPhotos, signature = false }) {
+export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom, chargerPhotos, signature = false, niveauTitre = 1 }) {
+  const TitrePage = niveauTitre === 1 ? 'h1' : 'h2';
   const couleur = page.couleur || '#1F6FEB';
   const devise = page.devise ?? 'XAF';
   return (
@@ -184,7 +185,7 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
           return (
             <header key={cle} className="page-qr-bloc page-qr-entete">
               {b.logo && page.logo && <img src={page.logo} alt="" />}
-              <h1>{b.titre || nom}</h1>
+              <TitrePage>{b.titre || nom}</TitrePage>
               {b.texte && <p>{b.texte}</p>}
             </header>
           );

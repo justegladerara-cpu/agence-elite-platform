@@ -8,10 +8,12 @@ import { CONTACT_QRPOINT, SOLUTIONS } from './contenu.js';
 import { PiedDePage } from './Vitrine.jsx';
 import './vitrine.css';
 
+const Inscription = React.lazy(() => import('./Inscription.jsx'));
+
 // Pages publiques autour de la vitrine : demande d'accès / contact, conditions, confidentialité
 // (routes listées dans ROUTES_INFO, QrPointApp.jsx).
 
-function Cadre({ titre, sousTitre, children, etroit = false }) {
+export function Cadre({ titre, sousTitre, children, etroit = false }) {
   useEffect(() => {
     document.documentElement.classList.add('qpl-html');
     window.scrollTo?.(0, 0);
@@ -264,5 +266,6 @@ export function Confidentialite() {
 export default function PageInfo({ page, donnees = null }) {
   if (page === 'conditions') return <Conditions />;
   if (page === 'confidentialite') return <Confidentialite />;
+  if (page === 'inscription') return <React.Suspense fallback={null}><Inscription donnees={donnees} /></React.Suspense>;
   return <DemandeAcces key={page} contact={page === 'contact'} donnees={donnees} />;
 }
