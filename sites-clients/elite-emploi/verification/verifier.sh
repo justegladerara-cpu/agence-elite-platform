@@ -35,6 +35,8 @@ for u in https://www.acpe.cg/offres-emplois https://www.emploi.cg/recherche-jobs
 done
 # Offres repérées publiées en ligne : total et dernières annonces.
 curl -s --max-time 20 'https://emploi.agence-elite.fr/api/offres-externes' > "$SORTIE/offres-externes.json" || true
+# État du robot de veille (dernière collecte de chaque source active), lu dans /api/sante.
+echo "robot : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/sante | grep -o '"veille":.*' | cut -c1-600)" >> "$SORTIE/controles.txt"
 echo "offres repérées publiées : $(grep -o '"total":[0-9]*' "$SORTIE/offres-externes.json" | head -1 | cut -d: -f2)" >> "$SORTIE/controles.txt"
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
 for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt; do
