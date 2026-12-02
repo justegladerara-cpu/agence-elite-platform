@@ -23,7 +23,14 @@ export function Legal() {
   const p = PAGES[page]
   const html = useMemo(() => {
     if (!p) return ''
-    const texte = p.md.replace(/^---[\s\S]*?\n---\n/, '').replace(/\{\{(\w+)\}\}/g, (_, k) => SOCIETE[k] ?? 'communiqué sur simple demande')
+    // Sur les pages du site, seule la marque Agence Elite apparaît ; l'identification juridique complète (société,
+    // RCCM, NIU, siège, représentant) figure dans la version PDF de chaque document.
+    const texte = p.md
+      .replace(/^---[\s\S]*?\n---\n/, '')
+      .replace(/, enseigne commerciale exploitée par \{\{AE_SOCIETE\}\}, \{\{AE_FORME\}\}, RCCM \{\{AE_RCCM\}\}(, NIU \{\{AE_NIU\}\})?/g, ' (identification juridique complète dans la version PDF)')
+      .replace(/, dont le siège social est situé \{\{AE_SIEGE\}\}|, siège social \{\{AE_SIEGE\}\}/g, '')
+      .replace(/^Représentée par \{\{AE_REPRESENTANT\}\}, \{\{AE_FONCTION\}\}\.?\n?/m, '')
+      .replace(/\{\{(\w+)\}\}/g, (_, k) => (['AE_BANQUE'].includes(k) ? SOCIETE[k] : null) ?? 'communiqué sur simple demande')
     return marked.parse(texte, { async: false }) as string
   }, [p])
   if (!p)

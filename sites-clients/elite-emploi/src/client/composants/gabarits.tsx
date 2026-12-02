@@ -131,6 +131,10 @@ function PiedDePage({ infos }: { infos: Record<string, string> | null }) {
         <div>
           <Logo clair />
           <p className="mt-3 text-sm leading-relaxed text-marine-300">La plateforme de recrutement d’Agence Elite : offres, candidatures, tests de compétences et gestion des talents.</p>
+          <p className="mt-3 text-sm">
+            <span className="block text-xs uppercase tracking-wider text-marine-400">Recrutement</span>
+            <a href="mailto:recrutement@agence-elite.fr" className="block hover:text-white">recrutement@agence-elite.fr</a>
+          </p>
           {(infos?.contact_email || infos?.contact_telephone) && (
             <p className="mt-3 space-y-1 text-sm">
               {infos?.contact_email && <a href={`mailto:${infos.contact_email}`} className="block hover:text-white">{infos.contact_email}</a>}
@@ -168,7 +172,7 @@ function PiedDePage({ infos }: { infos: Record<string, string> | null }) {
       </div>
       <div className="border-t border-marine-900">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-marine-400 sm:px-6">
-          <span>© {new Date().getFullYear()} Agence Elite · GROUPE 7M SERVICES SARL · Pointe-Noire, République du Congo</span>
+          <span>© {new Date().getFullYear()} Agence Elite · Pointe-Noire, République du Congo</span>
           <a href="https://www.agence-elite.fr" className="hover:text-white">www.agence-elite.fr</a>
         </div>
       </div>

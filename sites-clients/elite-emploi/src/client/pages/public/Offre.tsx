@@ -184,6 +184,14 @@ export function Offre() {
               <Liste texte={o.profil} />
             </Carte>
           )}
+          {o.affiche && (
+            <Carte titre="Affiche de l’offre">
+              <a href={o.affiche} target="_blank" rel="noreferrer">
+                <img src={o.affiche} alt={`Affiche : ${o.titre}`} loading="lazy" className="mx-auto w-full max-w-md rounded-md border border-slate-200" />
+              </a>
+              <p className="mt-3 text-center text-xs text-slate-500">Partagez l’affiche autour de vous : touchez l’image pour l’ouvrir en grand.</p>
+            </Carte>
+          )}
           {competences.length > 0 && (
             <Carte titre="Compétences clés">
               <div className="flex flex-wrap gap-2">
@@ -199,6 +207,14 @@ export function Offre() {
         <aside className="space-y-4">
           <div className="carte p-5 lg:sticky lg:top-24">
             {blocAction}
+            {o.entreprise_id === 'ent-agence-elite' && (
+              <p className="mt-3 text-center text-xs text-slate-500">
+                Ou envoyez votre CV à{' '}
+                <a className="lien" href={`mailto:recrutement@agence-elite.fr?subject=${encodeURIComponent(`Candidature : ${o.titre}`)}`}>
+                  recrutement@agence-elite.fr
+                </a>
+              </p>
+            )}
             <dl className="mt-5 space-y-2.5 text-sm">
               <div className="flex justify-between gap-2">
                 <dt className="text-slate-500">Publiée le</dt>

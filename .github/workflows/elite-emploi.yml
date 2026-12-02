@@ -5,6 +5,7 @@ on:
   push:
     branches: [main, 'claude/**']
     paths: ['sites-clients/elite-emploi/**', '.github/workflows/elite-emploi.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency:
