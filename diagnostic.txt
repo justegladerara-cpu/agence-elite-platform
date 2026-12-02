@@ -74,7 +74,7 @@
 }
 [code 200]
 == https://elite-emploi.justegladerara.workers.dev/api/sante
-{"ok":true,"version":"e938381ad17a11a44cec97eebd89b5b88ff38c04","base":"ok","date":"2026-12-02T01:55:12.726Z"}
+{"ok":true,"version":"e938381ad17a11a44cec97eebd89b5b88ff38c04","base":"ok","date":"2026-12-02T02:08:05.382Z"}
 [code 200]
 == https://elite-emploi-sonde.justegladerara.workers.dev/
 {"RAPPORT":{"date":"2026-12-02T00:11:22.285Z","commit":"e938381ad17a11a44cec97eebd89b5b88ff38c04","origine":"workers-builds","node":"v22.23.5","jetonPresent":true,"comptePresent":true,"variablesRetirees":["WRANGLER_CI_GENERATE_PREVIEW_ALIAS","WRANGLER_CI_OVERRIDE_NAME","WRANGLER_CI_MATCH_TAG","WRANGLER_CI_OVERRIDE_NETWORK_MODE_HOST"],"etat":"en ligne","etapes":[{"nom":"construction","code":0},{"nom":"d1-liste","statut":200,"ok":true,"erreurs":[]},{"nom":"kv-liste","statut":200,"ok":true,"erreurs":[]},{"nom":"migrations","code":0},{"nom":"publication","code":0},{"nom":"zone","statut":200,"ok":true,"erreurs":[]},{"nom":"pages-liste","statut":403,"ok":false,"erreurs":["10000 Authentication error"]},{"nom":"domaines","statut":200,"ok":true,"erreurs":[]},{"nom":"domaine","deja":true}],"ok":true,"sonde":"publiée","sante":{"ok":true,"version":"e938381ad17a11a44cec97eebd89b5b88ff38c04","base":"ok","date":"2026-12-02T00:11:50.291Z"}}}
