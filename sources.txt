@@ -1,0 +1,805 @@
+== https://www.acpe.cg/robots.txt
+User-agent: *
+Disallow:
+
+[code 200]
+== https://www.acpe.cg/offres-emplois
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Le site officiel de l'ACPE" />
+    <meta name="keywords" content="Agence Congolaise pour l'emploi" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ACPE - ACPE</title>
+    <!-- Bootstrap core CSS -->
+    <link href="https://www.acpe.cg/assets/new/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <!-- Flaticon CSS-->
+    <link rel="stylesheet" href="https://www.acpe.cg/assets/new/fonts/flaticon.css">
+    <!--Custom CSS-->
+    <link href="https://www.acpe.cg/assets/new/css/style.css" rel="stylesheet" type="text/css">
+    <!--Plugin CSS-->
+    <link href="https://www.acpe.cg/assets/new/css/plugin.css" rel="stylesheet" type="text/css">
+    <!--favicon-->
+    <link rel="shortcut icon" href="https://www.acpe.cg/assets/media/logos/acpe-favicon.png" />
+
+    <!--Font Awesome-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
+
+    <link rel="stylesheet" href="https://www.acpe.cg/assets/new/fonts/line-icons.css" type="text/css">
+
+
+    
+    <!-- Livewire Styles --><style >[wire\:loading][wire\:loading], [wire\:loading\.delay][wire\:loading\.delay], [wire\:loading\.inline-block][wire\:loading\.inline-block], [wire\:loading\.inline][wire\:loading\.inline], [wire\:loading\.block][wire\:loading\.block], [wire\:loading\.flex][wire\:loading\.flex], [wire\:loading\.table][wire\:loading\.table], [wire\:loading\.grid][wire\:loading\.grid], [wire\:loading\.inline-flex][wire\:loading\.inline-flex] {display: none;}[wire\:loading\.delay\.none][wire\:loading\.delay\.none], [wire\:loading\.delay\.shortest][wire\:loading\.delay\.shortest], [wire\:loading\.delay\.shorter][wire\:loading\.delay\.shorter], [wire\:loading\.delay\.short][wire\:loading\.delay\.short], [wire\:loading\.delay\.default][wire\:loading\.delay\.default], [wire\:loading\.delay\.long][wire\:loading\.delay\.long], [wire\:loading\.delay\.longer][wire\:loading\.delay\.longer], [wire\:loading\.delay\.longest][wire\:loading\.delay\.longest] {display: none;}[wire\:offline][wire\:offline] {display: none;}[wire\:dirty]:not(textarea):not(input):not(select) {display: none;}:root {--livewire-progress-bar-color: #2299dd;}[x-cloak] {display: none !important;}[wire\:cloak] {display: none !important;}</style>
+</head>
+<style>
+    /* =========================
+   BURGER (UNIQUE BOUTON)
+========================= */
+    .mobile-toggle {
+        display: none;
+        position: fixed;
+        top: 35px;
+        right: 20px;
+        z-index: 1100;
+        border: none;
+        background: none;
+    }
+
+    .mobile-toggle span {
+        display: block;
+        width: 26px;
+        height: 3px;
+        margin: 5px;
+        background: #1775b9;
+        border-radius: 3px;
+        transition: 0.3s;
+    }
+
+    /* BURGER → CROIX */
+    .mobile-toggle.active span:nth-child(1) {
+        transform: rotate(45deg) translate(5px, 5px);
+    }
+
+    .mobile-toggle.active span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .mobile-toggle.active span:nth-child(3) {
+        transform: rotate(-45deg) translate(6px, -6px);
+    }
+
+    /* =========================
+   MOBILE MENU FULLSCREEN
+========================= */
+    .mobile-menu {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+
+        background: linear-gradient(135deg, #ffffff, #f4f7ff);
+
+        transform: translateY(-100%);
+        opacity: 0;
+        transition: all 0.5s ease;
+
+        z-index: 1050;
+        padding: 25px;
+        overflow-y: auto;
+    }
+
+    .mobile-menu.active {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    /* HEADER */
+    .mobile-header {
+        margin-bottom: 30px;
+    }
+
+    /* NAV */
+    .mobile-nav {
+        list-style: none;
+        padding: 0;
+    }
+
+    .mobile-nav li {
+        margin-bottom: 12px;
+    }
+
+    /* LINKS */
+    .mobile-nav a,
+    .menu-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        padding: 14px 16px;
+        border-radius: 12px;
+
+        font-size: 16px;
+        font-weight: 500;
+
+        color: #2c3e50;
+        text-decoration: none;
+
+        transition: all 0.3s ease;
+    }
+
+    .mobile-nav a:hover,
+    .menu-link:hover {
+        background: #eef3ff;
+        color: #0d6efd;
+        transform: translateX(5px);
+    }
+
+    /* SUBMENU */
+    .sub-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: 0.4s ease;
+        padding-left: 10px;
+    }
+
+    .has-sub.active .sub-menu {
+        max-height: 400px;
+    }
+
+    .sub-menu a {
+        font-size: 14px;
+        background: #f8f9ff;
+        margin-top: 5px;
+    }
+
+    /* AUTH */
+    .mobile-auth {
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+    }
+
+    .mobile-auth a {
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 500;
+    }
+
+    /* =========================
+    RESPONSIVE
+    ========================= */
+
+    /* MOBILE */
+    @media (max-width: 991px) {
+
+        .navbar-collapse1,
+        .register-login {
+            display: none !important;
+        }
+
+        .mobile-toggle {
+            display: block;
+        }
+    }
+
+    /* DESKTOP */
+    @media (min-width: 992px) {
+
+        .mobile-toggle,
+        .mobile-menu {
+            display: none !important;
+        }
+
+        .navbar-collapse1 {
+            display: flex !important;
+        }
+
+        .register-login {
+            display: flex !important;
+        }
+    }
+
+    /* LOCK SCROLL */
+    body.menu-open {
+        overflow: hidden;
+    }
+
+    /* Dropdown moderne */
+    .dropdown-menu {
+        border-radius: 12px;
+        padding: 10px;
+    }
+
+    .dropdown-item {
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    .dropdown-item:hover {
+        background: #eef3ff;
+        color: #0d6efd;
+    }
+
+    .mobile-dropdown-btn {
+        padding: 14px;
+        background: #f1f5ff;
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 500;
+    }
+
+    .mobile-dropdown-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: 0.4s ease;
+        margin-top: 5px;
+    }
+
+    .mobile-dropdown.active .mobile-dropdown-menu {
+        max-height: 200px;
+    }
+
+    .mobile-dropdown-menu a {
+        display: block;
+        padding: 10px;
+        border-radius: 8px;
+        text-decoration: none;
+        color: #333;
+        margin-top: 5px;
+        background: #f8f9ff;
+    }
+
+    .mobile-dropdown-menu a:hover {
+        background: #eef3ff;
+        color: #1775b9;
+    }
+</style>
+
+<body>
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div id="status"></div>
+    </div>
+    <!-- Preloader Ends -->
+
+    <!-- header starts -->
+    <header class="main_header_area headerstye-1">
+        <div class="py-1 header-content">
+            <div class="container d-flex align-items-center justify-content-between">
+                <div class="links">
+                    <ul>
+                        <li>
+                            <a href="#" class="white"><i class="icon-location-pin white"></i> Brazzaville,
+                                République du Congo</a>
+                        </li>
+                        <li>
+                            <a href="#" class="white"><i class="icon-clock white"></i> Lundi-Vendredi: 7h30 –
+                                14h00</a>
+                        </li>
+                        <li>
+                            <a href="#" class="white"><i class="fa fa-phone"></i> 2526</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="float-right links">
+                    <ul>
+                        <li><a href="https://www.facebook.com/acpecongo/?_rdc=2&_rdr" class="white"><i
+                                   class="fab fa-facebook" aria-hidden="true"></i></a></li>
+                        <li><a href="#" class="white"><i class="fab fa-linkedin " aria-hidden="true"></i></a>
+                        </li>
+                        <li><a href="#" class="white"><i class="fab fa-tiktok" aria-hidden="true"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- Navigation Bar -->
+        <div class="header_menu" id="header_menu">
+            <nav class="navbar navbar-default">
+                <div class="container">
+                    <div class="pt-3 pb-3 navbar-flex d-flex align-items-center justify-content-between w-100">
+                        <!-- Brand and toggle get grouped for better mobile display -->
+                        <div class="navbar-header">
+                            <a class="navbar-brand" href="https://www.acpe.cg">
+                                <img src="https://www.acpe.cg/assets/media/logos/acpe-logo.png" alt="image" width="150">
+                                <img src="https://www.acpe.cg/assets/media/logos/acpe-logo.png" alt="image"
+                                     width="150">
+                            </a>
+                        </div>
+                        <!-- Collect the nav links, forms, and other content for toggling -->
+                        <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
+                            <ul class="nav navbar-nav" id="responsive-menu">
+                                <li><a href="https://www.acpe.cg">Accueil</a></li>
+                                <li class="submenu dropdown">
+                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
+                                       aria-haspopup="true" aria-expanded="false">ACPE<i class="icon-arrow-down"
+                                           aria-hidden="true"></i></a>
+                                    <ul class="dropdown-menu">
+                                        <li><a href="https://www.acpe.cg/a-propos-de-nous">Qui sommes-nous ?</a></li>
+                                        <li><a href="https://www.acpe.cg/manuel_utilisation">Manuel d'utilisation</a></li>
+                                        <li><a href="https://www.acpe.cg/stats">Statistiques</a></li>
+                                    </ul>
+                                </li>
+
+                                <li class="submenu dropdown">
+                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
+                                       aria-haspopup="true" aria-expanded="false">Offres d'emploi <i
+                                           class="icon-arrow-down"
+                                           aria-hidden="true"></i></a>
+                                    <ul class="dropdown-menu">
+                                        <li><a href="https://www.acpe.cg/offres-emplois" title="4069 offres d'emploi disponibles">Tous les
+        départements</a></li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/13"
+           title="0 offres d'emploi disponibles">AUTRES</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/4"
+           title="93 offres d'emploi disponibles">BOUENZA</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/11"
+           title="1798 offres d'emploi disponibles">BRAZZAVILLE</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/7"
+           title="19 offres d'emploi disponibles">CUVETTE</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/8"
+           title="10 offres d'emploi disponibles">CUVETTE OUEST</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/1"
+           title="73 offres d'emploi disponibles">KOUILOU</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/3"
+           title="0 offres d'emploi disponibles">LEKOUMOU</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/10"
+           title="23 offres d'emploi disponibles">LIKOUALA</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/2"
+           title="15 offres d'emploi disponibles">NIARI</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/6"
+           title="2 offres d'emploi disponibles">PLATEAUX</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/12"
+           title="1994 offres d'emploi disponibles">POINTE-NOIRE</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/5"
+           title="5 offres d'emploi disponibles">POOL</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/9"
+           title="36 offres d'emploi disponibles">SANGHA</a>
+    </li>
+                                    </ul>
+                                </li>
+
+                                <li><a href="https://www.acpe.cg/actualites">Nos actualités</a></li>
+
+                                <li class="submenu dropdown">
+                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
+                                       aria-haspopup="true" aria-expanded="false">Contact<i class="icon-arrow-down"
+                                           aria-hidden="true"></i></a>
+                                    <ul class="dropdown-menu">
+                                        <li><a href="https://www.acpe.cg/contactez-nous">Contactez-nous</a></li>
+                                        <li><a href="https://www.acpe.cg/support_technique">Support technique</a></li>
+                                    </ul>
+                                </li>
+
+
+                                <li class="search-main"><a href="#search1" class="mt_search"><i
+                                           class="fa fa-search"></i></a></li>
+                            </ul>
+                        </div><!-- /.navbar-collapse -->
+
+                        <!-- authentification -->
+                        <div class="register-login d-flex align-items-center">
+                                                            
+                                <a href="#" class="me-4" data-bs-toggle="modal"
+                                   data-bs-target="#exampleModal"><u>S'inscrire</u></a>
+                                <a href="#" class="job-btn1 btn1" data-bs-toggle="modal"
+                                   data-bs-target="#exampleModal1">Se connecter</a>
+                            </div>
+                                                <!-- ./authentification -->
+
+                        <div id="slicknav-mobile"></div>
+                    </div>
+                </div><!-- /.container-fluid -->
+            </nav>
+        </div>
+
+
+        <!-- =========================
+        BURGER UNIQUE (CROIX)
+        ========================= -->
+        <button class="mobile-toggle" id="mobileToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- =========================
+        MOBILE MENU FULLSCREEN
+        ========================= -->
+        <div class="mobile-menu" id="mobileMenu">
+
+            <div class="mobile-header">
+                <img src="https://www.acpe.cg/assets/media/logos/acpe-logo.png" width="120">
+            </div>
+
+            <ul class="mobile-nav">
+
+                <li><a href="https://www.acpe.cg">Accueil</a></li>
+
+                <li class="has-sub">
+                    <div class="menu-link">ACPE <span>+</span></div>
+                    <ul class="sub-menu">
+                        <li><a href="https://www.acpe.cg/a-propos-de-nous">Qui sommes-nous ?</a></li>
+                        <li><a href="https://www.acpe.cg/manuel_utilisation">Manuel</a></li>
+                        <li><a href="https://www.acpe.cg/stats">Statistiques</a></li>
+                    </ul>
+                </li>
+
+                <li class="has-sub">
+                    <div class="menu-link">Offres d'emploi <span>+</span></div>
+                    <ul class="sub-menu">
+                        <li><a href="https://www.acpe.cg/offres-emplois" title="4069 offres d'emploi disponibles">Tous les
+        départements</a></li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/13"
+           title="0 offres d'emploi disponibles">AUTRES</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/4"
+           title="93 offres d'emploi disponibles">BOUENZA</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/11"
+           title="1798 offres d'emploi disponibles">BRAZZAVILLE</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/7"
+           title="19 offres d'emploi disponibles">CUVETTE</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/8"
+           title="10 offres d'emploi disponibles">CUVETTE OUEST</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/1"
+           title="73 offres d'emploi disponibles">KOUILOU</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/3"
+           title="0 offres d'emploi disponibles">LEKOUMOU</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/10"
+           title="23 offres d'emploi disponibles">LIKOUALA</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/2"
+           title="15 offres d'emploi disponibles">NIARI</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/6"
+           title="2 offres d'emploi disponibles">PLATEAUX</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/12"
+           title="1994 offres d'emploi disponibles">POINTE-NOIRE</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/5"
+           title="5 offres d'emploi disponibles">POOL</a>
+    </li>
+    <li><a href="https://www.acpe.cg/offres-emplois-departement/9"
+           title="36 offres d'emploi disponibles">SANGHA</a>
+    </li>
+                    </ul>
+                </li>
+
+                <li><a href="https://www.acpe.cg/actualites">Actualités</a></li>
+
+                <li class="has-sub">
+                    <div class="menu-link">Contact <span>+</span></div>
+                    <ul class="sub-menu">
+                        <li><a href="https://www.acpe.cg/contactez-nous">Contactez-nous</a></li>
+                        <li><a href="https://www.acpe.cg/support_technique">Support technique</a></li>
+                    </ul>
+                </li>
+
+            </ul>
+
+            <div class="mt-4 mobile-auth">
+                                    <div class="mobile-dropdown">
+                        <div class="mobile-dropdown-btn">
+                            Se connecter
+                            <span>+</span>
+                        </div>
+                        <div class="mobile-dropdown-menu">
+                            <ul style="margin-left: 15px;">
+                                <li style="color: #1775b9;">
+                                    <a href="https://www.acpe.cg/login">En tant demandeur</a>
+                                </li>
+                                <li style="color: #1775b9;">
+                                    <a href="https://www.acpe.cg/login-entreprise">En tant qu'entreprise</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mobile-dropdown">
+                        <div class="mobile-dropdown-btn">
+                            Inscription <span>+</span>
+     == https://www.goafricaonline.com/robots.txt
+# As a condition of accessing this website, you agree to abide by the following
+# content signals:
+
+# (a)  If a Content-Signal = yes, you may collect content for the corresponding
+#      use.
+# (b)  If a Content-Signal = no, you may not collect content for the
+#      corresponding use.
+# (c)  If the website operator does not include a Content-Signal for a
+#      corresponding use, the website operator neither grants nor restricts
+#      permission via Content-Signal with respect to the corresponding use.
+
+# The content signals and their meanings are:
+
+# search:   building a search index and providing search results (e.g., returning
+#           hyperlinks and short excerpts from your website's contents). Search does not
+#           include providing AI-generated search summaries.
+# ai-input: inputting content into one or more AI models (e.g., retrieval
+#           augmented generation, grounding, or other real-time taking of content for
+#           generative AI search answers).
+# ai-train: training or fine-tuning AI models.
+# use:      how AI systems may consume the content (immediate, reference, or full).
+
+# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
+# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
+# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
+
+# BEGIN Cloudflare Managed content
+
+
+User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /
+
+# Training crawlers
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: omgili
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: MistralAI-Training
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: GoogleOther
+Disallow: /
+
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+Disallow: /
+
+User-agent: Google-CloudVertexBot
+Disallow: /
+
+User-agent: QualifiedBot
+Disallow: /
+
+User-agent: Cotoyogi
+Disallow: /
+
+User-agent: ICC-Crawler
+Disallow: /
+
+User-agent: atlassian-bot
+Disallow: /
+
+User-agent: FishBot
+Disallow: /
+
+User-agent: BorderxBot
+Disallow: /
+
+User-agent: NavuBot
+Disallow: /
+
+User-agent: SemrushBot-SWA
+Disallow: /
+
+User-agent: WARDBot
+Disallow: /
+
+User-agent: magpie-crawler
+Disallow: /
+
+User-agent: KimiBot
+Disallow: /
+
+User-agent: CitibotSiteCrawler
+Disallow: /
+
+# END Cloudflare Managed Content
+
+
+[code 200]
+== https://www.goafricaonline.com/cg/emploi
+<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="content-security-policy" content="default-src &#39;none&#39;; script-src &#39;nonce-20huczdNgmtK7GATsT5xaK&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-src-attr &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;self&#39; https://challenges.cloudflare.com; connect-src &#39;self&#39; https://challenges.cloudflare.com; frame-src &#39;self&#39; https://challenges.cloudflare.com blob:; child-src &#39;self&#39; https://challenges.cloudflare.com blob:; worker-src blob:; form-action http: https:; base-uri &#39;self&#39;"><style>*{box-sizing:border-box;margin:0;padding:0}html{line-height:1.15;-webkit-text-size-adjust:100%;color:#313131;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji"}body{display:flex;flex-direction:column;height:100vh;min-height:100vh}.main-content{margin:8rem auto;padding-left:1.5rem;max-width:60rem}@media (width <= 720px){.main-content{margin-top:4rem}}#challenge-error-text{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iI0IyMEYwMyIgZD0iTTE2IDNhMTMgMTMgMCAxIDAgMTMgMTNBMTMuMDE1IDEzLjAxNSAwIDAgMCAxNiAzbTAgMjRhMTEgMTEgMCAxIDEgMTEtMTEgMTEuMDEgMTEuMDEgMCAwIDEtMTEgMTEiLz48cGF0aCBmaWxsPSIjQjIwRjAzIiBkPSJNMTcuMDM4IDE4LjYxNUgxNC44N0wxNC41NjMgOS41aDIuNzgzem0tMS4wODQgMS40MjdxLjY2IDAgMS4wNTcuMzg4LjQwNy4zODkuNDA3Ljk5NCAwIC41OTYtLjQwNy45ODQtLjM5Ny4zOS0xLjA1Ny4zODktLjY1IDAtMS4wNTYtLjM4OS0uMzk4LS4zODktLjM5OC0uOTg0IDAtLjU5Ny4zOTgtLjk4NS40MDYtLjM5NyAxLjA1Ni0uMzk3Ii8+PC9zdmc+");background-repeat:no-repeat;background-size:contain;padding-left:34px}</style><meta http-equiv="refresh" content="360"></head><body><div class="main-wrapper" role="main"><div class="main-content"><noscript><div class="h2"><span id="challenge-error-text">Enable JavaScript and cookies to continue</span></div></noscript></div></div><script nonce="20huczdNgmtK7GATsT5xaK">(function(){window._cf_chl_opt = {cFPWv: 'g',cH: 'kqJqvDuK7HzpvFGuHDiUUNzaX0vCHoR3IIz2ZBXRJ0U-1796170247-1.2.1.1-q1AbAiLQ7DRs5xXbtfT_yXVHibTOy5YnznW.RkJ0b8Q.GmTychtWMKYL22hwJqT_',cITimeS: '1796170247',cN: '20huczdNgmtK7GATsT5xaK',cRay: 'a6361c4fec01519e',cTplC:0,cTplO:0,cTplV:5,cType: 'managed',cUPMDTk:"/cg/emploi?__cf_chl_tk=yqRZg21Ta49wHzBHHmVF9cluBZA5jBaKhLDJaXb6IxA-1796170247-1.0.1.1-Q5EK18By.GV6Jvjz6Ef4yyIFg7f89TB3kogykuY0KGE",cvId: '3',cZone: 'www.goafricaonline.com',fa:"/cg/emploi?__cf_chl_f_tk=yqRZg21Ta49wHzBHHmVF9cluBZA5jBaKhLDJaXb6IxA-1796170247-1.0.1.1-Q5EK18By.GV6Jvjz6Ef4yyIFg7f89TB3kogykuY0KGE",md: 'C5GurpwCwNTytE64YxmGcV8zmmev._igFSKPWR7MY4A-1796170247-1.2.1.1-PsqBdGjQJVno9KyleVistWS9zmUcyMtMFeRRVeCq4rAI2OAJCfbq.wJJIuq4ySuak17f.i39NWKLbxJ7waPSJRxnCroFp2t8NFPm3U9Epi8o_XdJCA53owhI.8s4Ed1fEPE0ej5E213rvTM3TTfdXFeY4BDuTtVPdeKnWjP4SP1bBEBEtMMrAx.s4bj1BdkEkNk2uhLOkNX8O_U5Nzu4ILlNIrt7miyfJkAuQ0jaDhNFWusIK0lnER58InFlGr8sbHQjABteqxlTbX4rdA_6rCsCAAnWsuDxR7eOb9tEGSEeSGAu3dGQdxdqSxZfUGIRI6LFBzhEwYtXVFGxgCQsQxxM.Uo6Um6eDcXFQhEajlK1Je2WeIGtaxjQzjSfF2BTXS_yrk94oZzF.bK_fPgEz0J7tStqJDFZwSNGXhtvnz1mKD26l6GvCdwtZ1MsyjB.tor02zaxsKnmiUH3WXfsbMlMQkSgex5cuIcKHV1CVJGg7qLDAN.G5ZrsdRTdoIDLwRsN4lNKgZxxN97jPW2VgUocQy77tw1cPyNG1yAYF7PnG1uW1XVUJLZh0i.ZHAtrLohkndlND_cIyjZgvtmJMVnvIbNO60Mu1RtXrALamf06vDoc_ih2r3d8axpXu8IKvIM01ihFyn58BVcVotezUk.7uezS1p0Bapg1O1LUIAalO5nyd8LyKr51I9Uf3DnbiijMjbhJZ3Ioy8n8gSuf736VJm2Na.6fY7rYP1MSnhaMG1qBCNcT_vz94.Pu0Pxr.iBPEWHtTUsxf5ciJSaM3lGOcbJ5wUzD15HXnicjNkjUpo96I4KYj9CMaoL8.KQiZssRupTsafCRJiYak430rZGkbJ9hr6f9l3ANNTdg5Nd1Ykg.NTjoIwwV8aoYIivB4umdgaTFUQR2kCnzUCV2_vKHhM.BBLPGUhCnZcLLNehJuSy0L6LwOhW7worv1aocT9P9y2zyOVTt2ojUAIeraertpTKu27OzwPbM7Q_lZJNXv6zVtTiaH.UYiJRfiGLPqRY5bFugLHD_zek9Y2QiT8jyWcGhdLEcEQXqX3Og4QTLo2ttkV0WJKZAqw.f22b8su25dIqXDKUuDjnIbt34NPqg8ggoPBOrmOBfFY3DmTY',mdrd: 'gJ.Mmemj1hQ7hgZLhJ3nIVnbq.SO4tAOM1A0odIVoBA-1796170247-1.2.1.1-Nc8ElR8sK0A4.x.DhiJVuORxUdp2nkzKV8N.FiaztXfkVYrcepZP.K6IpsLvW2ymPmUfUHWYaL27l0kshlOinlAyWAsLWwbo041U3IbQSnKKJOntIgD6TiNRaXmtqoXC_wpGrlU3f8xN0mri03WyX3kNx9J2oFN1OzarfWAOzCaidRGRB39wlS3s2Bt1AvW1iLhz0IsuEMOz4foPDGpjUE40OkgGQr8kP_br2U1UEUAbJwhsYl5sJpiN7MSDhUKWjFJZbnpZqgu6dsxLc49xMTFqm_jYlRVQUr3riF2T8VQ',};var a = document.createElement('script');a.nonce = '20huczdNgmtK7GATsT5xaK';a.src = '/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1?ray=a6361c4fec01519e';window._cf_chl_opt.cOgUHash = location.hash === '' && location.href.indexOf('#') !== -1 ? '#' : location.hash;window._cf_chl_opt.cOgUQuery = location.search === '' && location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf('?') !== -1 ? '?' : location.search;if (window.history && window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,"/cg/emploi?__cf_chl_rt_tk=yqRZg21Ta49wHzBHHmVF9cluBZA5jBaKhLDJaXb6IxA-1796170247-1.0.1.1-Q5EK18By.GV6Jvjz6Ef4yyIFg7f89TB3kogykuY0KGE"+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName('head')[0].appendChild(a);}());</script></body></html>
+[code 403]
+== https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2
+curl: (3) bad range in URL position 63:
+https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2
+                                                              ^
+== https://www.emploi.cg/robots.txt
+# As a condition of accessing this website, you agree to abide by the following
+# content signals:
+
+# (a)  If a Content-Signal = yes, you may collect content for the corresponding
+#      use.
+# (b)  If a Content-Signal = no, you may not collect content for the
+#      corresponding use.
+# (c)  If the website operator does not include a Content-Signal for a
+#      corresponding use, the website operator neither grants nor restricts
+#      permission via Content-Signal with respect to the corresponding use.
+
+# The content signals and their meanings are:
+
+# search:   building a search index and providing search results (e.g., returning
+#           hyperlinks and short excerpts from your website's contents). Search does not
+#           include providing AI-generated search summaries.
+# ai-input: inputting content into one or more AI models (e.g., retrieval
+#           augmented generation, grounding, or other real-time taking of content for
+#           generative AI search answers).
+# ai-train: training or fine-tuning AI models.
+# use:      how AI systems may consume the content (immediate, reference, or full).
+
+# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
+# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
+# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
+
+# BEGIN Cloudflare Managed content
+
+
+User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /
+
+# Training crawlers
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: omgili
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: MistralAI-Training
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: GoogleOther
+Disallow: /
+
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+Disallow: /
+
+User-agent: Google-CloudVertexBot
+Disallow: /
+
+User-agent: QualifiedBot
+Disallow: /
+
+User-agent: Cotoyogi
+Disallow: /
+
+User-agent: ICC-Crawler
+Disallow: /
+
+User-agent: atlassian-bot
+Disallow: /
+
+User-agent: FishBot
+Disallow: /
+
+User-agent: BorderxBot
+Disallow: /
+
+User-agent: NavuBot
+Disallow: /
+
+User-agent: SemrushBot-SWA
+Disallow: /
+
+User-agent: WARDBot
+Disallow: /
+
+User-agent: magpie-crawler
+Disallow: /
+
+User-agent: KimiBot
+Disallow: /
+
+User-agent: CitibotSiteCrawler
+Disallow: /
+
+# END Cloudflare Managed Content
+
+
+[code 200]
+== https://www.emploi-congo.com/robots.txt
+User-Agent: *
+Crawl-delay : 60
+Disallow : /*calendar*
+Disallow : /*guestbook*
+
+
+[code 200]
