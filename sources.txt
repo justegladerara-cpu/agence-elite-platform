@@ -1,727 +1,202 @@
-== https://www.acpe.cg/offres-emplois-departement/5
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="description" content="Le site officiel de l'ACPE" />
-    <meta name="keywords" content="Agence Congolaise pour l'emploi" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ACPE - ACPE</title>
-    <!-- Bootstrap core CSS -->
-    <link href="https://www.acpe.cg/assets/new/css/bootstrap.min.css" rel="stylesheet" type="text/css">
-    <!-- Flaticon CSS-->
-    <link rel="stylesheet" href="https://www.acpe.cg/assets/new/fonts/flaticon.css">
-    <!--Custom CSS-->
-    <link href="https://www.acpe.cg/assets/new/css/style.css" rel="stylesheet" type="text/css">
-    <!--Plugin CSS-->
-    <link href="https://www.acpe.cg/assets/new/css/plugin.css" rel="stylesheet" type="text/css">
-    <!--favicon-->
-    <link rel="shortcut icon" href="https://www.acpe.cg/assets/media/logos/acpe-favicon.png" />
-
-    <!--Font Awesome-->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css">
-
-    <link rel="stylesheet" href="https://www.acpe.cg/assets/new/fonts/line-icons.css" type="text/css">
-
-
-    
-    <!-- Livewire Styles --><style >[wire\:loading][wire\:loading], [wire\:loading\.delay][wire\:loading\.delay], [wire\:loading\.inline-block][wire\:loading\.inline-block], [wire\:loading\.inline][wire\:loading\.inline], [wire\:loading\.block][wire\:loading\.block], [wire\:loading\.flex][wire\:loading\.flex], [wire\:loading\.table][wire\:loading\.table], [wire\:loading\.grid][wire\:loading\.grid], [wire\:loading\.inline-flex][wire\:loading\.inline-flex] {display: none;}[wire\:loading\.delay\.none][wire\:loading\.delay\.none], [wire\:loading\.delay\.shortest][wire\:loading\.delay\.shortest], [wire\:loading\.delay\.shorter][wire\:loading\.delay\.shorter], [wire\:loading\.delay\.short][wire\:loading\.delay\.short], [wire\:loading\.delay\.default][wire\:loading\.delay\.default], [wire\:loading\.delay\.long][wire\:loading\.delay\.long], [wire\:loading\.delay\.longer][wire\:loading\.delay\.longer], [wire\:loading\.delay\.longest][wire\:loading\.delay\.longest] {display: none;}[wire\:offline][wire\:offline] {display: none;}[wire\:dirty]:not(textarea):not(input):not(select) {display: none;}:root {--livewire-progress-bar-color: #2299dd;}[x-cloak] {display: none !important;}[wire\:cloak] {display: none !important;}</style>
-</head>
-<style>
-    /* =========================
-   BURGER (UNIQUE BOUTON)
-========================= */
-    .mobile-toggle {
-        display: none;
-        position: fixed;
-        top: 35px;
-        right: 20px;
-        z-index: 1100;
-        border: none;
-        background: none;
-    }
-
-    .mobile-toggle span {
-        display: block;
-        width: 26px;
-        height: 3px;
-        margin: 5px;
-        background: #1775b9;
-        border-radius: 3px;
-        transition: 0.3s;
-    }
-
-    /* BURGER → CROIX */
-    .mobile-toggle.active span:nth-child(1) {
-        transform: rotate(45deg) translate(5px, 5px);
-    }
-
-    .mobile-toggle.active span:nth-child(2) {
-        opacity: 0;
-    }
-
-    .mobile-toggle.active span:nth-child(3) {
-        transform: rotate(-45deg) translate(6px, -6px);
-    }
-
-    /* =========================
-   MOBILE MENU FULLSCREEN
-========================= */
-    .mobile-menu {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-
-        background: linear-gradient(135deg, #ffffff, #f4f7ff);
-
-        transform: translateY(-100%);
-        opacity: 0;
-        transition: all 0.5s ease;
-
-        z-index: 1050;
-        padding: 25px;
-        overflow-y: auto;
-    }
-
-    .mobile-menu.active {
-        transform: translateY(0);
-        opacity: 1;
-    }
-
-    /* HEADER */
-    .mobile-header {
-        margin-bottom: 30px;
-    }
-
-    /* NAV */
-    .mobile-nav {
-        list-style: none;
-        padding: 0;
-    }
-
-    .mobile-nav li {
-        margin-bottom: 12px;
-    }
-
-    /* LINKS */
-    .mobile-nav a,
-    .menu-link {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        padding: 14px 16px;
-        border-radius: 12px;
-
-        font-size: 16px;
-        font-weight: 500;
-
-        color: #2c3e50;
-        text-decoration: none;
-
-        transition: all 0.3s ease;
-    }
-
-    .mobile-nav a:hover,
-    .menu-link:hover {
-        background: #eef3ff;
-        color: #0d6efd;
-        transform: translateX(5px);
-    }
-
-    /* SUBMENU */
-    .sub-menu {
-        max-height: 0;
-        overflow: hidden;
-        transition: 0.4s ease;
-        padding-left: 10px;
-    }
-
-    .has-sub.active .sub-menu {
-        max-height: 400px;
-    }
-
-    .sub-menu a {
-        font-size: 14px;
-        background: #f8f9ff;
-        margin-top: 5px;
-    }
-
-    /* AUTH */
-    .mobile-auth {
-        border-top: 1px solid #eee;
-        padding-top: 20px;
-    }
-
-    .mobile-auth a {
-        border-radius: 10px;
-        padding: 12px;
-        font-weight: 500;
-    }
-
-    /* =========================
-    RESPONSIVE
-    ========================= */
-
-    /* MOBILE */
-    @media (max-width: 991px) {
-
-        .navbar-collapse1,
-        .register-login {
-            display: none !important;
-        }
-
-        .mobile-toggle {
-            display: block;
-        }
-    }
-
-    /* DESKTOP */
-    @media (min-width: 992px) {
-
-        .mobile-toggle,
-        .mobile-menu {
-            display: none !important;
-        }
-
-        .navbar-collapse1 {
-            display: flex !important;
-        }
-
-        .register-login {
-            display: flex !important;
-        }
-    }
-
-    /* LOCK SCROLL */
-    body.menu-open {
-        overflow: hidden;
-    }
-
-    /* Dropdown moderne */
-    .dropdown-menu {
-        border-radius: 12px;
-        padding: 10px;
-    }
-
-    .dropdown-item {
-        border-radius: 8px;
-        transition: 0.3s;
-    }
-
-    .dropdown-item:hover {
-        background: #eef3ff;
-        color: #0d6efd;
-    }
-
-    .mobile-dropdown-btn {
-        padding: 14px;
-        background: #f1f5ff;
-        border-radius: 12px;
-        cursor: pointer;
-        display: flex;
-        justify-content: space-between;
-        font-weight: 500;
-    }
-
-    .mobile-dropdown-menu {
-        max-height: 0;
-        overflow: hidden;
-        transition: 0.4s ease;
-        margin-top: 5px;
-    }
-
-    .mobile-dropdown.active .mobile-dropdown-menu {
-        max-height: 200px;
-    }
-
-    .mobile-dropdown-menu a {
-        display: block;
-        padding: 10px;
-        border-radius: 8px;
-        text-decoration: none;
-        color: #333;
-        margin-top: 5px;
-        background: #f8f9ff;
-    }
-
-    .mobile-dropdown-menu a:hover {
-        background: #eef3ff;
-        color: #1775b9;
-    }
-</style>
-
-<body>
-
-    <!-- Preloader -->
-    <div id="preloader">
-        <div id="status"></div>
-    </div>
-    <!-- Preloader Ends -->
-
-    <!-- header starts -->
-    <header class="main_header_area headerstye-1">
-        <div class="py-1 header-content">
-            <div class="container d-flex align-items-center justify-content-between">
-                <div class="links">
-                    <ul>
-                        <li>
-                            <a href="#" class="white"><i class="icon-location-pin white"></i> Brazzaville,
-                                République du Congo</a>
-                        </li>
-                        <li>
-                            <a href="#" class="white"><i class="icon-clock white"></i> Lundi-Vendredi: 7h30 –
-                                14h00</a>
-                        </li>
-                        <li>
-                            <a href="#" class="white"><i class="fa fa-phone"></i> 2526</a>
-                        </li>
-                    </ul>
-                </div>
-                <div class="float-right links">
-                    <ul>
-                        <li><a href="https://www.facebook.com/acpecongo/?_rdc=2&_rdr" class="white"><i
-                                   class="fab fa-facebook" aria-hidden="true"></i></a></li>
-                        <li><a href="#" class="white"><i class="fab fa-linkedin " aria-hidden="true"></i></a>
-                        </li>
-                        <li><a href="#" class="white"><i class="fab fa-tiktok" aria-hidden="true"></i></a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <!-- Navigation Bar -->
-        <div class="header_menu" id="header_menu">
-            <nav class="navbar navbar-default">
-                <div class="container">
-                    <div class="pt-3 pb-3 navbar-flex d-flex align-items-center justify-content-between w-100">
-                        <!-- Brand and toggle get grouped for better mobile display -->
-                        <div class="navbar-header">
-                            <a class="navbar-brand" href="https://www.acpe.cg">
-                                <img src="https://www.acpe.cg/assets/media/logos/acpe-logo.png" alt="image" width="150">
-                                <img src="https://www.acpe.cg/assets/media/logos/acpe-logo.png" alt="image"
-                                     width="150">
-                            </a>
-                        </div>
-                        <!-- Collect the nav links, forms, and other content for toggling -->
-                        <div class="navbar-collapse1 d-flex align-items-center" id="bs-example-navbar-collapse-1">
-                            <ul class="nav navbar-nav" id="responsive-menu">
-                                <li><a href="https://www.acpe.cg">Accueil</a></li>
-                                <li class="submenu dropdown">
-                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
-                                       aria-haspopup="true" aria-expanded="false">ACPE<i class="icon-arrow-down"
-                                           aria-hidden="true"></i></a>
-                                    <ul class="dropdown-menu">
-                                        <li><a href="https://www.acpe.cg/a-propos-de-nous">Qui sommes-nous ?</a></li>
-                                        <li><a href="https://www.acpe.cg/manuel_utilisation">Manuel d'utilisation</a></li>
-                                        <li><a href="https://www.acpe.cg/stats">Statistiques</a></li>
-                                    </ul>
-                                </li>
-
-                                <li class="submenu dropdown">
-                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
-                                       aria-haspopup="true" aria-expanded="false">Offres d'emploi <i
-                                           class="icon-arrow-down"
-                                           aria-hidden="true"></i></a>
-                                    <ul class="dropdown-menu">
-                                        <li><a href="https://www.acpe.cg/offres-emplois" title="4069 offres d'emploi disponibles">Tous les
-        départements</a></li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/13"
-           title="0 offres d'emploi disponibles">AUTRES</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/4"
-           title="93 offres d'emploi disponibles">BOUENZA</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/11"
-           title="1798 offres d'emploi disponibles">BRAZZAVILLE</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/7"
-           title="19 offres d'emploi disponibles">CUVETTE</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/8"
-           title="10 offres d'emploi disponibles">CUVETTE OUEST</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/1"
-           title="73 offres d'emploi disponibles">KOUILOU</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/3"
-           title="0 offres d'emploi disponibles">LEKOUMOU</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/10"
-           title="23 offres d'emploi disponibles">LIKOUALA</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/2"
-           title="15 offres d'emploi disponibles">NIARI</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/6"
-           title="2 offres d'emploi disponibles">PLATEAUX</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/12"
-           title="1994 offres d'emploi disponibles">POINTE-NOIRE</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/5"
-           title="5 offres d'emploi disponibles">POOL</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/9"
-           title="36 offres d'emploi disponibles">SANGHA</a>
-    </li>
-                                    </ul>
-                                </li>
-
-                                <li><a href="https://www.acpe.cg/actualites">Nos actualités</a></li>
-
-                                <li class="submenu dropdown">
-                                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button"
-                                       aria-haspopup="true" aria-expanded="false">Contact<i class="icon-arrow-down"
-                                           aria-hidden="true"></i></a>
-                                    <ul class="dropdown-menu">
-                                        <li><a href="https://www.acpe.cg/contactez-nous">Contactez-nous</a></li>
-                                        <li><a href="https://www.acpe.cg/support_technique">Support technique</a></li>
-                                    </ul>
-                                </li>
-
-
-                                <li class="search-main"><a href="#search1" class="mt_search"><i
-                                           class="fa fa-search"></i></a></li>
-                            </ul>
-                        </div><!-- /.navbar-collapse -->
-
-                        <!-- authentification -->
-                        <div class="register-login d-flex align-items-center">
-                                                            
-                                <a href="#" class="me-4" data-bs-toggle="modal"
-                                   data-bs-target="#exampleModal"><u>S'inscrire</u></a>
-                                <a href="#" class="job-btn1 btn1" data-bs-toggle="modal"
-                                   data-bs-target="#exampleModal1">Se connecter</a>
-                            </div>
-                                                <!-- ./authentification -->
-
-                        <div id="slicknav-mobile"></div>
-                    </div>
-                </div><!-- /.container-fluid -->
-            </nav>
-        </div>
-
-
-        <!-- =========================
-        BURGER UNIQUE (CROIX)
-        ========================= -->
-        <button class="mobile-toggle" id="mobileToggle">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
-        <!-- =========================
-        MOBILE MENU FULLSCREEN
-        ========================= -->
-        <div class="mobile-menu" id="mobileMenu">
-
-            <div class="mobile-header">
-                <img src="https://www.acpe.cg/assets/media/logos/acpe-logo.png" width="120">
-            </div>
-
-            <ul class="mobile-nav">
-
-                <li><a href="https://www.acpe.cg">Accueil</a></li>
-
-                <li class="has-sub">
-                    <div class="menu-link">ACPE <span>+</span></div>
-                    <ul class="sub-menu">
-                        <li><a href="https://www.acpe.cg/a-propos-de-nous">Qui sommes-nous ?</a></li>
-                        <li><a href="https://www.acpe.cg/manuel_utilisation">Manuel</a></li>
-                        <li><a href="https://www.acpe.cg/stats">Statistiques</a></li>
-                    </ul>
-                </li>
-
-                <li class="has-sub">
-                    <div class="menu-link">Offres d'emploi <span>+</span></div>
-                    <ul class="sub-menu">
-                        <li><a href="https://www.acpe.cg/offres-emplois" title="4069 offres d'emploi disponibles">Tous les
-        départements</a></li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/13"
-           title="0 offres d'emploi disponibles">AUTRES</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/4"
-           title="93 offres d'emploi disponibles">BOUENZA</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/11"
-           title="1798 offres d'emploi disponibles">BRAZZAVILLE</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/7"
-           title="19 offres d'emploi disponibles">CUVETTE</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/8"
-           title="10 offres d'emploi disponibles">CUVETTE OUEST</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/1"
-           title="73 offres d'emploi disponibles">KOUILOU</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/3"
-           title="0 offres d'emploi disponibles">LEKOUMOU</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/10"
-           title="23 offres d'emploi disponibles">LIKOUALA</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/2"
-           title="15 offres d'emploi disponibles">NIARI</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/6"
-           title="2 offres d'emploi disponibles">PLATEAUX</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/12"
-           title="1994 offres d'emploi disponibles">POINTE-NOIRE</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/5"
-           title="5 offres d'emploi disponibles">POOL</a>
-    </li>
-    <li><a href="https://www.acpe.cg/offres-emplois-departement/9"
-           title="36 offres d'emploi disponibles">SANGHA</a>
-    </li>
-                    </ul>
-                </li>
-
-                <li><a href="https://www.acpe.cg/actualites">Actualités</a></li>
-
-                <li class="has-sub">
-                    <div class="menu-link">Contact <span>+</span></div>
-                    <ul class="sub-menu">
-                        <li><a href="https://www.acpe.cg/contactez-nous">Contactez-nous</a></li>
-                        <li><a href="https://www.acpe.cg/support_technique">Support technique</a></li>
-                    </ul>
-                </li>
-
-            </ul>
-
-            <div class="mt-4 mobile-auth">
-                                    <div class="mobile-dropdown">
-                        <div class="mobile-dropdown-btn">
-                            Se connecter
-                            <span>+</span>
-                        </div>
-                        <div class="mobile-dropdown-menu">
-                            <ul style="margin-left: 15px;">
-                                <li style="color: #1775b9;">
-                                    <a href="https://www.acpe.cg/login">En tant demandeur</a>
-                                </li>
-                                <li style="color: #1775b9;">
-                                    <a href="https://www.acpe.cg/login-entreprise">En tant qu'entreprise</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="mobile-dropdown">
-                        <div class="mobile-dropdown-btn">
-                            Inscription <span>+</span>
-     == https://www.emploi.cg/
-<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="content-security-policy" content="default-src &#39;none&#39;; script-src &#39;nonce-nJdd57qVyXQzYD8WgBk0wR&#39; &#39;unsafe-eval&#39; https://challenges.cloudflare.com; script-src-attr &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;self&#39; https://challenges.cloudflare.com; connect-src &#39;self&#39; https://challenges.cloudflare.com; frame-src &#39;self&#39; https://challenges.cloudflare.com blob:; child-src &#39;self&#39; https://challenges.cloudflare.com blob:; worker-src blob:; form-action http: https:; base-uri &#39;self&#39;"><style>*{box-sizing:border-box;margin:0;padding:0}html{line-height:1.15;-webkit-text-size-adjust:100%;color:#313131;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji"}body{display:flex;flex-direction:column;height:100vh;min-height:100vh}.main-content{margin:8rem auto;padding-left:1.5rem;max-width:60rem}@media (width <= 720px){.main-content{margin-top:4rem}}#challenge-error-text{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0ibm9uZSI+PHBhdGggZmlsbD0iI0IyMEYwMyIgZD0iTTE2IDNhMTMgMTMgMCAxIDAgMTMgMTNBMTMuMDE1IDEzLjAxNSAwIDAgMCAxNiAzbTAgMjRhMTEgMTEgMCAxIDEgMTEtMTEgMTEuMDEgMTEuMDEgMCAwIDEtMTEgMTEiLz48cGF0aCBmaWxsPSIjQjIwRjAzIiBkPSJNMTcuMDM4IDE4LjYxNUgxNC44N0wxNC41NjMgOS41aDIuNzgzem0tMS4wODQgMS40MjdxLjY2IDAgMS4wNTcuMzg4LjQwNy4zODkuNDA3Ljk5NCAwIC41OTYtLjQwNy45ODQtLjM5Ny4zOS0xLjA1Ny4zODktLjY1IDAtMS4wNTYtLjM4OS0uMzk4LS4zODktLjM5OC0uOTg0IDAtLjU5Ny4zOTgtLjk4NS40MDYtLjM5NyAxLjA1Ni0uMzk3Ii8+PC9zdmc+");background-repeat:no-repeat;background-size:contain;padding-left:34px}</style><meta http-equiv="refresh" content="360"></head><body><div class="main-wrapper" role="main"><div class="main-content"><noscript><div class="h2"><span id="challenge-error-text">Enable JavaScript and cookies to continue</span></div></noscript></div></div><script nonce="nJdd57qVyXQzYD8WgBk0wR">(function(){window._cf_chl_opt = {cFPWv: 'b',cH: 'bT9ei1zxCLqCbmZ9b1AhwqYE4aX.lHMfo3amOTEmIMM-1796191660-1.2.1.1-G1oaGhBDLYCgpYHaocM6Z_lDxhx8XUxLMoWF5K6bRrugfEbh_Sud8heKCE5AM3WK',cITimeS: '1796191660',cN: 'nJdd57qVyXQzYD8WgBk0wR',cRay: 'a6382717a8d66cf9',cTplC:0,cTplO:0,cTplV:5,cType: 'managed',cUPMDTk:"/?__cf_chl_tk=Ikb9iLUg5ECXq69YlFwlH6MN1xQ00RDFED1ouSMF120-1796191660-1.0.1.1-vv4Pun4TPn2M_nqb7fmjWjDcfWSNr36.NozWk2tOb9E",cvId: '3',cZone: 'www.emploi.cg',fa:"/?__cf_chl_f_tk=Ikb9iLUg5ECXq69YlFwlH6MN1xQ00RDFED1ouSMF120-1796191660-1.0.1.1-vv4Pun4TPn2M_nqb7fmjWjDcfWSNr36.NozWk2tOb9E",md: 'vZKenHn0ejrm6hBroZma122qzM_CcbDtXk1.h0AEkdk-1796191660-1.2.1.1-0we3VXxYfnKh_C2DVqN0fR8d1aVV5juW6_6dxdLH4bLaifjD5JmkZ8ZnHuhngcBgkdN8rFJC8tlj9403KSPwGDO1s9SAR3JaCn0FYWXTGANFcDd7taUYsU.qcoQpp_BqDhkI8Rsk.Ggxz3D6MLGISX1XVPFKPX2b8HP6zma8zlaazT6WraZTj_.smaMYhK.2U4DvgdSMGvYVG0agRX2EO3ER5Ds8NunJ91WcCBwKySLzZaYfBL_enY9i8meYVpSSgpOEqJMThyWIL9RO2T7nPMH227k1kNiigNNU_Ysr1WE263sQ3BX74xz3zkQEsdW.xnExmrr4l2ESni5.OVO4HFsHiknzNiMxurAIJXZ8shSiW0sdALDtv8VhUwC9pOEf4k4saxK71wNQPMB4oTTydGXAZWaQEN6qlLj3v6qQbgjg.wE0ums2KOSWojdMVFikx9fnCYr_eIb3I.tZlSGF31BOijqK5WwlnE8_7TrcLmw6DrfoU3K.kEnYqU8tcUYpXVOoWiyEOCCoLNgxtswpQDyybLg2IX0k09j_794JAt1eewhcnbTs4cNCmbwrOm3ENuGkZiLi43K1rUwom8F_NXEkXvoPcoPaGZNhfJoUVUzksZF0bQjESMOKK5NzIbM.PYKINuxag8aTGk31Gm2XWOuzw_do555z0Yqjih_sG3xv2xO9N18SSILsbi2Z0Nz4bAvmdoXEHEacwINX4TOBPuLzQJWpERnclKrcklravPRc7fEIRKT8qNrM.Cxfnv7yS3hPDvYsm665gDP5ppmnzMIoCC1QXkp0vHZ7asfjVI03rgVTzovc8F5PMFJ.bIkhq1GnpG.c3mjqFSFprwe83rqpIHQa.q96adZED0Bz7I6RaK.k6AWGyDBJZl6SH_SJceVCYFDk24UUgj3lkP258EpyGEYaw0WYMk6D56uevqhp50XmqqovjOozIlf2Qz8LxSEi9SvmWlEkxP.x1Z4BLmsSk6LkAYKYYAC.n.XyMm0',mdrd: 'N2r7dWEBOwrxXFGQHR_7dxzYgwpEP9Hfg9MkLx3N1Bo-1796191660-1.2.1.1-Vkahb9hwEN1OIQ.txEw.EtzO_ISjSIqaZf83rtGnWTaKFLFcs3oCMgBkxXRpeeKw4u2kWFmeXqUiXUsQQ3MecxZiWmqQseBc0Vga1FvKws96MDN9O8NH1np5sUMRH1YTkFPH9dUHNYt4gk1UHLJRcMXd5AlYJ3bP1xfbopSoUQWnyQ_Y1kuSsUms6aoLUEOyt.Lg0NlLuKMqO2z4NgNhHpbA8Z4wJcLDSv8zN0TDKyWOLIMWBO8KBaOjpxGc7MZz8oRviFL8ku6LnlS.AYvBWw',};var a = document.createElement('script');a.nonce = 'nJdd57qVyXQzYD8WgBk0wR';a.src = '/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=a6382717a8d66cf9';window._cf_chl_opt.cOgUHash = location.hash === '' && location.href.indexOf('#') !== -1 ? '#' : location.hash;window._cf_chl_opt.cOgUQuery = location.search === '' && location.href.slice(0, location.href.length - window._cf_chl_opt.cOgUHash.length).indexOf('?') !== -1 ? '?' : location.search;if (window.history && window.history.replaceState) {var ogU = location.pathname + window._cf_chl_opt.cOgUQuery + window._cf_chl_opt.cOgUHash;history.replaceState(null, null,"/?__cf_chl_rt_tk=Ikb9iLUg5ECXq69YlFwlH6MN1xQ00RDFED1ouSMF120-1796191660-1.0.1.1-vv4Pun4TPn2M_nqb7fmjWjDcfWSNr36.NozWk2tOb9E"+ window._cf_chl_opt.cOgUHash);a.onload = function() {history.replaceState(null, null, ogU);}}document.getElementsByTagName('head')[0].appendChild(a);}());</script></body></html>
-[code 403]
-== https://www.emploi-congo.com/
-<!DOCTYPE html>
-<html lang="fr">
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Bravo ! Votre domaine emploi-congo.com a bien été créé avec LWS !</title>
-
-        <!-- Meta -->
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">      
-        <meta http-equiv="keywords" name="keywords" content="LWS, noms de domaines, serveur dédié, hébergement mutualisé, cloud computing, private cloud, emails,serveur VPS, backup, stoakcage en ligne">
-        <meta http-equiv="description" name="description" content="LWS est un hébergeur web et registrat de nom de domaine : hébergement, nom de domaine, serveur dédié, serveur cloud, stockage en ligne">
-        <meta name="Copyright" content="LWS">
-        <meta name="Author" content="LWS">
-        <meta name="robots" content="noindex, nofollow">
-        <meta http-equiv="cache-control" content="no-cache">
-        <meta http-equiv="pragma" content="no-cache">
-
-        <!-- Favicon -->
-        <link rel="shortcut icon" href="https://www.lwshosting.name/img/faviconlws.png">
-
-        <!-- Reset CSS en premier -->
-        <link rel="stylesheet" href="https://www.lwshosting.name/css/reset.css">
-        
-        <!-- CSS Global -->
-        <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="https://www.lwshosting.name/css/garde.css">
-        
-        <!-- Canonical -->
-        <link rel="canonical" href="https://www.lwshosting.name/parking_lws.html" />
-    </head>
-
-    <body class="lws">
-        <div class="wrapper">
-            <section class="logo">
-                <a href="https://www.lws.fr" target="_blank" rel="nofollow">
-                    <img width="162" height="35" src="https://www.lwshosting.name/img/lws.svg" alt="Logo LWS" />
-                </a>
-                <div class="lang">
-                    <img width="30" height="18" src="https://www.lwshosting.name/img/francais.svg" alt="Drapeau France" onclick="javascript:window.location.reload()" />
-                    <img width="30" height="18" src="https://www.lwshosting.name/img/anglais.svg" alt="Drapeau Royaume-Unis" id="btn-en" />
-                </div>
-            </section>
-
-            <section class="congrats">
-                <div id="txt_congrats" class="big-title">🎉 Félicitations !</div>
-                <div id="txt_your_domain" class="mid-title">Votre domaine <b>emploi-congo.com</b> a bien été créé chez LWS</div>
-                <p id="txt_registred" class="subtitle">Il est enregistré par LWS, votre <strong>registrar</strong> et <strong>hébergeur web</strong> de confiance.</p>
-                <div id="widgetaffiliationlws"></div>
-                <div class="bloc3cols primary">
-                    <div class="elem">
-                        <div id="title_start" class="title">
-                            <img width="25" height="19" src="https://www.lwshosting.name/img/debuter.svg" alt="Logo débuter" />
-                            Bien débuter
-                        </div>
-                        <p id="txt_start">Vous êtes le propriétaire de ce domaine ? Découvrez toutes les possibilités qui s’offrent à vous dès maintenant de ce nom de domaine.</p>
-                        <div class="btn-row">
-                            <a id="btn_start" href="https://aide.lws.fr/" target="_blank" rel="nofollow" class="btn">Aide en ligne</a>
-                            <a id="btn_start2" rel="nofollow" href="https://www.youtube.com/@LwsFrance" target="_blank" rel="nofollow" class="btn">Vidéos</a>
-                        </div>
-                    </div>
-                    <div class="elem">
-                        <div id="title_panel" class="title">
-                            <img width="25" height="19" src="https://www.lwshosting.name/img/panel.svg" alt="Logo espace client" />
-                            Votre espace client
-                        </div>
-                        <p id="txt_panel">Depuis votre espace client LWS Panel, gérez facilement votre nom de domaine, vos adresses e-mail, vos hébergements et autres services.</p>
-                        <div class="btn-row">
-                            <a id="btn_panel" href="https://panel.lws.fr/" target="_blank" rel="nofollow" class="btn">Commencer</a>
-                        </div>
-                    </div>
-                    <div class="elem">
-                        <div id="title_question" class="title">
-                            <img width="25" height="22" src="https://www.lwshosting.name/img/question.svg" alt="Logo aide en ligne" />
-                            Des questions ?
-                        </div>
-                        <p id="txt_question">Notre support technique et commercial est disponible 7j/7. N’hésitez pas à nous contacter par ticket technique, téléphone…</p>
-                        <div class="btn-row">
-                            <a id="btn_question" href="https://www.lws.fr/contact_formulaire.php" target="_blank" rel="nofollow" class="btn">Nous contacter</a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="more">
-                <h4 id="title_more">Envie d’aller plus loin ?</h4>
-                <p id="sub_title_more" class="subtitle">Complétez votre domaine en commandant le service le plus adapté à votre projet si ce n’est pas déjà fait.</p>
-                <div class="bloc3cols">
-                    <div class="elem">
-                        <div id="title_hosting_web" class="title">
-                            <img width="25" height="19" src="https://www.lwshosting.name/img/hebergement.svg" alt="Logo hebergement web" />
-                            Hébergement web
-                        </div>
-                        <p id="txt_hosting_web">Découvrez nos solutions économiques pour héberger tous vos projets : votre site internet, boutique en ligne, blog, site vitrine, portfolio…</p>
-                        <div class="btn-row">
-                            <a id="btn_hosting_web" href="https://www.lws.fr/hebergement_web.php" target="_blank" rel="nofollow" class="btn">Hébergement web</a>
-                        </div>
-                    </div>
-                    <div class="elem">
-                        <div id="title_domain_name" class="title">
-                            <img width="25" height="19" src="https://www.lwshosting.name/img/domaine.svg" alt="Logo nom de domaine" />
-                            Nom de domaine
-                        </div>
-                        <p id="txt_domain_name">Enregistrez un nouveau domaine parmi des centaines d’extensions : .fr, .be, .eu, .com, .net, .org, .name, .lu, .co.uk, .ch, .es, .pl .info et beaucoup d’autres !</p>
-                        <div class="btn-row">
-                            <a id="btn_domain_name" href="https://www.lws.fr/nom-de-domaine.php" target="_blank" rel="nofollow" class="btn">Nom de domaine</a>
-                        </div>
-                    </div>
-                    <div class="elem">
-                        <div id="title_vps" class="title">
-                            <img width="25" height="19" src="https://www.lwshosting.name/img/vps.svg" alt="Logo serveur vps" />
-                            Serveur VPS
-                        </div>
-                        <p id="txt_vps">Vous avez besoin de plus de ressources pour votre projet ? Choisissez nos Serveurs Privés Virtuels clés en main, alliant performance, flexibilité et sécurité.</p>
-                        <div class="btn-row">
-                            <a id="btn_vps" href="https://www.lws.fr/serveur_dedie_linux.php" target="_blank" rel="nofollow" class="btn">Serveur VPS</a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section class="unknown">
-                <h4 id="title_unknown">Vous ne connaissez pas encore LWS ?</h4>
-                <p id="txt_unknown1"><strong>LWS propose des solutions web au meilleur rapport qualité-prix</strong> pour la <a href="http://www.lws.fr/creer-un-site-internet.php" target="_blank" rel="nofollow">création de site internet</a>, l’<a href="https://www.lws.fr/hebergement_web.php" target="_blank" rel="nofollow">hébergement web</a>, l’achat de <a href="https://www.lws.fr/nom-de-domaine.php" target="_blank" rel="nofollow">noms de domaine</a>, la mise en ligne d’un site WordPress avec un <a href="https://www.lws.fr/hebergement_wordpress.php" target="_blank" rel="nofollow">hébergement optimisé WordPress</a>, la location d’un <a href="https://www.lws.fr/serveur-virtuel.php" target="_blank" rel="nofollow">serveur VPS</a> ou encore la sauvegarde et le <a href="https://www.lws.fr/stockage-en-ligne.php" target="_blank" rel="nofollow">stockage de données</a> en ligne en toute simplicité. Que vous soyez débutant ou utilisateur expérimenté, LWS vous propose des packs tout compris et prêts à l’emploi.</p>
-                <p id="txt_unknown2">Choisir <strong>Ligne Web Services</strong>, c’est faire confiance à l’expertise d’un professionnel de l’hébergement web, des noms de domaine et des serveurs depuis 1999. LWS est l’un des leaders francophones du secteur et un <strong>registrar accrédité</strong> par l’AFNIC, ICANN, Verisign, Afilias, CentralNic, Donuts, SWITCH, DENIC, DNS.LU, EURid, Nominet, Radix et DNS.be, ce qui vous garantit un partenaire fiable, reconnu et toujours accessible.</p>
-                <p id="txt_unknown3"><strong>N’attendez plus et rejoignez les milliers d’internautes qui font déjà confiance à LWS.fr : commandez dès maintenant votre nom de domaine ou votre solution d’hébergement web complète !</strong></p>
-                <a id="btn_unknown" target="_blank" href="https://www.lws.fr" rel="nofollow" class="btn">Découvrir LWS</a>
-            </section>
-
-            <footer>
-                <div id="txt_footer" class="left">© LWS.fr - Tous droits réservés.</div>
-                <div class="right social_share">
-                    <a href="https://www.facebook.com/lws.fr" target="_blank" rel="nofollow"><img width="15" height="15" src="https://www.lwshosting.name/img/facebook.svg" alt="Icône Facebook" /></a>
-                    <a href="https://www.youtube.com/user/lwshosting" target="_blank" rel="nofollow"><img width="15" height="15" src="https://www.lwshosting.name/img/youtube.svg" alt="Icône Youtube" /></a>
-                    <a href="https://fr.linkedin.com/company/lws---ligne-web-services" target="_blank" rel="nofollow"><img width="15" height="15" src="https://www.lwshosting.name/img/linkedin.svg" alt="Icône LinkedIn" /></a>
-                    <a href="https://www.instagram.com/lws_lws.fr" target="_blank" rel="nofollow"><img width="15" height="15" src="https://www.lwshosting.name/img/instagram.svg" alt="Icône Instagram" /></a>
-                    <a href="https://x.com/Lwshosting" target="_blank" rel="nofollow"><img width="15" height="15" src="https://www.lwshosting.name/img/x.svg" alt="Icône X Twitter" /></a>
-                    <a href="https://www.tiktok.com/@lwshosting" target="_blank" rel="nofollow"><img width="15" height="15" src="https://www.lwshosting.name/img/tiktok.svg" alt="Icône TikTok" /></a>
-                </div>
-            </footer>
-        </div>
-
-        <script>
-            var widgetlwscontainer = "#widgetaffiliationlws";
-            var script=document.createElement("script");script.src="https://affiliation.lws-hosting.com/banners/widget/83/270515/com/lws/Chercher/blank";document.getElementsByTagName("body")[0].appendChild(script);
-        </script>
-
-        <!-- TRAD -->
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                document.getElementById('btn-en').addEventListener('click', function () {
-                    const translate = {
-                        'txt_congrats': '🎉 Congratulations !',
-                        'txt_your_domain': 'Your domain <b></b> has been successfully created at LWS.',
-                        'txt_registred': 'It is registered by LWS, your trusted registrar and web host.',
-                        'title_start': '<img width="25" height="19" src="https://www.lwshosting.name/img/debuter.svg" alt="Logo débuter" />Getting started',
-                        'title_panel': '<img width="25" height="19" src="https://www.lwshosting.name/img/panel.svg" alt="Logo espace client" />Your client area',
-                        'title_question': '<img width="25" height="22" src="https://www.lwshosting.name/img/question.svg" alt="Logo aide en ligne" />Any questions?',
-                        'txt_start': 'Are you the owner of this domain? Discover all the possibilities available to you with this domain name right now.',
-                        'txt_panel': 'From your LWS Panel client area, easily manage your domain name, email addresses, hosting, and other services.',
-                        'txt_question': 'Our technical and sales support is available 7 days a week. Feel free to contact us via support ticket, phone, ...',
-                        'btn_start': 'Knowledge base',
-                        'btn_start2': 'Videos',
-                        'btn_panel': 'Get started',
-                        'btn_question': 'Contact us',
-                        'title_more': 'Want to go further?',
-                        'sub_title_more': 'Complete your domain by ordering the service best suited to your project, if you haven\'t already done so.',
-                        'title_hosting_web': '<img width="25" height="19" src="https://www.lwshosting.name/img/hebergement.svg" alt="Logo hebergement web" />Web Hosting',
-                        'title_domain_name': '<img width="25" height="19" src="https://www.lwshosting.name/img/domaine.svg" alt="Logo nom de domaine" />Domain Name',
-                        'title_vps': '<img width="25" height="19" src="https://www.lwshosting.name/img/vps.svg" alt="Logo serveur vps" />VPS Server',
-                        'txt_hosting_web': 'Discover our cost-effective solutions to host all your projects: your website, online store, blog, showcase site, portfolio…',
-                        'txt_domain_name': 'Register a new domain from hundreds of extensions: .fr, .be, .eu, .com, .net, .org, .name, .lu, .co.uk, .ch, .es, .pl, .info, and many more!',
-                        'txt_vps': 'Need more resources for your project? Choose our ready-to-use Virtual Private Servers, combining performance, flexibility, and security.',
-                        'btn_hosting_web': 'Web Hosting',
-                        'btn_domain_name': 'Domain Name',
-                        'btn_vps': 'VPS Server',
-                        'title_unknown': 'Don’t know LWS yet?',
-                        'txt_unknown1': '<strong>LWS offers web solutions with the best value for money</strong> for <a href="http://www.lws.fr/creer-un-site-internet.php" target="_blank" rel="nofollow">website creation</a>, <a href="https://www.lws.fr/hebergement_web.php" target="_blank" rel="nofollow">web hosting</a>, <a href="https://www.lws.fr/nom-de-domaine.php" target="_blank" rel="nofollow">domain name</a> registration, launching a WordPress site with <a href="https://www.lws.fr/hebergement_wordpress.php" target="_blank" rel="nofollow">optimized WordPress hosting</a>, renting a <a href="https://www.lws.fr/serveur-virtuel.php" target="_blank" rel="nofollow">VPS server</a>, or even <a href="https://www.lws.fr/stockage-en-ligne.php" target="_blank" rel="nofollow">online data backup and storage</a> with ease. Whether you\'re a beginner or an experienced user, LWS offers all-inclusive, ready-to-use packages.',
-                        'txt_unknown2': 'Choosing <strong>Ligne Web Services</strong> means trusting the expertise of a professional in web hosting, domain names, and servers since 1999. LWS is one of the leading French-speaking providers in the industry and an <strong>accredited registrar</strong> with AFNIC, ICANN, Verisign, Afilias, CentralNic, Donuts, SWITCH, DENIC, DNS.LU, EURid, Nominet, Radix, and DNS.be, ensuring you a reliable, recognized, and always accessible partner.',
-                        'txt_unknown3': '<strong>Don’t wait any longer—join the thousands of users who already trust LWS.fr: order your domain name or complete web hosting solution today!</strong>',
-                        'btn_unknown': 'Discover LWS',
-                        'txt_footer': '© LWS.fr – All rights reserved.',
-                    };
-
-                    for (const [id, text] of Object.entries(translate)) {
-                        const element = document.getElementById(id);
-                        if (element) {
-                            if (id === 'txt_your_domain') {
-                                const domainName = element.querySelector('b')?.textContent || '';
-                                element.innerHTML = text.replace('<b></b>', `<b>${domainName}</b>`);
-                            } else {
-                                element.innerHTML = text;
-                            }
-                        }
-                    }
-                });
-            });
-        </script>
-        <!-- FIN TRAD -->
-
-    </body>
-</html>
+== https://www.acpe.cg/offres-emplois
 [code 200]
-== https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2
-{"status":403,"time":24,"error":{"type":"AccessDeniedHttpException","message":"You are not using an approved appname. Kindly request an appname from ReliefWeb here: https:\/\/apidoc.reliefweb.int\/#appname"}}
+     14 href="#"
+     12 href="job-single.html"
+     12 href="employer-single.html"
+      4 href="https://www.acpe.cg/register"
+      3 href="https://www.acpe.cg/register-entreprise"
+      3 href="https://www.acpe.cg/login-entreprise"
+      3 href="https://www.acpe.cg/login"
+      3 href="https://www.acpe.cg/contactez-nous"
+      3 href="https://www.acpe.cg/actualites"
+      3 href="https://www.acpe.cg/a-propos-de-nous"
+      3 href="https://www.acpe.cg"
+      2 href="https://www.facebook.com/acpecongo/?_rdc=2&_rdr"
+      2 href="https://www.acpe.cg/support_technique"
+      2 href="https://www.acpe.cg/stats"
+      2 href="https://www.acpe.cg/offres-emplois?page=2"
+      2 href="https://www.acpe.cg/offres-emplois-departement/9"
+      2 href="https://www.acpe.cg/offres-emplois-departement/8"
+      2 href="https://www.acpe.cg/offres-emplois-departement/7"
+      2 href="https://www.acpe.cg/offres-emplois-departement/6"
+      2 href="https://www.acpe.cg/offres-emplois-departement/5"
+      2 href="https://www.acpe.cg/offres-emplois-departement/4"
+      2 href="https://www.acpe.cg/offres-emplois-departement/3"
+      2 href="https://www.acpe.cg/offres-emplois-departement/2"
+      2 href="https://www.acpe.cg/offres-emplois-departement/13"
+      2 href="https://www.acpe.cg/offres-emplois-departement/12"
+      2 href="https://www.acpe.cg/offres-emplois-departement/11"
+      2 href="https://www.acpe.cg/offres-emplois-departement/10"
+      2 href="https://www.acpe.cg/offres-emplois-departement/1"
+      2 href="https://www.acpe.cg/offres-emplois"
+      2 href="https://www.acpe.cg/manuel_utilisation"
+      1 href="telto:2526"
+      1 href="mailto:contact@acpe.cg"
+      1 href="https://www.acpe.cg/offres-emplois?page=9"
+      1 href="https://www.acpe.cg/offres-emplois?page=8"
+      1 href="https://www.acpe.cg/offres-emplois?page=7"
+      1 href="https://www.acpe.cg/offres-emplois?page=6"
+      1 href="https://www.acpe.cg/offres-emplois?page=5"
+      1 href="https://www.acpe.cg/offres-emplois?page=4"
+      1 href="https://www.acpe.cg/offres-emplois?page=336"
+      1 href="https://www.acpe.cg/offres-emplois?page=335"
+      1 href="https://www.acpe.cg/offres-emplois?page=3"
+      1 href="https://www.acpe.cg/offres-emplois?page=10"
+      1 href="https://www.acpe.cg/entreprise/offre-emploi"
+      1 href="https://www.acpe.cg/details-offre-emplois/4953"
+      1 href="https://www.acpe.cg/details-offre-emplois/4952"
+      1 href="https://www.acpe.cg/details-offre-emplois/4951"
+      1 href="https://www.acpe.cg/details-offre-emplois/4950"
+      1 href="https://www.acpe.cg/details-offre-emplois/4949"
+      1 href="https://www.acpe.cg/details-offre-emplois/4948"
+      1 href="https://www.acpe.cg/details-offre-emplois/4946"
+      1 href="https://www.acpe.cg/details-offre-emplois/4945"
+      1 href="https://www.acpe.cg/details-offre-emplois/4944"
+      1 href="https://www.acpe.cg/details-offre-emplois/4943"
+      1 href="https://www.acpe.cg/details-offre-emplois/4942"
+      1 href="https://www.acpe.cg/details-offre-emplois/4941"
+      1 href="https://www.acpe.cg/assets/new/fonts/line-icons.css"
+      1 href="https://www.acpe.cg/assets/new/fonts/flaticon.css"
+      1 href="https://www.acpe.cg/assets/new/css/style.css"
+      1 href="https://www.acpe.cg/assets/new/css/plugin.css"
+      1 href="https://www.acpe.cg/assets/new/css/bootstrap.min.css"
+      1 href="https://www.acpe.cg/assets/media/logos/acpe-favicon.png"
+      1 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css"
+      1 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+      1 href="#search1"
+== https://www.acpe.cg/offres-emplois?page=2
+[code 200]
+     14 href="#"
+     12 href="job-single.html"
+     12 href="employer-single.html"
+      4 href="https://www.acpe.cg/register"
+      3 href="https://www.acpe.cg/register-entreprise"
+      3 href="https://www.acpe.cg/login-entreprise"
+      3 href="https://www.acpe.cg/login"
+      3 href="https://www.acpe.cg/contactez-nous"
+      3 href="https://www.acpe.cg/actualites"
+      3 href="https://www.acpe.cg/a-propos-de-nous"
+      3 href="https://www.acpe.cg"
+      2 href="https://www.facebook.com/acpecongo/?_rdc=2&_rdr"
+      2 href="https://www.acpe.cg/support_technique"
+      2 href="https://www.acpe.cg/stats"
+      2 href="https://www.acpe.cg/offres-emplois?page=3"
+      2 href="https://www.acpe.cg/offres-emplois?page=1"
+      2 href="https://www.acpe.cg/offres-emplois-departement/9"
+      2 href="https://www.acpe.cg/offres-emplois-departement/8"
+      2 href="https://www.acpe.cg/offres-emplois-departement/7"
+      2 href="https://www.acpe.cg/offres-emplois-departement/6"
+      2 href="https://www.acpe.cg/offres-emplois-departement/5"
+      2 href="https://www.acpe.cg/offres-emplois-departement/4"
+      2 href="https://www.acpe.cg/offres-emplois-departement/3"
+      2 href="https://www.acpe.cg/offres-emplois-departement/2"
+      2 href="https://www.acpe.cg/offres-emplois-departement/13"
+      2 href="https://www.acpe.cg/offres-emplois-departement/12"
+      2 href="https://www.acpe.cg/offres-emplois-departement/11"
+      2 href="https://www.acpe.cg/offres-emplois-departement/10"
+      2 href="https://www.acpe.cg/offres-emplois-departement/1"
+      2 href="https://www.acpe.cg/offres-emplois"
+      2 href="https://www.acpe.cg/manuel_utilisation"
+      1 href="telto:2526"
+      1 href="mailto:contact@acpe.cg"
+      1 href="https://www.acpe.cg/offres-emplois?page=9"
+      1 href="https://www.acpe.cg/offres-emplois?page=8"
+      1 href="https://www.acpe.cg/offres-emplois?page=7"
+      1 href="https://www.acpe.cg/offres-emplois?page=6"
+      1 href="https://www.acpe.cg/offres-emplois?page=5"
+      1 href="https://www.acpe.cg/offres-emplois?page=4"
+      1 href="https://www.acpe.cg/offres-emplois?page=336"
+      1 href="https://www.acpe.cg/offres-emplois?page=335"
+      1 href="https://www.acpe.cg/offres-emplois?page=10"
+      1 href="https://www.acpe.cg/entreprise/offre-emploi"
+      1 href="https://www.acpe.cg/details-offre-emplois/4940"
+      1 href="https://www.acpe.cg/details-offre-emplois/4939"
+      1 href="https://www.acpe.cg/details-offre-emplois/4938"
+      1 href="https://www.acpe.cg/details-offre-emplois/4937"
+      1 href="https://www.acpe.cg/details-offre-emplois/4936"
+      1 href="https://www.acpe.cg/details-offre-emplois/4935"
+      1 href="https://www.acpe.cg/details-offre-emplois/4934"
+      1 href="https://www.acpe.cg/details-offre-emplois/4933"
+      1 href="https://www.acpe.cg/details-offre-emplois/4932"
+      1 href="https://www.acpe.cg/details-offre-emplois/4931"
+      1 href="https://www.acpe.cg/details-offre-emplois/4930"
+      1 href="https://www.acpe.cg/details-offre-emplois/4929"
+      1 href="https://www.acpe.cg/assets/new/fonts/line-icons.css"
+      1 href="https://www.acpe.cg/assets/new/fonts/flaticon.css"
+      1 href="https://www.acpe.cg/assets/new/css/style.css"
+      1 href="https://www.acpe.cg/assets/new/css/plugin.css"
+      1 href="https://www.acpe.cg/assets/new/css/bootstrap.min.css"
+      1 href="https://www.acpe.cg/assets/media/logos/acpe-favicon.png"
+      1 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.11.2/css/all.min.css"
+      1 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+      1 href="#search1"
+== https://www.emploi.cg/recherche-jobs-congo-brazzaville
 [code 403]
+== https://www.emploi.cg/robots.txt
+[code 200]
+== ANNONCE https://www.acpe.cg/details-offre-emplois/4953
+    <title>ACPE - ACPE</title>
+                                <a href="#" class="job-btn1 btn1" data-bs-toggle="modal"
+                                    <a href="https://www.acpe.cg/login-entreprise">En tant qu'entreprise</a>
+                                    <a href="https://www.acpe.cg/register-entreprise">En tant qu'entreprise</a>
+                <h1 class="h1 mb-0 text-white fw-bold">assistant chef de service tresorerie</h1>
+    <section class="job-single bg-lgrey border-t py-4">
+                            <span class="badge bg-primary">Contrat à durée déterminée</span>
+    <h1 class="h2 fw-bold mb-2">assistant chef de service tresorerie</h1>
+            <div class="offre-consultation__grid">
+                <aside class="offre-consultation__sidebar">
+                    <span class="text-muted">Type de contrat</span>
+                    <strong>Contrat à durée déterminée</strong>
+                    <span class="text-muted">Date limite</span>
+        <i class="fa fa-building text-primary me-1"></i> L'entreprise
+                <div class="offre-consultation__main">
+        <p><strong>Intitulé du poste (H/F)</strong></p><p><strong>Lieu :</strong> Brazzaville&nbsp;<br><strong>Type de contrat :</strong> CDD&nbsp;<br><strong>Rémunération :</strong> 150000 FCFA, si applicable</p><p><strong>Description du poste :</strong></p><p>Assistant Chef de Service Trésorerie chargé d’appuyer le Chef de Service trésorerie dans la gestion des opérations de trésorerie de l’étab
+                        <a href="https://www.acpe.cg/offres-emplois" class="job-btn1 btn1 d-inline-block bg-white">
+                                                    <a href="https://www.acpe.cg/postuler-offre/4953" class="job-btn btn1 d-inline-block">
+                                “L’Agence Congolaise Pour l’Emploi accompagne les chercheurs d’emploi et les entreprises
+                                <li><a href="https://www.acpe.cg/entreprise/offre-emploi" class="white">Les offres d'emploi</a>
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">S'INSCRIRE</h1>
+                        <a href="https://www.acpe.cg/register-entreprise" class="text-white btn w-100"
+                            S'inscrire en tant qu'entreprise
+                        <a href="https://www.acpe.cg/login-entreprise" class="text-primary">Se connecter en tant
+                            qu'entreprise</a>
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">SE CONNECTER A VOTRE ESPACE</h1>
+                            <a href="https://www.acpe.cg/login-entreprise" class="btn btn-outline-primary w-100"
+                                Se connecter en tant qu'entreprise
+                        <a href="https://www.acpe.cg/register-entreprise" class="text-primary">S'inscrire en tant
+                            qu'entreprise</a>
+    <script src="/livewire/livewire.min.js?id=65f3e655"   data-csrf="ILEMi938l8KbmFtZMWdWacQSHsmMJCVAZKvIqj0n" data-update-uri="/livewire/update" data-navigate-once="true"></script>
+        const year = new Date().getFullYear();
+== ANNONCE https://www.acpe.cg/details-offre-emplois/4952
+    <title>ACPE - ACPE</title>
+                                <a href="#" class="job-btn1 btn1" data-bs-toggle="modal"
+                                    <a href="https://www.acpe.cg/login-entreprise">En tant qu'entreprise</a>
+                                    <a href="https://www.acpe.cg/register-entreprise">En tant qu'entreprise</a>
+                <h1 class="h1 mb-0 text-white fw-bold">GUICHETIERE-CAISSIERE</h1>
+    <section class="job-single bg-lgrey border-t py-4">
+                            <span class="badge bg-primary">Contrat à durée déterminée</span>
+    <h1 class="h2 fw-bold mb-2">GUICHETIERE-CAISSIERE</h1>
+            <div class="offre-consultation__grid">
+                <aside class="offre-consultation__sidebar">
+                    <span class="text-muted">Type de contrat</span>
+                    <strong>Contrat à durée déterminée</strong>
+                    <span class="text-muted">Date limite</span>
+        <i class="fa fa-building text-primary me-1"></i> L'entreprise
+                <div class="offre-consultation__main">
+        <p><strong>Intitulé du poste (H/F)</strong></p><p><strong>Entreprise : EXPRESS UNION CONGO</strong><br><strong>Lieu :</strong> BRAZZAVILLE<br><strong>Type de contrat :</strong> &nbsp;CDD&nbsp;<br><strong>Rémunération :</strong> 125 000 A 140 000 FCFA, si applicable</p><p><strong>Description du poste :</strong></p><p>AGENT DE GUICHET</p><p><strong>Missions principales :</strong></p><p>Recev
+                        <a href="https://www.acpe.cg/offres-emplois" class="job-btn1 btn1 d-inline-block bg-white">
+                                                    <a href="https://www.acpe.cg/postuler-offre/4952" class="job-btn btn1 d-inline-block">
+                                “L’Agence Congolaise Pour l’Emploi accompagne les chercheurs d’emploi et les entreprises
+                                <li><a href="https://www.acpe.cg/entreprise/offre-emploi" class="white">Les offres d'emploi</a>
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">S'INSCRIRE</h1>
+                        <a href="https://www.acpe.cg/register-entreprise" class="text-white btn w-100"
+                            S'inscrire en tant qu'entreprise
+                        <a href="https://www.acpe.cg/login-entreprise" class="text-primary">Se connecter en tant
+                            qu'entreprise</a>
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">SE CONNECTER A VOTRE ESPACE</h1>
+                            <a href="https://www.acpe.cg/login-entreprise" class="btn btn-outline-primary w-100"
+                                Se connecter en tant qu'entreprise
+                        <a href="https://www.acpe.cg/register-entreprise" class="text-primary">S'inscrire en tant
+                            qu'entreprise</a>
+    <script src="/livewire/livewire.min.js?id=65f3e655"   data-csrf="86BuA0r7keTgH7rDiIlSOFwkJPoMPsQ8CR2hRTZz" data-update-uri="/livewire/update" data-navigate-once="true"></script>
+        const year = new Date().getFullYear();
