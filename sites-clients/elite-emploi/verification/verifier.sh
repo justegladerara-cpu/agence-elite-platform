@@ -45,6 +45,10 @@ echo "entreprises au répertoire : $(curl -s --max-time 20 https://emploi.agence
 for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt /repertoire /api/repertoire /recruteur/demandes /api/recruteur/demandes /api/admin/demandes /admin/repertoire /api/offres/charge-accueil-stage /offres/charge-accueil-stage /affiches/charge-accueil-a4.jpg /documents/conditions-generales-utilisation.pdf; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
 done
+echo "offre stage : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/offres/charge-accueil-stage | grep -o '"reference":"[^"]*"\|"etat_recrutement":"[^"]*"\|"nb_postes":[0-9]*\|"offre_verifiee":[a-z]*' | tr '\n' ' ')" >> "$SORTIE/controles.txt"
+ref=$(curl -s --max-time 20 https://emploi.agence-elite.fr/api/offres/charge-accueil-stage | grep -o '"reference":"EE-[^"]*"' | head -1 | cut -d'"' -f4)
+[ -n "$ref" ] && echo "lien court /o/$ref : $(curl -s -o /dev/null -w '%{http_code} → %{redirect_url}' --max-time 20 "https://emploi.agence-elite.fr/o/$ref")" >> "$SORTIE/controles.txt"
+echo "accueil : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/accueil | grep -o '"chiffres":{[^}]*}')" >> "$SORTIE/controles.txt"
 echo "tests publics : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/catalogue-tests | grep -o '"id":' | wc -l)" >> "$SORTIE/controles.txt"
 if [ -x "$(dirname "$0")/parcours.sh" ]; then "$(dirname "$0")/parcours.sh" "$SORTIE" || true; fi
 ls -la "$SORTIE"

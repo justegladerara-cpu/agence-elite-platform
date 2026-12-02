@@ -23,7 +23,7 @@ export function Repertoire() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-semibold text-marine-900">Répertoire des entreprises au Congo</h1>
-      <p className="mt-1 max-w-3xl text-sm text-slate-500">Entreprises qui recrutent ou ont recruté au Congo, repérées à partir des offres d’emploi publiques. Les fiches marquées « vérifiée » ont été contrôlées par l’équipe Elite Emploi.</p>
+      <p className="mt-1 max-w-3xl text-sm text-slate-500">Entreprises qui recrutent ou ont recruté au Congo. Les fiches marquées « vérifiée » ont été contrôlées par l’équipe Elite Emploi.</p>
       <form
         className="mt-5 flex flex-col gap-2 sm:flex-row"
         onSubmit={(e) => {
@@ -134,7 +134,7 @@ export function FicheRepertoire() {
                 <BadgeCheck className="h-3.5 w-3.5" /> Fiche vérifiée
               </Badge>
             ) : (
-              <Badge>Fiche construite à partir des offres publiques</Badge>
+              <Badge>Fiche en cours de vérification</Badge>
             )}
           </h1>
           {e.nom_commercial && <p className="text-sm text-slate-500">{e.nom_commercial}</p>}
@@ -191,7 +191,7 @@ export function FicheRepertoire() {
                 ))}
               </ul>
             ) : (
-              <Vide titre="Aucune offre en cours" texte="Les prochaines offres repérées apparaîtront ici." />
+              <Vide titre="Aucune offre en cours" texte="Les prochaines offres de cette entreprise apparaîtront ici." />
             )}
           </Carte>
         </div>
@@ -199,7 +199,7 @@ export function FicheRepertoire() {
           <Carte titre="En bref">
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-xs text-slate-500">Offres repérées au total</dt>
+                <dt className="text-xs text-slate-500">Offres publiées au total</dt>
                 <dd className="font-semibold">{e.nb_offres}</dd>
               </div>
               {e.premiere_offre_le && (
@@ -244,16 +244,10 @@ export function FicheRepertoire() {
                   <dd className="break-all">{e.email_recrutement}</dd>
                 </div>
               )}
-              {e.sources.length > 0 && (
-                <div>
-                  <dt className="text-xs text-slate-500">Sources publiques</dt>
-                  <dd className="text-xs text-slate-600">{e.sources.join(', ')}</dd>
-                </div>
-              )}
             </dl>
           </Carte>
           <p className="text-xs leading-relaxed text-slate-500">
-            Cette fiche n’est pas publiée par l’entreprise. Elite Emploi n’a pas de mandat de recrutement de sa part sauf mention contraire. Une erreur ? Écrivez à l’équipe depuis la page{' '}
+            Fiche rédigée par l’équipe Elite Emploi. Une erreur ? Écrivez-nous depuis la page{' '}
             <Link to="/recruter" className="lien">
               Recruter
             </Link>

@@ -1,10 +1,9 @@
-// Offre repérée sur un autre site : résumé, source, lien vers l'annonce d'origine et candidature honnête
-// (sur le site d'origine, ou via Elite Emploi quand l'équipe l'a prévu et transmet elle-même le dossier).
+// Offre sélectionnée par l'équipe Elite Emploi : présentée comme les autres offres, candidature uniquement sur Elite Emploi.
+// L'équipe étudie le dossier et le transmet elle-même à l'entreprise (jamais automatiquement).
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Building2, CalendarClock, CheckCircle2, ExternalLink, Info, MapPin, Users } from 'lucide-react'
+import { Building2, CalendarClock, CheckCircle2, Info, MapPin, Users } from 'lucide-react'
 import { api, useDonnees } from '../../api'
-import { BadgeExterne } from '../../composants/externes'
 import { Badge, Bouton, Carte, Erreur, Fenetre, PageChargement, Zone } from '../../composants/ui'
 import { dateCourte, lieu } from '../../format'
 import { useSession } from '../../session'
@@ -27,7 +26,7 @@ const ETAPES: Record<string, string> = {
 const STATUTS: Record<string, string> = {
   enregistree: 'Candidature reçue par Elite Emploi : l’équipe étudie votre dossier et vous informe de chaque étape.',
   transmise: 'Candidature transmise à l’entreprise par Agence Elite.',
-  a_realiser_externe: 'Vous avez été dirigé vers le site d’origine : la candidature se fait là-bas.',
+  a_realiser_externe: 'Envoyez votre candidature avec Elite Emploi pour que l’équipe étudie votre dossier.',
 }
 
 export function OffreExterne() {
@@ -55,7 +54,6 @@ export function OffreExterne() {
     )
   if (!data) return null
   const o = data.offre
-  const elite = o.mode_candidature === 'elite'
 
   const exigerCandidat = () => {
     if (!user) return nav(`/connexion?suite=${encodeURIComponent(`/offres/externe/${o.id}`)}`), false
@@ -67,18 +65,13 @@ export function OffreExterne() {
     try {
       const r = await api.post(`/api/offres-externes/${o.id}/postuler`, { message })
       setOuvert(false)
-      if (r.statut === 'a_realiser_externe') window.open(r.url_origine, '_blank', 'noopener')
-      toast(r.statut === 'enregistree' ? 'Candidature enregistrée.' : 'Le site d’origine s’ouvre dans un nouvel onglet.')
+      toast(r.reference ? `Candidature reçue : n° ${r.reference}` : 'Candidature enregistrée.')
       recharger()
     } catch (e) {
       toast((e as Error).message, 'erreur')
     } finally {
       setEnvoi(false)
     }
-  }
-  const siteOrigine = () => {
-    if (user?.role === 'candidat' && !data.candidature) return postuler()
-    window.open(o.url_origine, '_blank', 'noopener')
   }
 
   return (
@@ -90,7 +83,6 @@ export function OffreExterne() {
         <div className="space-y-6">
           <div className="carte revele p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
-              <BadgeExterne />
               {o.contrat && <Badge>{o.contrat}</Badge>}
             </div>
             <h1 className="mt-3 text-2xl font-semibold text-marine-900">{o.titre}</h1>
@@ -103,7 +95,6 @@ export function OffreExterne() {
               ) : (
                 o.entreprise || 'Entreprise non précisée'
               )}
-              <span className="text-xs text-slate-400">· recruteur</span>
             </p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
               {(o.ville || o.pays) && (
@@ -123,10 +114,9 @@ export function OffreExterne() {
               )}
               {o.salaire && <span>Rémunération : {o.salaire}</span>}
             </div>
-            {o.verifiee_le && <p className="mt-3 text-xs text-slate-400">Annonce vérifiée sur le site d’origine le {dateCourte(o.verifiee_le)}.</p>}
           </div>
-          <Carte titre="Résumé de l’annonce">
-            {o.resume ? <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{o.resume}</p> : <p className="text-sm text-slate-500">Consultez l’annonce complète sur le site d’origine.</p>}
+          <Carte titre="Le poste">
+            {o.resume ? <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{o.resume}</p> : <p className="text-sm text-slate-500">Le détail du poste vous est présenté par l’équipe Elite Emploi après étude de votre candidature.</p>}
             {(o.experience || o.formation) && (
               <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                 {o.experience && (
@@ -166,10 +156,7 @@ export function OffreExterne() {
           ))}
           <p className="flex gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
-            {o.source_manuelle ? 'Cette offre a été repérée par l’équipe Agence Elite sur une annonce publique.' : `Cette offre a été repérée sur « ${o.source_nom} ».`} Le recruteur est {o.entreprise || 'l’entreprise indiquée dans l’annonce'} ; Elite Emploi n’a pas de mandat de sa part et seule l’annonce d’origine fait foi. En postulant avec Elite Emploi, votre dossier est étudié par notre équipe, qui peut le présenter au recruteur.{' '}
-            <Link to="/legal/veille" className="lien">
-              En savoir plus
-            </Link>
+            Postulez sur Elite Emploi : notre équipe étudie votre candidature et présente les meilleurs profils à l’entreprise qui recrute. Vous suivez chaque étape dans votre espace.
           </p>
         </div>
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
@@ -179,20 +166,12 @@ export function OffreExterne() {
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {ETAPES[data.candidature.etape] ?? STATUTS[data.candidature.statut]}
               </div>
             ) : null}
-            {elite && !data.candidature && (
+            {(!data.candidature || data.candidature.statut === 'a_realiser_externe') && (
               <Bouton className="w-full uppercase tracking-wide" taille="lg" onClick={() => exigerCandidat() && setOuvert(true)}>
                 Postuler avec Elite Emploi
               </Bouton>
             )}
-            {!elite && (
-              <Bouton className="w-full" taille="lg" onClick={siteOrigine} icone={<ExternalLink className="h-4 w-4" />}>
-                Postuler sur le site d’origine
-              </Bouton>
-            )}
-            <a href={o.url_origine} target="_blank" rel="noopener noreferrer nofollow" className="lien flex items-center justify-center gap-1 text-xs">
-              <ExternalLink className="h-3.5 w-3.5" /> Voir l’annonce d’origine{o.source_nom && !o.source_manuelle ? ` (${o.source_nom})` : ''}
-            </a>
-            {elite && <p className="text-xs leading-relaxed text-slate-500">Votre profil et votre CV sont étudiés par l’équipe Elite Emploi, qui peut présenter votre candidature au recruteur. Vous suivez chaque étape dans votre espace. Vous pouvez aussi suivre la procédure indiquée dans l’annonce d’origine.</p>}
+            <p className="text-xs leading-relaxed text-slate-500">Votre profil et votre CV sont étudiés par l’équipe Elite Emploi, qui présente les meilleurs profils à l’entreprise. Vous recevez un numéro de candidature et suivez chaque étape dans votre espace.</p>
           </div>
         </aside>
       </div>

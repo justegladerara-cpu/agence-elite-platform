@@ -89,7 +89,6 @@ export function TableauCandidat() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-marine-900">
                       {o.titre}
-                      {o.externe && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-slate-500">Offre externe</span>}
                     </p>
                     <p className="truncate text-xs text-slate-500">
                       {o.entreprise_nom} · {lieu(o.ville, o.pays)}

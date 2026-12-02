@@ -136,9 +136,9 @@ export function Offres() {
           {data && <Pagination page={data.page} pages={data.pages} changer={(p) => maj('page', String(p))} />}
           {externes?.items?.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-lg font-semibold text-marine-900">Offres repérées sur d’autres sites</h2>
+              <h2 className="text-lg font-semibold text-marine-900">Plus d’offres d’emploi au Congo</h2>
               <p className="mb-3 mt-1 text-sm text-slate-500">
-                {externes.total} offre{externes.total > 1 ? 's' : ''} publiée{externes.total > 1 ? 's' : ''} ailleurs, vérifiée{externes.total > 1 ? 's' : ''} par Agence Elite. La source et l’annonce d’origine sont indiquées sur chaque offre.
+                {externes.total} offre{externes.total > 1 ? 's' : ''} sélectionnée{externes.total > 1 ? 's' : ''} par l’équipe Elite Emploi. Postulez ici : nous étudions chaque dossier et présentons les meilleurs profils aux entreprises.
               </p>
               <div className="space-y-3">
                 {externes.items.map((o: any) => (

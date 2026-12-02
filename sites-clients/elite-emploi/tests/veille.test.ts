@@ -110,15 +110,25 @@ describe('Veille emploi de bout en bout', () => {
     await a.ok('POST', `/api/admin/offres-externes/${soudeur.id}/statut`, { statut: 'publiee' })
     const pub = await anonyme.ok('GET', '/api/offres-externes')
     expect(pub.items).toHaveLength(1)
-    expect(pub.items[0]).toMatchObject({ externe: true, url_origine: 'https://annonces.demo.test/emploi/job-1' })
+    // Présentée comme une offre Elite Emploi : ni source, ni lien vers l'annonce d'origine, candidature chez nous.
+    expect(pub.items[0]).toMatchObject({ externe: true, mode_candidature: 'elite' })
+    expect(JSON.stringify(pub)).not.toMatch(/annonces\.demo\.test|url_origine|source_nom/)
+    expect(JSON.stringify(await anonyme.ok('GET', `/api/offres-externes/${soudeur.id}`))).not.toMatch(/annonces\.demo\.test|url_origine|source_nom/)
 
-    // Candidature sur le site d'origine : enregistrée comme « à réaliser », jamais « transmise ».
+    // Sans CV, pas de candidature ; jamais de renvoi vers un autre site.
     const c = await candidat(env)
-    // L'offre repérée est aussi proposée sur le tableau de bord du candidat.
+    // L'offre est aussi proposée sur le tableau de bord du candidat.
     expect((await c.ok('GET', '/api/candidat/tableau-de-bord')).recommandees.some((o: any) => o.externe && o.id === soudeur.id)).toBe(true)
-    const p1 = await c.ok('POST', `/api/offres-externes/${soudeur.id}/postuler`)
-    expect(p1.statut).toBe('a_realiser_externe')
-    expect(p1.reference ?? null).toBeNull() // pas de numéro : rien n'est transmis par Elite Emploi
+    expect((await c.post(`/api/offres-externes/${soudeur.id}/postuler`)).statut).toBe(400)
+
+    // Vue en direct de l'administration : robots, collectes, chiffres et fil d'activité ; refusée aux autres comptes.
+    const direct = await a.ok('GET', '/api/admin/direct')
+    expect(direct.robots.length).toBeGreaterThan(0)
+    expect(direct.collectes.length).toBeGreaterThan(0)
+    expect(direct.chiffres.offres_selection).toBe(1)
+    expect(direct.fil.some((f: any) => f.type === 'robot')).toBe(true)
+    expect(Date.parse(direct.prochain_passage)).toBeGreaterThan(Date.now())
+    expect([401, 403]).toContain((await c.get('/api/admin/direct')).statut)
 
     // Mode « via Elite Emploi » : CV exigé, puis transmission marquée seulement par l'équipe.
     const c2 = await candidat(env, 2)
@@ -226,5 +236,16 @@ describe('Veille emploi de bout en bout', () => {
     pages['/liste'] += Array.from({ length: 110 }, (_, i) => ` <a href="/details-offre-emplois/${1000 + i}">x</a>`).join('')
     const r3 = await a.ok('POST', `/api/admin/veille/sources/${id}/collecter`)
     expect(r3.statut).not.toBe('echec')
+  })
+})
+
+describe('Offres présentées comme offres Elite Emploi', () => {
+  it('retire les renvois vers d’autres sites (source, adresse web, e-mail, lieu de dépôt)', async () => {
+    const { publique, sansRenvoi } = await import('../src/worker/routes-veille')
+    expect(sansRenvoi('Poste basé à Pointe-Noire. Déposez votre dossier à l’ACPE de Pointe-Noire. Expérience exigée.')).toBe('Poste basé à Pointe-Noire. Expérience exigée.')
+    expect(sansRenvoi('Envoyez votre CV à rh@demo.test avant le 10.')).toBeNull()
+    const o = publique({ id: 'x', titre: 'Démo', entreprise: 'ACPE — Agence congolaise pour l’emploi', resume: 'Voir https://demo.test/offre. Bon poste.', competences: '[]', url_origine: 'https://demo.test/offre', source_nom: 'ACPE', details: JSON.stringify({ dossier: ['CV et lettre', 'Dépôt au guichet de l’ACPE'], missions: ['Accueil'] }) })
+    expect(o).toMatchObject({ entreprise: null, resume: 'Bon poste.', details: { dossier: ['CV et lettre'], missions: ['Accueil'] }, mode_candidature: 'elite' })
+    expect(JSON.stringify(o)).not.toMatch(/ACPE|demo\.test|url_origine|source_nom/)
   })
 })

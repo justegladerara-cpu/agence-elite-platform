@@ -109,7 +109,7 @@ export async function dessinerFlyer(canvas: HTMLCanvasElement, o: OffreSupport, 
   let y = m + tIcone + 20 * u + (paysage ? 40 : 90) * u
   ctx.textBaseline = 'alphabetic'
   ctx.font = `700 ${30 * u}px ${POLICE}`
-  const bandeau = o.externe ? 'OFFRE D’EMPLOI' : 'ON RECRUTE'
+  const bandeau = 'ON RECRUTE'
   const lb = ctx.measureText(bandeau).width + 44 * u
   ctx.fillStyle = ACCENT
   ctx.beginPath()
@@ -191,7 +191,7 @@ export async function dessinerFlyer(canvas: HTMLCanvasElement, o: OffreSupport, 
   if (o.externe) {
     yb += 44 * u
     ctx.font = `400 ${24 * u}px ${POLICE}`
-    for (const t of lignes(ctx, o.source_nom ? `Offre repérée sur ${o.source_nom}` : 'Offre externe : l’annonce d’origine fait foi', xQr - m - 30 * u, 2)) {
+    for (const t of lignes(ctx, 'Postulez sur emploi.agence-elite.fr', xQr - m - 30 * u, 2)) {
       ctx.fillText(t, m, yb)
       yb += 32 * u
     }
@@ -204,12 +204,12 @@ export function textesReseaux(o: OffreSupport) {
   const comp = (o.competences ?? []).slice(0, 5)
   const tete = `${o.titre}${o.entreprise ? ` chez ${o.entreprise}` : ''}${lieu ? ` à ${lieu}` : ''}`
   const date = o.date_limite ? `Date limite : ${dateCourte(o.date_limite)}.` : ''
-  const source = o.externe ? (o.source_nom ? `Offre repérée sur ${o.source_nom}, vérifiée par Agence Elite.` : 'Offre externe vérifiée par Agence Elite. L’annonce d’origine fait foi.') : ''
+  const source = ''
   const resume = o.resume ? o.resume.slice(0, 280).replace(/\s+\S*$/, '') + (o.resume.length > 280 ? '…' : '') : ''
   return {
     facebook: [`📢 Offre d’emploi : ${tete}`, o.contrat ? `Contrat : ${o.contrat}.` : '', resume, comp.length ? `Profil recherché : ${comp.join(', ')}.` : '', date, `👉 Postulez sur Elite Emploi : ${lien}`, source].filter(Boolean).join('\n\n'),
     instagram: [`📢 ${o.titre}`, [o.entreprise, lieu, o.contrat].filter(Boolean).join(' · '), comp.length ? comp.map((c) => `✔️ ${c}`).join('\n') : '', date, '👉 Lien pour postuler : emploi.agence-elite.fr (lien en bio)', source, `#emploi #recrutement #congo${o.ville ? ` #${o.ville.replace(/[^\p{L}]/gu, '').toLowerCase()}` : ''} #eliteemploi`].filter(Boolean).join('\n\n'),
-    linkedin: [`Agence Elite relaie cette opportunité : ${tete}.`, resume, comp.length ? `Compétences attendues : ${comp.join(', ')}.` : '', o.contrat ? `Type de contrat : ${o.contrat}.` : '', date, `Pour postuler : ${lien}`, source, '#Recrutement #Emploi #Congo #EliteEmploi'].filter(Boolean).join('\n\n'),
+    linkedin: [`Elite Emploi recrute : ${tete}.`, resume, comp.length ? `Compétences attendues : ${comp.join(', ')}.` : '', o.contrat ? `Type de contrat : ${o.contrat}.` : '', date, `Pour postuler : ${lien}`, source, '#Recrutement #Emploi #Congo #EliteEmploi'].filter(Boolean).join('\n\n'),
     whatsapp: [`*Offre d’emploi : ${o.titre}*`, [o.entreprise, lieu, o.contrat].filter(Boolean).join(' · '), comp.length ? `Profil : ${comp.join(', ')}` : '', date, `Postuler : ${lien}`, source].filter(Boolean).join('\n'),
   }
 }

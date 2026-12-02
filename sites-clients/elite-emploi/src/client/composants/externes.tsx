@@ -1,31 +1,23 @@
-// Offres repérées sur d'autres sites (veille emploi) : carte, badge et mentions de la source.
+// Offres sélectionnées par l'équipe (veille emploi) : présentées comme toutes les offres Elite Emploi, sans source publique.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Clock, ExternalLink, Globe2, MapPin } from 'lucide-react'
+import { BriefcaseBusiness, Clock, MapPin } from 'lucide-react'
 import { api, useDonnees } from '../api'
 import { dateCourte, ilYa, lieu } from '../format'
 import { useSession } from '../session'
 import { Badge, Carte } from './ui'
 
-export function BadgeExterne() {
-  return (
-    <Badge ton="violet" className="gap-1">
-      <Globe2 className="h-3 w-3" /> Offre externe
-    </Badge>
-  )
-}
 
 export function CarteOffreExterne({ o }: { o: any }) {
   return (
     <Link to={`/offres/externe/${o.id}`} className="carte-interactive group block rounded-lg border border-slate-200 bg-white p-4 shadow-carte active:scale-[.995] sm:p-5">
       <div className="flex items-start gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-violet-100 bg-violet-50 text-violet-500">
-          <Globe2 className="h-5 w-5" />
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-marine-100 bg-marine-50 text-marine-600">
+          <BriefcaseBusiness className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[15px] font-semibold text-marine-900 group-hover:text-marine-700">{o.titre}</h3>
-            <BadgeExterne />
           </div>
           <p className="mt-0.5 text-sm text-slate-600">{o.entreprise || 'Entreprise non précisée'}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
@@ -35,9 +27,6 @@ export function CarteOffreExterne({ o }: { o: any }) {
               </span>
             )}
             {o.contrat && <Badge>{o.contrat}</Badge>}
-            <span className="flex items-center gap-1">
-              <ExternalLink className="h-3.5 w-3.5" /> Source : {o.source_nom}
-            </span>
             {o.publiee_le && (
               <span className="flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" /> {ilYa(o.publiee_le)}
@@ -108,13 +97,13 @@ const ETAPE_EXT: Record<string, [string, string]> = {
 const STATUT_EXT: Record<string, [string, string]> = {
   enregistree: ['Reçue par Elite Emploi', 'orange'],
   transmise: ['Transmise à l’entreprise', 'vert'],
-  a_realiser_externe: ['À faire sur le site d’origine', 'violet'],
+  a_realiser_externe: ['À renvoyer sur Elite Emploi', 'violet'],
 }
 export function CandidaturesExternes() {
   const { data } = useDonnees<any[]>('/api/candidat/candidatures-externes')
   if (!data?.length) return null
   return (
-    <Carte titre="Offres externes" sousTitre="Offres repérées sur d’autres sites" pad={false} className="mt-6">
+    <Carte titre="Autres candidatures" sousTitre="Suivies par l’équipe Elite Emploi" pad={false} className="mt-6">
       <ul className="divide-y divide-slate-100">
         {data.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
@@ -130,11 +119,6 @@ export function CandidaturesExternes() {
             <div className="flex items-center gap-2">
               {c.statut === 'transmise' && <Badge ton="vert">Transmise à l’entreprise</Badge>}
               {ETAPE_EXT[c.etape] ? <Badge ton={ETAPE_EXT[c.etape][1]}>{ETAPE_EXT[c.etape][0]}</Badge> : c.statut !== 'transmise' && <Badge ton={STATUT_EXT[c.statut]?.[1]}>{STATUT_EXT[c.statut]?.[0] ?? c.statut}</Badge>}
-              {c.statut === 'a_realiser_externe' && (
-                <a href={c.url_origine} target="_blank" rel="noopener noreferrer nofollow" className="lien text-xs">
-                  Ouvrir
-                </a>
-              )}
             </div>
           </li>
         ))}
