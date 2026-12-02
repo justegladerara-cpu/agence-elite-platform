@@ -1,6 +1,7 @@
 // Page mobile d'un QR code, telle que la voit le client qui scanne (et l'aperçu du constructeur).
 // Blocs : en-tête, texte, boutons, menu, inscription (envoyer_inscription_qr, sans compte).
 import React, { useEffect, useState } from 'react';
+import { SectionCode } from './SectionCode.jsx';
 import { formatMontant } from '../noyau/format.js';
 import { chercherMenu, lienBouton, liensReseaux, partiesListe, pictoRayon, rayonsMenu } from '../modules/caisse/pageQr.js';
 import './page-qr.css';
@@ -251,6 +252,7 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
         }
         return null;
       })}
+      <SectionCode code={page.code} />
       <SignatureQrPoint className="page-qr-signature" visible={signature} />
     </div>
   );

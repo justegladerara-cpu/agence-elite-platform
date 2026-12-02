@@ -118,4 +118,68 @@ Premium (5 000 F/mois) de la PR #109 sont retirées ; le mot « Gratuit » est r
 création d'établissement, des réglages et de l'aperçu de partage (`DESCRIPTION_QRPOINT`). Source unique du prix :
 `src/qrpoint/offres.js`. La base garde l'offre technique `qrpoint-gratuit` (aucune migration) : l'encaissement et
 l'échéance sont suivis par Agence Elite, et le compte est suspendu dans le CRM si le renouvellement n'est pas payé.
-Page raccourcie (méthode « offre » : problème → solution, QR modifiable, offre empilée, réassurance, 6 questions) : environ 5 400 px au lieu de 12 000 sur ordinateur. Les sprints 1 à 8 (PR #110 à #117) ne sont pas fusionnés.
+Page raccourcie (méthode « offre » : problème → solution, QR modifiable, offre empilée, réassurance, 6 questions) : environ 5 400 px au lieu de 12 000 sur ordinateur. Les sprints 1 à 8 (PR #110 à #117) sont repris ensuite dans la même offre (voir « Offre unique et version finale »).
+## Statistiques avancées (sprint 2, migration 20261201000200, non appliquée)
+
+- `qrpoint_statistiques(etab, p)` (lecture seule) : période (`jours` ou `debut`/`fin`), filtre `qr_code_id` / `campagne_id`.
+  Renvoie total, visiteurs différents, période d'avant, jours, heures, jours de la semaine, appareils, 10 meilleurs QR.
+  Avec Premium (ou hors QR Point) : pays, villes, sources, campagnes. Free : 30 jours au plus ; Premium : 366 jours.
+- `qrpoint_historique_scans(etab, p)` : liste des scans (5 000 au plus), Premium seulement, sans identifiant de visiteur.
+- Écran `src/qrpoint/Statistiques.jsx` (page « Statistiques » de QR Point). Tant que la base n'a pas la fonction, l'ancien
+  écran s'affiche.
+- Pays et ville ne sont connus que pour les scans passés par le lien court `/m/<jeton>`. Les QR imprimés aujourd'hui
+  encodent `#/q/<jeton>` : décision à prendre pour faire encoder le lien court aux nouveaux QR de QR Point.
+
+## Créateur de pages (sprint 3, sans migration)
+
+- 7 modèles par métier (`src/qrpoint/modelesPages.js`), seulement avec les blocs existants : la base les accepte
+  sans mise à jour (testé avec `enregistrer_page_qr`). Boutons WhatsApp / Appel ajoutés seulement si le téléphone de
+  l'établissement est connu. Rappel à l'écran tant qu'il reste des textes « Exemple ». Modèles : QR Point seulement.
+- Glisser-déposer (poignée ⠿) et copie d'un bloc dans `ConstructeurPageQr` (aussi pour les offres Agence Elite :
+  ajout seulement, les flèches restent).
+- Nouveaux blocs (galerie, vidéo, horaires, carte, FAQ, coupon) : pas encore faits (« Bientôt »).
+
+## Lien court pour les nouveaux QR et mode code (sprint 4, migration 20261201000300, non appliquée)
+
+- Sur `qr-point.agence-elite.fr`, un QR téléchargé ou imprimé contient `https://qr-point.agence-elite.fr/m/<jeton>`
+  (`lienQrImprime`). Ailleurs (The Dream, aperçus `/qrpoint`), on garde `#/q/<jeton>`. Les anciens QR marchent toujours.
+- Mode code (Premium) : table `pages_qr_code`, `enregistrer_code_page_qr`, `code_page_qr_refus` (refuse script,
+  on…=, javascript:, iframe, form, meta, link, base, @import, expression). `page_qr_publique` est maintenant une
+  enveloppe : l'ancienne fonction s'appelle `page_qr_publique_blocs` (corps inchangé) et la nouvelle ajoute `code`.
+- Affichage : `src/public/SectionCode.jsx`, iframe `sandbox` sans `allow-scripts` + CSP `default-src 'none'`.
+
+## Page vitrine (sprint 5, migration 20261201000400, non appliquée)
+
+- `qrpoint_vitrines` (une par établissement), `enregistrer_vitrine_qrpoint`, `vitrine_qrpoint(adresse)` (anon, lecture).
+- Adresse publique `#/p/<adresse>` (3 à 40 caractères, mots réservés refusés). QR Wi-Fi jamais montrés.
+- Écrans : `src/qrpoint/MaVitrine.jsx` (menu « Ma page vitrine »), `src/public/VitrinePublique.jsx`. Offerte en Free.
+
+## Avis malins et Mes clients (sprint 6, migration 20261201000500, non appliquée)
+
+- `qrpoint_lien_avis_google(jeton)` (anon, lecture) : lien du QR « Avis Google » actif de l'établissement, seulement
+  pour QR Point. Sur la page d'avis, après une note de 4 ou 5, bouton « Laisser un avis sur Google ». Mauvaise note :
+  reste privée. `laisser_suggestion` n'est pas modifiée.
+- « Mes clients » (`src/qrpoint/Clients.jsx`, sans migration) : inscriptions regroupées par numéro ou e-mail, filtres,
+  export CSV, message WhatsApp tout prêt envoyé à la main client par client (aucun envoi automatique).
+
+## Carte de fidélité (sprint 7, migration 20261201000600, non appliquée)
+
+- Tables `qrpoint_fidelite_reglages`, `qrpoint_cartes`, `qrpoint_cartes_journal` (séparées du module `fidelite_*`).
+- `qrpoint_regler_fidelite`, `qrpoint_tamponner` (par l'équipe, 1 tampon par heure sauf « forcer »),
+  `qrpoint_donner_recompense`, `carte_fidelite_qrpoint(jeton)` (anon : prénom et tampons, jamais le numéro).
+- Premium sur QR Point ; offres Agence Elite : permis avec le droit QR. Écrans : `src/qrpoint/Fidelite.jsx`,
+  `src/public/CarteFidelite.jsx` (`#/carte/<jeton>`).
+
+## Sprint 8 : outils pour les entreprises (2026-12-01, aucune migration)
+
+- **Comparer mes établissements** (`src/qrpoint/Comparaison.jsx`) : dans Statistiques, quand le compte a plus d'un
+  établissement, un tableau met côte à côte scans, part du total, visiteurs différents, scans par jour, évolution et
+  QR le plus scanné, sur la même période. Pas de nouvelle fonction en base : `qrpoint_statistiques` est appelée pour
+  chaque établissement (la base vérifie le droit et la limite de l'offre de chacun). Le filtre QR code / campagne ne
+  s'applique qu'à l'établissement ouvert.
+- **Rapport imprimable** (Premium) : bouton « Imprimer le rapport (ou PDF) ». Le navigateur imprime ou enregistre en
+  PDF ; pendant l'impression (`body.qp-impression-rapport`), le menu, les filtres et la liste des scans sont cachés et
+  un en-tête (établissement, période, date) apparaît.
+- Offre Premium : « Rapport des statistiques à imprimer ou en PDF » passe à « disponible ». « Plusieurs
+  établissements et une équipe » reste « bientôt ».
+- Tests : `tests/qr_point_business_ecran.test.jsx`.

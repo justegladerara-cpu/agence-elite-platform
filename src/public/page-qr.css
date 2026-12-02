@@ -86,3 +86,11 @@
 .bloc-liste-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 110px) auto; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--bordure); }
 .bloc-liste-ligne .bloc-liste-detail { grid-column: 1 / -1; }
 .bloc-liste-ligne input { min-width: 0; }
+.page-qr-section-code { padding: 0; overflow: hidden; }
+.vitrine-publique-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vitrine-publique-liste a { display: block; padding: 12px 14px; border-radius: 12px; background: #f6f4fb; color: inherit; font-weight: 600; text-decoration: none; }
+.page-qr.vitrine-publique { align-content: start; }
+.carte-fidelite-tampons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+.carte-fidelite-tampons span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #d4cde6; display: grid; place-items: center; font-size: 1.3rem; color: #fff; }
+.carte-fidelite-tampons span.plein { border: 0; background: var(--page-qr-couleur); }
+.carte-fidelite-texte { font-size: 1.05rem; }

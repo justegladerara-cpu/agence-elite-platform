@@ -409,6 +409,9 @@ body.qpl-menu-ouvert { overflow: hidden; }
 .qpl-form .qpl-btn.grand { justify-self: start; }
 .qpl-form-suite { background: #e7f6ef; border-radius: 14px; padding: 16px; display: grid; gap: 8px; font-size: .92rem; }
 .qpl-form-suite .qpl-btn { justify-self: start; }
+.qpl-form-erreur { background: #fdecee; color: #a11d2f; border-radius: 12px; padding: 12px 14px; font-size: .92rem; }
+.qpl-form-merci h2 { font-size: 1.6rem; }
+.qpl-form-merci p { color: var(--gris); }
 .qpl-form-note { color: var(--gris); font-size: .82rem; }
 .qpl-demande-cote { background: var(--violet-doux); border-radius: 24px; padding: 28px; position: sticky; top: 100px; }
 .qpl-demande-cote h2 { font-size: 1.35rem; }

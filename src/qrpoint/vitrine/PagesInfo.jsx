@@ -70,7 +70,10 @@ export function erreursDemande(f) {
   return e;
 }
 
-export function DemandeAcces({ contact = false }) {
+// La base n'a pas encore la fonction (avant la migration 20261201000100) : on passe par l'e-mail préparé.
+export const fonctionAbsente = (err) => /could not find the function|schema cache|PGRST202|404|does not exist|n'existe pas/i.test(String(err?.message ?? err ?? ''));
+
+export function DemandeAcces({ contact = false, donnees = null }) {
   const params = useMemo(() => lireParametres(), []);
   const [f, setF] = useState(() => ({
     nom: '', etablissement: '', metier: SOLUTIONS.some((s) => s.id === params.get('metier')) ? params.get('metier') : '',
@@ -79,19 +82,40 @@ export function DemandeAcces({ contact = false }) {
   }));
   const [erreurs, setErreurs] = useState({});
   const [pret, setPret] = useState(false);
+  const [recue, setRecue] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreurEnvoi, setErreurEnvoi] = useState('');
   const [copie, setCopie] = useState(false);
   const maj = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const texte = messageDemande(f);
   const sujet = contact ? 'Question sur QR Point' : 'Demande d’accès QR Point (25 000 FCFA / 12 mois)';
   const mailto = `mailto:${CONTACT_QRPOINT.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte)}`;
 
-  const envoyer = (e) => {
+  const envoyer = async (e) => {
     e.preventDefault();
+    if (envoi) return;
     const er = erreursDemande(f);
     setErreurs(er);
+    setErreurEnvoi('');
     if (Object.keys(er).length) {
       document.querySelector(`[name="${Object.keys(er)[0]}"]`)?.focus();
       return;
+    }
+    // D'abord dans la base (l'équipe la voit dans le CRM) ; sinon, e-mail préparé.
+    if (typeof donnees?.rpc === 'function') {
+      setEnvoi(true);
+      try {
+        await donnees.rpc('qrpoint_demander_acces', { p: { ...f, type: contact ? 'contact' : 'acces' } });
+        setRecue(true);
+        return;
+      } catch (err) {
+        if (!fonctionAbsente(err)) {
+          setErreurEnvoi(err.message);
+          return;
+        }
+      } finally {
+        setEnvoi(false);
+      }
     }
     setPret(true);
     window.location.href = mailto;
@@ -120,6 +144,13 @@ export function DemandeAcces({ contact = false }) {
         : 'Les accès sont ouverts par l’équipe Agence Elite. Remplissez ces cases : on prépare votre espace et on vous envoie vos codes d’accès.'}
     >
       <div className="qpl-demande">
+        {recue ? (
+          <div className="qpl-form qpl-form-merci" role="status">
+            <h2>Merci, c’est bien reçu !</h2>
+            <p>{contact ? 'Nous répondons à votre question très vite.' : `L’équipe ${EDITEUR_QRPOINT} prépare votre espace et vous contacte avec vos codes d’accès.`}</p>
+            <p><a className="qpl-btn principal" href="#/">Retour à l’accueil</a></p>
+          </div>
+        ) : (
         <form className="qpl-form" onSubmit={envoyer} noValidate>
           {!contact && (
             <fieldset className="qpl-form-offres">
@@ -156,7 +187,8 @@ export function DemandeAcces({ contact = false }) {
             <textarea name="message" rows={4} maxLength={800} value={f.message} onChange={maj('message')} aria-invalid={Boolean(erreurs.message)} />
             {erreurs.message && <small role="alert">{erreurs.message}</small>}
           </label>
-          <button type="submit" className="qpl-btn principal grand">{contact ? 'Envoyer ma question' : 'Envoyer ma demande'} <Icone nom="chevron" taille={18} /></button>
+          {erreurEnvoi && <p className="qpl-form-erreur" role="alert">{erreurEnvoi}</p>}
+          <button type="submit" className="qpl-btn principal grand" disabled={envoi}>{envoi ? 'Envoi…' : contact ? 'Envoyer ma question' : 'Envoyer ma demande'} <Icone nom="chevron" taille={18} /></button>
           {pret && (
             <div className="qpl-form-suite" role="status">
               <p><b>Votre application e-mail s’ouvre avec le message prêt.</b> Il ne reste qu’à appuyer sur « Envoyer ».</p>
@@ -166,6 +198,7 @@ export function DemandeAcces({ contact = false }) {
           )}
           <p className="qpl-form-note">Vos informations servent seulement à vous répondre. <a href="#/confidentialite">Confidentialité</a></p>
         </form>
+        )}
         <aside className="qpl-demande-cote">
           <h2>Comment ça se passe</h2>
           <ol>
@@ -228,8 +261,8 @@ export function Confidentialite() {
   );
 }
 
-export default function PageInfo({ page }) {
+export default function PageInfo({ page, donnees = null }) {
   if (page === 'conditions') return <Conditions />;
   if (page === 'confidentialite') return <Confidentialite />;
-  return <DemandeAcces key={page} contact={page === 'contact'} />;
+  return <DemandeAcces key={page} contact={page === 'contact'} donnees={donnees} />;
 }

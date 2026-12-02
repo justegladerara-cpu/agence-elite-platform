@@ -1,7 +1,8 @@
-import React, { lazy, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
 import { nomUtilisateur, useEspace } from '../noyau/espace.jsx';
 import { Bouton, Champ, Erreur, lireImageReduite } from '../ui/composants.jsx';
 import { EDITEUR_QRPOINT, NOM_QRPOINT, SITE_QRPOINT } from './marque.js';
+import { OFFRES_QRPOINT, prixQrPoint } from './offres.js';
 
 const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
 
@@ -27,6 +28,7 @@ export default function Reglages({ naviguer }) {
   };
   return (
     <div className="qp-reglages">
+      <MonOffre />
       <QrCodes key={etablissement.id} naviguer={naviguer} integre vue="style" sansTables />
       <div className="qp-deux">
         <MonEtablissement />
@@ -113,6 +115,46 @@ function MonEtablissement() {
           <Bouton type="submit" variante="principal" chargement={enCours}>Enregistrer</Bouton>
         </form>
       )}
+    </section>
+  );
+}
+
+// Mon offre : Free ou Premium (lue dans la base ; avant la mise à jour de la base, Free comme aujourd'hui).
+export function MonOffre() {
+  const { api, etablissement } = useEspace();
+  const [offre, setOffre] = useState(null);
+  useEffect(() => {
+    let actif = true;
+    api.rpc('qrpoint_mon_offre', { p_etablissement_id: etablissement.id })
+      .then((o) => actif && setOffre(o))
+      .catch(() => actif && setOffre({ plan: 'free', fonctions: null }));
+    return () => { actif = false; };
+  }, [api, etablissement.id]);
+  // Offres Free / Premium : seulement pour un établissement QR Point (pas pour un client d'une offre Agence Elite).
+  if (!offre || (etablissement.solution_id && etablissement.solution_id !== 'qrpoint')) return null;
+  const premium = offre.plan === 'premium';
+  const fonctions = offre.fonctions ?? OFFRES_QRPOINT.free.fonctions.map((f) => ({ id: f.texte, libelle: f.texte, permise: true, etat: f.etat }));
+  return (
+    <section className="qp-carte qp-offre" aria-labelledby="qp-offre-titre">
+      <h2 id="qp-offre-titre">Mon offre</h2>
+      <div className="qp-offre-tete">
+        <span className="qp-offre-nom">{premium ? 'Premium' : 'Free'}</span>
+        <span className={`qp-offre-badge ${premium ? 'premium' : ''}`}>{premium ? `${prixQrPoint('premium')} / mois` : prixQrPoint('free')}</span>
+        {premium && offre.fin && <small className="texte-doux">jusqu’au {new Date(`${offre.fin}T12:00:00`).toLocaleDateString('fr-FR')}</small>}
+      </div>
+      {offre.limites?.qr_codes != null && <p className="texte-doux">{offre.qr_codes ?? 0} QR code(s) sur {offre.limites.qr_codes} possibles.</p>}
+      <ul>
+        {fonctions.map((f) => (
+          <li key={f.id} className={f.permise ? '' : 'non'}>
+            <span aria-hidden="true">{f.permise ? '✓' : '○'}</span> {f.libelle}
+            {f.etat === 'bientot' ? <small>Bientôt</small> : !f.permise && <small>Premium</small>}
+          </li>
+        ))}
+      </ul>
+      {!premium && (
+        <p><a className="bouton principal" href="#/demande-acces?offre=premium">Demander Premium</a></p>
+      )}
+      {premium && <p className="texte-doux">Besoin d’aide ? L’équipe {EDITEUR_QRPOINT} vous répond en priorité.</p>}
     </section>
   );
 }
