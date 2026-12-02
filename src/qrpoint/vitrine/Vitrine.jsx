@@ -3,7 +3,7 @@ import { Icone } from '../../ui/composants.jsx';
 import { LogoQrPoint } from '../Signature.jsx';
 import { EDITEUR_QRPOINT, SITE_QRPOINT } from '../marque.js';
 import { OFFRE_QRPOINT, prixQrPoint } from '../offres.js';
-import { DESTINATIONS, FAQ, SECTIONS_VITRINE } from './contenu.js';
+import { CONTACT_QRPOINT, DESTINATIONS, FAQ, SECTIONS_VITRINE, lienWhatsAppQrPoint } from './contenu.js';
 import { BarreAction, Calculateur, Demo, FenetreSortie, Fonctions, Garantie, Resultats, Valeur, Video, VraiQr } from './Sections.jsx';
 import './vitrine.css';
 
@@ -348,7 +348,7 @@ function Final({ connecte }) {
             {connecte
               ? <a className="qpl-btn blanc grand" href="#/accueil">Ouvrir mon espace</a>
               : <a className="qpl-btn blanc grand" href="#/inscription">Préparez ma page <Icone nom="chevron" taille={18} /></a>}
-            <a className="qpl-btn grand fantome-clair" href="#/connexion">J’ai déjà un accès</a>
+            <a className="qpl-btn grand fantome-clair" href={lienWhatsAppQrPoint()} target="_blank" rel="noreferrer">WhatsApp {CONTACT_QRPOINT.telephone}</a>
           </div>
         </div>
         <div className="qpl-final-qr" aria-hidden="true"><VraiQr couleur="#1c0b46" degrade="#5a17d0" titre="" /><small>Scannez : vous êtes déjà sur QR Point</small></div>
@@ -378,6 +378,7 @@ export function PiedDePage() {
           <h3>Aide</h3>
           <a href="#/faq">Questions</a>
           <a href="#/contact">Contact</a>
+          <a href={lienWhatsAppQrPoint()} target="_blank" rel="noreferrer">WhatsApp {CONTACT_QRPOINT.telephone}</a>
           <a href="#/connexion">Connexion</a>
           <a href="#/inscription">S’inscrire</a>
         </nav>

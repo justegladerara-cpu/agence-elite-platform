@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Icone, lireImageReduite } from '../../ui/composants.jsx';
 import { lireParametres } from '../../noyau/routes.js';
 import { EDITEUR_QRPOINT } from '../marque.js';
-import { CONTACT_QRPOINT, SOLUTIONS } from './contenu.js';
+import { CONTACT_QRPOINT, SOLUTIONS, lienWhatsAppQrPoint } from './contenu.js';
 import { Cadre } from './PagesInfo.jsx';
 
 // Inscription d'un commerce (#/inscription), sans compte : fiche + dépôt du menu (photos ou PDF), du logo et de photos.
@@ -173,7 +173,9 @@ export default function Inscription({ donnees = null }) {
             <li><b>Vous recevez l’aperçu sur WhatsApp</b> : vous voyez votre page avant de payer.</li>
             <li><b>Elle vous plaît ?</b> Vous payez 25 000 FCFA pour 12 mois (espèces contre reçu ou Mobile Money) et on l’active.</li>
           </ol>
-          <p><a className="qpl-btn principal" href="#/">Retour à l’accueil</a></p>
+          <p><a className="qpl-btn principal" href={lienWhatsAppQrPoint(`Bonjour, voici les fichiers de mon dossier QR Point ${numero}.`)} target="_blank" rel="noreferrer">Envoyer d’autres photos sur WhatsApp</a></p>
+          <p>Notre numéro (appel et WhatsApp) : <b>{CONTACT_QRPOINT.telephone}</b></p>
+          <p><a className="qpl-btn" href="#/">Retour à l’accueil</a></p>
         </div>
       </Cadre>
     );
@@ -232,6 +234,7 @@ export default function Inscription({ donnees = null }) {
             <li><b>Elle vous plaît ?</b> 25 000 FCFA pour 12 mois, et c’est en ligne.</li>
           </ol>
           <p className="qpl-demande-deja">Vous avez déjà un accès ? <a href="#/connexion">Se connecter</a></p>
+<p className="qpl-demande-mail"><Icone nom="message" taille={16} /> <a href={lienWhatsAppQrPoint()} target="_blank" rel="noreferrer">WhatsApp : {CONTACT_QRPOINT.telephone}</a></p>
           <p className="qpl-demande-mail"><Icone nom="message" taille={16} /> <a href={`mailto:${CONTACT_QRPOINT.email}`}>{CONTACT_QRPOINT.email}</a></p>
         </aside>
       </div>

@@ -3,7 +3,11 @@
 
 export const CONTACT_QRPOINT = {
   email: 'contact@agence-elite.fr',
+  // Numéro unique d'Agence Elite (appel et WhatsApp), donné par Juste le 02/12/2026.
+  telephone: '+242 05 522 29 68',
+  whatsapp: '242055222968',
 };
+export const lienWhatsAppQrPoint = (texte = 'Bonjour, je voudrais des informations sur QR Point.') => `https://wa.me/${CONTACT_QRPOINT.whatsapp}?text=${encodeURIComponent(texte)}`;
 
 // Sections de la page (id de route = ancre). L'ordre est celui du menu.
 export const SECTIONS_VITRINE = [

@@ -4,7 +4,7 @@ import { lireParametres } from '../../noyau/routes.js';
 import { LogoQrPoint } from '../Signature.jsx';
 import { EDITEUR_QRPOINT } from '../marque.js';
 import { OFFRE_QRPOINT, OFFRES_QRPOINT, prixQrPoint } from '../offres.js';
-import { CONTACT_QRPOINT, SOLUTIONS } from './contenu.js';
+import { CONTACT_QRPOINT, SOLUTIONS, lienWhatsAppQrPoint } from './contenu.js';
 import { PiedDePage } from './Vitrine.jsx';
 import './vitrine.css';
 
@@ -210,6 +210,7 @@ export function DemandeAcces({ contact = false, donnees = null }) {
             <li><b>Vous créez votre premier QR code.</b> Quelques minutes, sans rien installer.</li>
           </ol>
           <p className="qpl-demande-deja">Vous avez déjà un accès ? <a href="#/connexion">Se connecter</a></p>
+          <p className="qpl-demande-mail"><Icone nom="message" taille={16} /> <a href={lienWhatsAppQrPoint()} target="_blank" rel="noreferrer">WhatsApp : {CONTACT_QRPOINT.telephone}</a></p>
           <p className="qpl-demande-mail"><Icone nom="message" taille={16} /> <a href={`mailto:${CONTACT_QRPOINT.email}`}>{CONTACT_QRPOINT.email}</a></p>
         </aside>
       </div>
@@ -235,7 +236,7 @@ export function Conditions() {
         <h2>6. Disponibilité</h2>
         <p>Nous faisons le maximum pour que vos QR codes marchent tout le temps, mais une coupure reste possible (réseau, hébergeur). Nous ne pouvons pas promettre un service sans aucune interruption.</p>
         <h2>7. Contact</h2>
-        <p>Une question sur ces règles : <a href={`mailto:${CONTACT_QRPOINT.email}`}>{CONTACT_QRPOINT.email}</a>.</p>
+        <p>Une question sur ces règles : <a href={`mailto:${CONTACT_QRPOINT.email}`}>{CONTACT_QRPOINT.email}</a> ou {CONTACT_QRPOINT.telephone} (appel et WhatsApp).</p>
       </div>
     </Cadre>
   );
@@ -257,7 +258,7 @@ export function Confidentialite() {
         <h2>Partage</h2>
         <p>Nous ne vendons aucune donnée. Les données sont hébergées chez nos prestataires techniques (base de données et hébergement du site), seulement pour faire marcher le service.</p>
         <h2>Vos droits</h2>
-        <p>Vous pouvez demander à voir, corriger ou supprimer vos informations : <a href={`mailto:${CONTACT_QRPOINT.email}`}>{CONTACT_QRPOINT.email}</a>.</p>
+        <p>Vous pouvez demander à voir, corriger ou supprimer vos informations : <a href={`mailto:${CONTACT_QRPOINT.email}`}>{CONTACT_QRPOINT.email}</a> ou {CONTACT_QRPOINT.telephone} (appel et WhatsApp).</p>
       </div>
     </Cadre>
   );

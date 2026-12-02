@@ -85,7 +85,7 @@ function DocumentPaiement({ p, sorte }) {
       <header className="qpe-doc-tete">
         <div>
           <b className="qpe-doc-marque">Agence Elite</b>
-          <small>QR Point · contact@agence-elite.fr</small>
+          <small>QR Point · +242 05 522 29 68 (appel et WhatsApp) · contact@agence-elite.fr</small>
         </div>
         <div className="qpe-doc-titre">
           <h2>{facture ? 'FACTURE' : 'REÇU DE PAIEMENT'}</h2>
