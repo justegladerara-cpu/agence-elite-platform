@@ -12,6 +12,8 @@ class Instruction {
     this.params = params
   }
   bind(...p) {
+    // Comme Cloudflare D1 : au plus 100 paramètres par requête.
+    if (p.length > 100) throw new Error('D1_ERROR: too many SQL variables')
     return new Instruction(this.db, this.sql, p)
   }
   _st() {

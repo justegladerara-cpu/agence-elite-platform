@@ -99,6 +99,11 @@ export function evaluer(candidat: any, offre: OffreMatch, poids: Poids): { score
 
 // Candidats consentants (Talent Pool), avec ce qu'il faut pour évaluer.
 export async function candidatsTalentPool(env: Env, filtre: { ids?: string[]; limite?: number } = {}) {
+  if (filtre.ids && filtre.ids.length > 90) {
+    const tousLes: any[] = []
+    for (let i = 0; i < filtre.ids.length; i += 90) tousLes.push(...(await candidatsTalentPool(env, { ...filtre, ids: filtre.ids.slice(i, i + 90) })))
+    return tousLes
+  }
   const where = ["u.role = 'candidat'", "u.statut = 'actif'", 'pc.talent_pool = 1']
   const p: unknown[] = []
   if (filtre.ids?.length) (where.push(`u.id IN (${filtre.ids.map(() => '?').join(',')})`), p.push(...filtre.ids))
@@ -109,11 +114,19 @@ export async function candidatsTalentPool(env: Env, filtre: { ids?: string[]; li
   )
   if (!rows.length) return []
   const ids = rows.map((r) => r.id)
-  const marque = ids.map(() => '?').join(',')
-  const [passages, exps] = await Promise.all([
-    tous<any>(env, `SELECT pa.candidat_id, pa.test_id, MAX(pa.pourcentage) AS pourcentage, t.categorie, t.titre FROM passages pa JOIN tests t ON t.id = pa.test_id WHERE pa.statut = 'termine' AND pa.candidat_id IN (${marque}) GROUP BY pa.candidat_id, pa.test_id`, ...ids),
-    tous<any>(env, `SELECT utilisateur_id, poste, entreprise FROM experiences WHERE utilisateur_id IN (${marque})`, ...ids),
-  ])
+  // D1 limite le nombre de paramètres par requête (100) : lecture par paquets de 50 candidats.
+  const passages: any[] = []
+  const exps: any[] = []
+  for (let i = 0; i < ids.length; i += 50) {
+    const paquet = ids.slice(i, i + 50)
+    const marque = paquet.map(() => '?').join(',')
+    const [pa, ex] = await Promise.all([
+      tous<any>(env, `SELECT pa.candidat_id, pa.test_id, MAX(pa.pourcentage) AS pourcentage, t.categorie, t.titre FROM passages pa JOIN tests t ON t.id = pa.test_id WHERE pa.statut = 'termine' AND pa.candidat_id IN (${marque}) GROUP BY pa.candidat_id, pa.test_id`, ...paquet),
+      tous<any>(env, `SELECT utilisateur_id, poste, entreprise FROM experiences WHERE utilisateur_id IN (${marque})`, ...paquet),
+    ])
+    passages.push(...pa)
+    exps.push(...ex)
+  }
   return rows.map((r) => ({
     ...r,
     tests: passages.filter((x) => x.candidat_id === r.id),
