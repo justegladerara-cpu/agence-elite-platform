@@ -65,12 +65,17 @@ if (ext?.id) await api(`/api/admin/offres-externes/${ext.id}/statut`, { statut: 
 await api('/api/candidat/consentement', { accorde: true }, comptes.candidat)
 const talents = (await api('/api/admin/talents', undefined, comptes.admin)).data
 const dossier = talents?.items?.[0] ? (await api('/api/admin/dossiers', { titre: 'Démo dossier', candidats: [talents.items[0].id], offre_externe_id: ext?.id }, comptes.admin)).data : null
+// Sourcing : demande de recrutement de l'entreprise, dossier partagé, répertoire construit à partir de l'offre repérée.
+const demande = (await api('/api/recruteur/demandes', { titre: 'Démo Technicien de maintenance', nb_postes: 2, ville: 'Pointe-Noire', missions: 'Démo : maintenance préventive, respect des règles HSE.', competences_obligatoires: ['Maintenance'], experience_min: 3, urgence: 'haute' }, comptes.recruteur)).data
+const entrepriseAudit = (await api('/api/recruteur/entreprise', undefined, comptes.recruteur)).data?.entreprise
+if (dossier?.id && entrepriseAudit?.id) await api(`/api/admin/dossiers/${dossier.id}/partager`, { entreprise_id: entrepriseAudit.id, demande_id: demande?.id }, comptes.admin)
+const fiche = (await api('/api/admin/repertoire', undefined, comptes.admin)).data?.items?.[0]
 
 const PAGES = {
-  visiteur: ['/', '/offres', offre ? `/offres/${offre.id}` : null, '/entreprises', '/recruter', '/tests', '/connexion', '/inscription', '/inscription?type=recruteur', '/legal/cgu', '/legal/veille', ext?.id ? `/offres/externe/${ext.id}` : null, '/page-inexistante'],
+  visiteur: ['/', '/offres', offre ? `/offres/${offre.id}` : null, '/entreprises', '/recruter', '/tests', '/connexion', '/inscription', '/inscription?type=recruteur', '/legal/cgu', '/legal/veille', ext?.id ? `/offres/externe/${ext.id}` : null, '/repertoire', fiche?.slug ? `/repertoire/${fiche.slug}` : null, '/page-inexistante'],
   candidat: ['/espace', '/espace/profil', '/espace/candidatures', '/espace/tests', '/espace/entretiens', '/espace/messages', '/espace/favoris', '/espace/alertes', '/espace/notifications', '/espace/compte'],
-  recruteur: ['/recruteur', '/recruteur/offres', '/recruteur/offres/nouvelle', '/recruteur/candidatures', '/recruteur/entretiens', '/recruteur/studio', '/recruteur/talents', '/recruteur/entreprise', '/recruteur/messages', '/recruteur/compte'],
-  admin: ['/admin', '/admin/utilisateurs', '/admin/entreprises', '/admin/offres', '/admin/journal', '/admin/parametres', '/admin/veille', '/admin/veille?onglet=sources', '/admin/veille?onglet=collectes', '/admin/veille?onglet=candidatures', '/admin/talents', ext?.id ? `/admin/match?externe=${ext.id}` : '/admin/match', '/admin/dossiers', dossier?.id ? `/admin/dossiers/${dossier.id}` : null, ...(process.env.PAGES_ADMIN ?? '').split(',').filter(Boolean)],
+  recruteur: ['/recruteur', '/recruteur/offres', '/recruteur/offres/nouvelle', '/recruteur/candidatures', '/recruteur/entretiens', '/recruteur/studio', '/recruteur/talents', '/recruteur/entreprise', '/recruteur/messages', '/recruteur/compte', '/recruteur/demandes', '/recruteur/demandes/nouvelle', demande?.id ? `/recruteur/demandes/${demande.id}` : null, '/recruteur/dossiers', dossier?.id ? `/recruteur/dossiers/${dossier.id}` : null],
+  admin: ['/admin', '/admin/utilisateurs', '/admin/entreprises', '/admin/offres', '/admin/journal', '/admin/parametres', '/admin/veille', '/admin/veille?onglet=sources', '/admin/veille?onglet=collectes', '/admin/veille?onglet=candidatures', '/admin/talents', ext?.id ? `/admin/match?externe=${ext.id}` : '/admin/match', '/admin/dossiers', dossier?.id ? `/admin/dossiers/${dossier.id}` : null, '/admin/demandes', demande?.id ? `/admin/demandes/${demande.id}` : null, '/admin/repertoire', ...(process.env.PAGES_ADMIN ?? '').split(',').filter(Boolean)],
 }
 
 const navigateur = await chromium.launch()

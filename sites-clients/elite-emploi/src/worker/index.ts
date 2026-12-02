@@ -6,12 +6,13 @@ import { routesPubliques } from './routes-public'
 import { routesRecruteur } from './routes-recruteur'
 import { routesStudio } from './routes-studio'
 import { automatisationsCandidats, routesTalents } from './routes-talents'
+import { routesSourcing } from './routes-sourcing'
 import { routesVeille } from './routes-veille'
 import { tachesPlanifiees } from './veille'
 import { compiler, trouver } from './routeur'
 import { Ctx, Env, ErreurHttp, json, utilisateurSession } from './noyau'
 
-const ROUTES = compiler([...routesPubliques, ...routesCandidat, ...routesRecruteur, ...routesStudio, ...routesCommunes, ...routesAdmin, ...routesVeille, ...routesTalents])
+const ROUTES = compiler([...routesPubliques, ...routesCandidat, ...routesRecruteur, ...routesStudio, ...routesCommunes, ...routesAdmin, ...routesVeille, ...routesTalents, ...routesSourcing])
 
 const SECURITE: Record<string, string> = {
   'x-content-type-options': 'nosniff',

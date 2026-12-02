@@ -25,6 +25,9 @@ export interface OffreBrute {
   teletravail?: string | null
   /** Résumé rédigé par Elite Emploi à partir des champs de l'annonce (jamais le texte d'origine recopié). */
   resume?: string | null
+  /** Rubriques de l'annonce (missions, profil, dossier, avantages…), listes de points. */
+  details?: Record<string, string[]>
+  nb_postes?: number | null
 }
 
 // ---------- Texte ----------
@@ -279,6 +282,45 @@ function premiereLettre(t: string) {
   if (x && x === x.toUpperCase()) return x.charAt(0) + x.slice(1).toLowerCase()
   return x.charAt(0).toUpperCase() + x.slice(1)
 }
+// Rubriques d'une annonce : on repère les intitulés (« Missions : », « Profil recherché », « Dossier de candidature »…)
+// et on range les lignes qui suivent. Les adresses e-mail et numéros de téléphone sont retirés : la candidature
+// passe par Elite Emploi, et aucune coordonnée personnelle n'est republiée.
+export const RUBRIQUES: [string, RegExp][] = [
+  ['missions', /^(missions?|t[aâ]ches|responsabilit[ée]s|activit[ée]s|attributions|r[ôo]le|vos missions|principales missions)/i],
+  ['profil', /^(profil|qualifications?|comp[ée]tences|exigences|crit[èe]res|conditions? d.?(acc[èe]s|admission|[ée]ligibilit[ée])|savoir|aptitudes|formation|exp[ée]rience|dipl[ôo]me|niveau)/i],
+  ['dossier', /^(dossier|pi[èe]ces|documents?|composition du dossier|comment postuler|modalit[ée]s|candidature|pour postuler)/i],
+  ['avantages', /^(avantages|conditions de travail|nous offrons|nous vous offrons|r[ée]mun[ée]ration|package|salaire)/i],
+  ['description', /^(description|pr[ée]sentation|contexte|objectifs?|mission principale|r[ée]sum[ée]|poste|[àa] propos)/i],
+]
+const FIN_ANNONCE = /^(postuler|retour|partager|l.agence congolaise pour l.emploi accompagne|offres similaires|connexion|s.inscrire|se connecter)/i
+const sansCoordonnees = (t: string) =>
+  t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(adresse sur l’annonce d’origine)').replace(/(\+?\d[\d .-]{7,}\d)/g, (m) => (m.replace(/\D/g, '').length >= 8 ? '(numéro sur l’annonce d’origine)' : m))
+export function lireRubriques(corps: string): Record<string, string[]> {
+  const res: Record<string, string[]> = {}
+  let courante: string | null = null
+  for (const brut of corps.split('\n')) {
+    const l = brut.replace(/^[\s•·▪◦*-]+/, '').trim()
+    if (!l) continue
+    if (FIN_ANNONCE.test(l)) {
+      if (courante) break
+      continue
+    }
+    const m = /^([^:]{3,70}?)\s*:\s*(.*)$/.exec(l)
+    const titre = (m ? m[1] : l.length < 60 ? l : '').trim()
+    const rub = titre ? RUBRIQUES.find(([, r]) => r.test(titre))?.[0] : undefined
+    if (rub) {
+      courante = rub
+      const reste = m?.[2]?.trim()
+      if (reste && reste.length > 1) (res[rub] ??= []).push(sansCoordonnees(reste).slice(0, 400))
+      else res[rub] ??= []
+      continue
+    }
+    if (courante && (res[courante]?.length ?? 0) < 25 && l.length > 2) (res[courante] ??= []).push(sansCoordonnees(l).slice(0, 400))
+  }
+  for (const k of Object.keys(res)) if (!res[k].length) delete res[k]
+  return res
+}
+
 export function lireFiche(html: string, url: string, nomSource = 'le site d’origine'): OffreBrute | null {
   const h1 = sansHtml(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1])
   if (!h1) return null
@@ -304,7 +346,10 @@ export function lireFiche(html: string, url: string, nomSource = 'le site d’or
     limite ? `Candidatures jusqu’au ${limite.split('-').reverse().join('/')}.` : '',
     `Annonce publiée par ${nomSource} : consultez l’annonce d’origine pour le détail du poste et pour postuler.`,
   ]
-  return { url, titre, entreprise: entreprise?.slice(0, 160) ?? null, ville, pays: 'CG', description: corps.slice(0, 4000), contrat: contratTexte, date_limite: limite, salaire: salaire?.slice(0, 80) ?? null, resume: morceaux.filter(Boolean).join(' ') }
+  const debutMain = html.search(/offre-consultation__main/i)
+  const details = lireRubriques(sansHtml(debutMain >= 0 ? html.slice(debutMain, debutMain + 30_000) : html.slice(Math.max(0, debut))))
+  const postes = Number(/(?:nombre de postes?|postes? [àa] pourvoir|nombre de places?)\s*:?\s*(\d{1,3})/i.exec(corps)?.[1] ?? /\b(\d{1,3})\s+postes?\b/i.exec(corps)?.[1] ?? 0) || null
+  return { url, titre, entreprise: entreprise?.slice(0, 160) ?? null, ville, pays: 'CG', description: corps.slice(0, 4000), contrat: contratTexte, date_limite: limite, salaire: salaire?.slice(0, 80) ?? null, resume: morceaux.filter(Boolean).join(' '), details, nb_postes: postes }
 }
 
 export function liensCorrespondants(html: string, base: string, motif: string, max: number) {
@@ -414,11 +459,12 @@ export async function enregistrerOffre(env: Env, s: any, o: OffreBrute, bilan: B
   if (meme) {
     await exec(env, 'UPDATE offres_externes SET vue_le = ? WHERE id = ?', t, meme.id)
     if (o.titre && o.date_limite) await exec(env, 'UPDATE offres_externes SET date_limite = COALESCE(date_limite, ?), maj_le = ? WHERE id = ?', o.date_limite, t, meme.id)
+    if (o.titre && o.details && Object.keys(o.details).length) await exec(env, 'UPDATE offres_externes SET details = ?, nb_postes = COALESCE(?, nb_postes), verifiee_le = ? WHERE id = ?', JSON.stringify(o.details), o.nb_postes ?? null, t, meme.id)
     bilan.mises_a_jour++
     return
   }
   if (!o.titre) return
-  const texteComplet = sansHtml(`${o.titre}\n${o.description ?? ''}`)
+  const texteComplet = sansHtml(`${o.titre}\n${o.description ?? ''}\n${Object.values(o.details ?? {}).flat().join('\n')}`)
   const ville = o.ville || detecterVille(texteComplet)
   const paysTexte = normaliser(o.pays)
   const pays = !o.pays ? s.pays : /^(cg|cog|congo|republic of the congo|republique du congo)$/.test(paysTexte) ? 'CG' : o.pays.length === 2 ? o.pays.toUpperCase() : s.pays
@@ -443,10 +489,11 @@ export async function enregistrerOffre(env: Env, s: any, o: OffreBrute, bilan: B
   const echue = !!limite && limite < new Date().toISOString().slice(0, 10)
   const statut = echue ? 'expiree' : s.publication_auto ? 'publiee' : 'detectee'
   const id = uid()
+  const conf = lireJson<any>(s.config, {})
   await exec(
     env,
-    `INSERT INTO offres_externes (id, source_id, url_origine, empreinte, titre, entreprise, ville, pays, secteur, metier, resume, contrat, experience, formation, competences, publiee_le, date_limite, salaire, teletravail, detectee_le, vue_le, maj_le, statut, mode_candidature, sources_vues)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO offres_externes (id, source_id, url_origine, empreinte, titre, entreprise, ville, pays, secteur, metier, resume, contrat, experience, formation, competences, publiee_le, date_limite, salaire, teletravail, detectee_le, vue_le, maj_le, statut, mode_candidature, sources_vues, details, nb_postes, verifiee_le)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     id,
     s.id,
     o.url,
@@ -470,8 +517,11 @@ export async function enregistrerOffre(env: Env, s: any, o: OffreBrute, bilan: B
     t,
     t,
     statut,
-    'externe',
+    conf.candidature === 'elite' ? 'elite' : 'externe',
     JSON.stringify([o.url]),
+    JSON.stringify(o.details ?? {}),
+    o.nb_postes ?? null,
+    t,
   )
   await exec(env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), id, statut === 'publiee' ? 'detectee_publiee' : statut === 'expiree' ? 'detectee_echue' : 'detectee', null, s.nom, t)
   bilan.nouvelles++
@@ -486,10 +536,11 @@ export async function collecterSource(env: Env, sourceId: string, declencheur: '
   const cid = uid()
   await exec(env, 'INSERT INTO collectes (id, source_id, declencheur, debut) VALUES (?,?,?,?)', cid, sourceId, declencheur, t)
   const bilan: Bilan = { trouvees: 0, nouvelles: 0, mises_a_jour: 0, doublons: 0, erreurs: 0, journal: [] }
+  const budget = { reste: declencheur === 'manuel' ? 45 : 40 }
   let statut: 'reussie' | 'partielle' | 'echec' = 'reussie'
   try {
     ;(env as any).__competences = JSON.stringify(await competencesConnues(env))
-    const offres = await extraire(env, s, { reste: declencheur === 'manuel' ? 45 : 40 }, bilan)
+    const offres = await extraire(env, s, budget, bilan)
     bilan.trouvees = offres.length
     for (const o of offres) {
       try {
@@ -532,7 +583,7 @@ export async function collecterSource(env: Env, sourceId: string, declencheur: '
   if (bilan.nouvelles && s.publication_auto === 0 && (await parametre(env, 'auto_notifier_admin_offre')) !== 'false') {
     await notifier(env, (await tous<{ id: string }>(env, "SELECT id FROM utilisateurs WHERE role = 'admin' AND statut = 'actif'")).map((a) => a.id), 'veille', `${bilan.nouvelles} nouvelle(s) offre(s) externe(s) à vérifier`, s.nom, '/admin/veille?onglet=offres')
   }
-  return { collecte: cid, statut, ...bilan }
+  return { collecte: cid, statut, reste: budget.reste, ...bilan }
 }
 
 export async function parametre(env: Env, cle: string) {
@@ -561,5 +612,152 @@ export async function tachesPlanifiees(env: Env) {
   // 2. Collecte : la source active la plus en retard (une par passage pour rester dans les limites du Worker).
   const due = await un<any>(env, "SELECT id FROM sources_veille WHERE statut = 'active' AND (derniere_collecte IS NULL OR derniere_collecte < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-' || frequence_heures || ' hours')) ORDER BY COALESCE(derniere_collecte, '') LIMIT 1")
   const resultat = due ? await collecterSource(env, due.id, 'planifie') : null
-  return { collecte: resultat && 'statut' in resultat ? resultat.statut : resultat ? 'deja_en_cours' : null }
+  // 3. Actualisation des offres publiées avec les requêtes restantes (changement de date, retrait de l'annonce…).
+  const reste = resultat && 'reste' in resultat ? (resultat.reste as number) : due ? 0 : 30
+  let actualisees = 0
+  if (reste > 4 && (await parametre(env, 'auto_actualiser_offres')) !== 'false') actualisees = await actualiserOffres(env, { reste: Math.min(reste, 30) })
+  // 4. Répertoire des entreprises : fiches créées et tenues à jour à partir des offres détectées.
+  let repertoire = 0
+  try {
+    repertoire = await majRepertoire(env)
+  } catch {}
+  return { collecte: resultat && 'statut' in resultat ? resultat.statut : resultat ? 'deja_en_cours' : null, actualisees, repertoire }
+}
+
+// Relit les offres publiées les moins récemment vérifiées : met à jour les rubriques et la date limite, et clôt
+// une annonce retirée de son site (page introuvable). Seules les sources actives de méthode « liens » sont relues.
+export async function actualiserOffres(env: Env, budget: { reste: number }) {
+  const offres = await tous<any>(
+    env,
+    `SELECT o.id, o.url_origine, o.date_limite, s.id AS source_id, s.nom, s.config FROM offres_externes o JOIN sources_veille s ON s.id = o.source_id
+     WHERE o.statut = 'publiee' AND s.statut = 'active' AND s.methode = 'liens' AND (o.verifiee_le IS NULL OR o.verifiee_le < strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-3 days'))
+     ORDER BY COALESCE(o.verifiee_le, '') LIMIT 15`,
+  )
+  let n = 0
+  for (const o of offres) {
+    if (budget.reste <= 2) break
+    const t = maintenant()
+    const conf = lireJson<any>(o.config, {})
+    try {
+      const html = await recuperer(o.url_origine, budget)
+      const lu = conf.analyse === 'fiche' ? lireFiche(html, o.url_origine, conf.nom_court || o.nom) : lireJsonLd(html, o.url_origine)[0] ?? lireMeta(html, o.url_origine)
+      if (!lu) {
+        await exec(env, 'UPDATE offres_externes SET verifiee_le = ? WHERE id = ?', t, o.id)
+        continue
+      }
+      const limite = lu.date_limite ?? o.date_limite
+      await exec(
+        env,
+        'UPDATE offres_externes SET details = CASE WHEN ? != \'{}\' THEN ? ELSE details END, nb_postes = COALESCE(?, nb_postes), date_limite = ?, resume = COALESCE(?, resume), vue_le = ?, verifiee_le = ?, maj_le = ? WHERE id = ?',
+        JSON.stringify(lu.details ?? {}),
+        JSON.stringify(lu.details ?? {}),
+        lu.nb_postes ?? null,
+        limite,
+        lu.resume?.slice(0, 600) ?? null,
+        t,
+        t,
+        t,
+        o.id,
+      )
+      if (limite !== o.date_limite) await exec(env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), o.id, 'date_limite_modifiee', null, `${o.date_limite ?? '—'} → ${limite ?? '—'}`, t)
+      n++
+    } catch (e: any) {
+      if (/404|introuvable/i.test(e.message)) {
+        await exec(env, "UPDATE offres_externes SET statut = 'expiree', verifiee_le = ?, maj_le = ? WHERE id = ?", t, t, o.id)
+        await exec(env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), o.id, 'retiree_source', null, 'Annonce retirée du site d’origine', t)
+      } else await exec(env, 'UPDATE offres_externes SET verifiee_le = ? WHERE id = ?', t, o.id)
+    }
+  }
+  return n
+}
+
+// ---------- Répertoire des entreprises ----------
+export const normaliserNom = (nom: string) =>
+  normaliser(nom)
+    .replace(/\bs a r l\b|\bs a s u\b|\bs a s\b|\bs a\b/g, ' ')
+    .replace(/\b(sarl|sa|sas|sasu|suarl|ltd|limited|llc|inc|groupe|group|congo|cg)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+export const slugEntreprise = (nom: string) =>
+  normaliser(nom)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 60) || 'entreprise'
+const NOMS_VIDES = /^(l.?entreprise|entreprise|confidentiel(le)?|non (pr[ée]cis[ée]e|communiqu[ée]e?)|n\/?a|anonyme|client|notre client|une (soci[ée]t[ée]|entreprise).*)$/i
+export function completude(r: any) {
+  const champs = [r.secteur, r.presentation, r.site, r.page_carriere, r.ville, r.logo_fichier_id, r.activites]
+  return Math.round((champs.filter(Boolean).length / champs.length) * 100)
+}
+// Crée les fiches manquantes et recalcule offres, villes, métiers et compétences de chaque entreprise du répertoire.
+export async function majRepertoire(env: Env, limite = 60) {
+  const t = maintenant()
+  const noms = await tous<{ entreprise: string }>(env, "SELECT DISTINCT entreprise FROM offres_externes WHERE entreprise IS NOT NULL AND repertoire_id IS NULL AND doublon_de IS NULL LIMIT ?", limite)
+  let crees = 0
+  for (const { entreprise } of noms) {
+    const nom = entreprise.trim()
+    const norme = normaliserNom(nom)
+    if (!norme || norme.length < 2 || NOMS_VIDES.test(nom)) {
+      await exec(env, "UPDATE offres_externes SET repertoire_id = '-' WHERE entreprise = ? AND repertoire_id IS NULL", entreprise)
+      continue
+    }
+    let fiche = await un<any>(env, 'SELECT id FROM repertoire_entreprises WHERE nom_normalise = ?', norme)
+    if (!fiche) {
+      let slug = slugEntreprise(nom)
+      if (await un(env, 'SELECT 1 FROM repertoire_entreprises WHERE slug = ?', slug)) slug = `${slug}-${uid().slice(0, 6)}`
+      const id = uid()
+      // Lien avec un compte entreprise inscrit sur Elite Emploi portant le même nom.
+      const inscrite = (await tous<any>(env, 'SELECT id, nom FROM entreprises')).find((e) => normaliserNom(e.nom) === norme)
+      await exec(env, 'INSERT INTO repertoire_entreprises (id, slug, nom, nom_normalise, entreprise_id, cree_le, maj_le) VALUES (?,?,?,?,?,?,?)', id, slug, nom.slice(0, 160), norme, inscrite?.id ?? null, t, t)
+      fiche = { id }
+      crees++
+    }
+    await exec(env, 'UPDATE offres_externes SET repertoire_id = ? WHERE entreprise = ? AND repertoire_id IS NULL', fiche.id, entreprise)
+  }
+  // Statistiques des fiches touchées récemment (offres nouvelles ou fiche jamais calculée).
+  const fiches = await tous<any>(
+    env,
+    `SELECT r.* FROM repertoire_entreprises r WHERE r.enrichie_le IS NULL OR EXISTS (SELECT 1 FROM offres_externes o WHERE o.repertoire_id = r.id AND o.maj_le > r.enrichie_le) ORDER BY COALESCE(r.enrichie_le, '') LIMIT ?`,
+    limite,
+  )
+  for (const r of fiches) {
+    const offres = await tous<any>(env, 'SELECT ville, metier, secteur, competences, statut, detectee_le, url_origine FROM offres_externes WHERE repertoire_id = ? AND doublon_de IS NULL', r.id)
+    const compter = (vals: (string | null)[]) => {
+      const m = new Map<string, number>()
+      for (const v of vals) if (v) m.set(v, (m.get(v) ?? 0) + 1)
+      return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k)
+    }
+    const villes = compter(offres.map((o) => o.ville)).slice(0, 12)
+    const metiers = compter(offres.map((o) => o.metier)).slice(0, 8)
+    const comps = compter(offres.flatMap((o) => lireJson<string[]>(o.competences, []))).slice(0, 15)
+    const sources = [...new Set(offres.map((o) => {
+      try {
+        return new URL(o.url_origine).hostname
+      } catch {
+        return null
+      }
+    }).filter(Boolean))].slice(0, 10)
+    const dates = offres.map((o) => o.detectee_le).sort()
+    const secteur = r.secteur || compter(offres.map((o) => o.secteur))[0] || metiers[0] || null
+    const maj = { ...r, secteur, ville: r.ville || villes[0] || null }
+    await exec(
+      env,
+      `UPDATE repertoire_entreprises SET villes = ?, metiers = ?, competences = ?, sources = ?, nb_offres = ?, nb_offres_actives = ?, premiere_offre_le = ?, derniere_offre_le = ?,
+         secteur = ?, ville = ?, completude = ?, enrichie_le = ?, maj_le = ? WHERE id = ?`,
+      JSON.stringify(villes),
+      JSON.stringify(metiers),
+      JSON.stringify(comps),
+      JSON.stringify(sources),
+      offres.length,
+      offres.filter((o) => o.statut === 'publiee').length,
+      dates[0] ?? null,
+      dates[dates.length - 1] ?? null,
+      secteur,
+      maj.ville,
+      completude(maj),
+      t,
+      t,
+      r.id,
+    )
+  }
+  return crees
 }

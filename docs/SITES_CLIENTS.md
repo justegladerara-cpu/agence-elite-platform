@@ -92,6 +92,23 @@ candidats, journal d'audit, paramètres et automatisations).
 - **Offres externes publiques** : badge « Offre externe », source, lien vers l'annonce d'origine, page `/offres/externe/:id`.
   Candidature « sur le site d'origine » (statut `a_realiser_externe`) ou « via Elite Emploi » si l'équipe l'a prévu
   (statut `enregistree`, puis `transmise` seulement quand un admin le marque après envoi réel). Page légale `/legal/veille`.
+- **Sourcing (migration 0009, 02/12)** — `routes-sourcing.ts` :
+  - Offres repérées : rubriques détaillées (`offres_externes.details` : description, missions, profil, avantages,
+    dossier ; e-mails et téléphones retirés), `nb_postes`, `verifiee_le`. Le robot relit 15 offres publiées par passage
+    (plus de 3 jours) : rubriques, date limite, retrait (404 → expirée). ACPE en `candidature: "elite"` : bouton
+    « Postuler avec Elite Emploi » (l'entreprise reste le recruteur, aucun mandat affiché) ; étapes `candidatures_externes.etape`
+    (reçue → en étude → présélectionnée → présentée → entretien → retenue / non retenue), visibles par le candidat.
+  - Répertoire `repertoire_entreprises` : fiches créées par `majRepertoire` (chaque passage du robot) à partir des
+    entreprises des offres, regroupées par nom normalisé (formes juridiques, « Congo » ignorés) ; pages `/repertoire`
+    et `/repertoire/:slug`. Coordonnées affichées seulement sur une fiche « vérifiée » par l'équipe. Aucun
+    enrichissement web automatique (pas d'API de recherche) : complétude calculée, saisie par l'équipe.
+  - Demandes de recrutement (`demandes_recrutement`, `demandes_historique`) : formulaire entreprise, analyse
+    automatique explicable (compétences relevées, niveau, tests recommandés, vivier compatible ≥ 60, offres
+    comparables, stratégie), validation par l'entreprise, pilotage admin (statut, chargé, honoraires et facturation,
+    notes internes, messages visibles ou non).
+  - Dossiers partagés dans l'espace entreprise (`dossiers.entreprise_id`, `demande_id`) avec rubriques et anonymat du
+    dossier ; retours par profil (`dossiers_retours` : retenu, entretien, informations, refus, recruté, commentaire),
+    notifiés et inscrits dans l'historique de la demande.
 - **Talent Pool** (`routes-talents.ts`) : uniquement les candidats ayant coché l'accord (facultatif, décoché, daté,
   versionné, révocable ; table `consentements`, colonnes `profils_candidats.talent_pool*`). Recherche et filtres,
   étiquettes (`talent_tags`), notes internes (`talent_notes`). Réservé à l'administration.

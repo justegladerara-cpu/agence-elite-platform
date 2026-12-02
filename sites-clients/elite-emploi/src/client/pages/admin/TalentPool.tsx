@@ -8,6 +8,7 @@ import { api, useDonnees } from '../../api'
 import { Avatar, Badge, Barre, Bouton, Carte, Champ, Confirmation, EnTete, Entree, Erreur, Fenetre, PageChargement, Selection, Stat, Vide, Zone } from '../../composants/ui'
 import { dateCourte, dateHeure, ilYa } from '../../format'
 import { useSession } from '../../session'
+import { PartageDossier } from './Sourcing'
 
 const CHAMPS: [string, string][] = [
   ['competences', 'Compétences'],
@@ -584,6 +585,7 @@ export function Dossier() {
               <Bouton variante="secondaire" onClick={() => window.print()} icone={<Printer className="h-4 w-4" />}>
                 Imprimer / PDF
               </Bouton>
+              <PartageDossier dossier={d} fait={recharger} />
               <Bouton onClick={() => setTransmettre(true)} icone={<Send className="h-4 w-4" />}>
                 Noter une transmission
               </Bouton>

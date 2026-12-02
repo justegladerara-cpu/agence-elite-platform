@@ -97,8 +97,16 @@ export function CarteTalentPool() {
   )
 }
 
+const ETAPE_EXT: Record<string, [string, string]> = {
+  etudiee: ['En étude par Elite Emploi', 'bleu'],
+  preselectionnee: ['Présélectionnée', 'violet'],
+  presentee: ['Présentée au recruteur', 'violet'],
+  entretien: ['Entretien prévu', 'vert'],
+  retenue: ['Retenue', 'vert'],
+  non_retenue: ['Non retenue', 'gris'],
+}
 const STATUT_EXT: Record<string, [string, string]> = {
-  enregistree: ['Enregistrée, à transmettre par Agence Elite', 'orange'],
+  enregistree: ['Reçue par Elite Emploi', 'orange'],
   transmise: ['Transmise à l’entreprise', 'vert'],
   a_realiser_externe: ['À faire sur le site d’origine', 'violet'],
 }
@@ -119,7 +127,8 @@ export function CandidaturesExternes() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge ton={STATUT_EXT[c.statut]?.[1]}>{STATUT_EXT[c.statut]?.[0] ?? c.statut}</Badge>
+              {c.statut === 'transmise' && <Badge ton="vert">Transmise à l’entreprise</Badge>}
+              {ETAPE_EXT[c.etape] ? <Badge ton={ETAPE_EXT[c.etape][1]}>{ETAPE_EXT[c.etape][0]}</Badge> : c.statut !== 'transmise' && <Badge ton={STATUT_EXT[c.statut]?.[1]}>{STATUT_EXT[c.statut]?.[0] ?? c.statut}</Badge>}
               {c.statut === 'a_realiser_externe' && (
                 <a href={c.url_origine} target="_blank" rel="noopener noreferrer nofollow" className="lien text-xs">
                   Ouvrir

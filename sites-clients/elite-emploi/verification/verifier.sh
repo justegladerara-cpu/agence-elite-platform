@@ -38,8 +38,11 @@ curl -s --max-time 20 'https://emploi.agence-elite.fr/api/offres-externes' > "$S
 # État du robot de veille (dernière collecte de chaque source active), lu dans /api/sante.
 echo "robot : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/sante | grep -o '"veille":.*' | cut -c1-600)" >> "$SORTIE/controles.txt"
 echo "offres repérées publiées : $(grep -o '"total":[0-9]*' "$SORTIE/offres-externes.json" | head -1 | cut -d: -f2)" >> "$SORTIE/controles.txt"
+echo "offres avec rubriques détaillées : $(grep -o '"details":{"[a-z]' "$SORTIE/offres-externes.json" | wc -l)" >> "$SORTIE/controles.txt"
+echo "offres « Postuler avec Elite Emploi » : $(grep -o '"mode_candidature":"elite"' "$SORTIE/offres-externes.json" | wc -l)" >> "$SORTIE/controles.txt"
+echo "entreprises au répertoire : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/repertoire | grep -o '"total":[0-9]*' | head -1 | cut -d: -f2)" >> "$SORTIE/controles.txt"
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
-for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt; do
+for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt /repertoire /api/repertoire /recruteur/demandes /api/recruteur/demandes /api/admin/demandes /admin/repertoire; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
 done
 echo "tests publics : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/catalogue-tests | grep -o '"id":' | wc -l)" >> "$SORTIE/controles.txt"

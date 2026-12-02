@@ -153,3 +153,43 @@ export function slugifier(t: string) {
     .replace(/^-|-$/g, '')
     .slice(0, 60)
 }
+
+// ---------- Sourcing : demandes de recrutement, répertoire des entreprises, retours ----------
+export const PRESTATIONS: Record<string, string> = {
+  recrutement: 'Recrutement (CDI, CDD)',
+  interim: 'Intérim, missions temporaires',
+  mise_a_disposition: 'Mise à disposition de personnel',
+  sourcing: 'Sourcing de profils',
+  preselection: 'Présélection de candidats',
+  evaluation: 'Évaluation de candidats',
+}
+export const URGENCES: Record<string, string> = { faible: 'Faible', normale: 'Normale', haute: 'Haute', critique: 'Critique' }
+export const STATUTS_DEMANDE: Record<string, string> = {
+  soumise: 'Soumise',
+  analysee: 'Analysée, à valider',
+  validee: 'Validée, recrutement lancé',
+  en_cours: 'Sourcing en cours',
+  presentee: 'Profils présentés',
+  pourvue: 'Pourvue',
+  suspendue: 'Suspendue',
+  annulee: 'Annulée',
+}
+export const HONORAIRES_STATUTS: Record<string, string> = { non_defini: 'Non défini', devis: 'Devis envoyé', accepte: 'Accepté', facture: 'Facturé', paye: 'Payé' }
+export const ETAPES_SOURCING: Record<string, string> = {
+  recue: 'Reçue',
+  etudiee: 'En étude',
+  preselectionnee: 'Présélectionnée',
+  presentee: 'Présentée au recruteur',
+  entretien: 'Entretien',
+  retenue: 'Retenue',
+  non_retenue: 'Non retenue',
+}
+export const DECISIONS_RETOUR: Record<string, string> = {
+  retenu: 'Profil retenu',
+  entretien: 'Entretien demandé',
+  informations: 'Informations demandées',
+  refuse: 'Profil non retenu',
+  recrute: 'Recruté',
+  commentaire: 'Commentaire',
+}
+export const RELATIONS_ENTREPRISE: Record<string, string> = { aucune: 'Aucune', prospect: 'À prospecter', contactee: 'Contactée', cliente: 'Cliente', partenaire: 'Partenaire' }
