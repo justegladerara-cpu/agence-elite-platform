@@ -699,7 +699,7 @@ export function Dossier() {
         ))}
         {!data.profils.length && <Vide titre="Dossier vide" />}
         <footer className="border-t border-slate-200 pt-3 text-[11px] leading-relaxed text-slate-500">
-          Dossier préparé par Agence Elite (GROUPE 7M SERVICES SARL) pour un usage de recrutement uniquement. Les candidats présentés ont accepté que leur profil soit proposé à des entreprises. Toute diffusion à des tiers est interdite. Le score Elite Match est une aide au tri et ne remplace pas l’évaluation du recruteur.
+          Dossier préparé par Agence Elite pour un usage de recrutement uniquement. Les candidats présentés ont accepté que leur profil soit proposé à des entreprises. Toute diffusion à des tiers est interdite. Le score Elite Match est une aide au tri et ne remplace pas l’évaluation du recruteur.
         </footer>
       </article>
       <Fenetre

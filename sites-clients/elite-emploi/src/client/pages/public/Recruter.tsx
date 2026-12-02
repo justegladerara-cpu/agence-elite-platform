@@ -77,7 +77,7 @@ export function Recruter() {
               ))}
             </ul>
             <p className="mt-5 text-sm text-slate-600">
-              Contact : <a className="lien" href="mailto:contact@agence-elite.fr">contact@agence-elite.fr</a> · +242 05 522 29 68
+              Contact : <a className="lien" href="mailto:recrutement@agence-elite.fr">recrutement@agence-elite.fr</a> · +242 05 522 29 68
             </p>
           </div>
         </div>

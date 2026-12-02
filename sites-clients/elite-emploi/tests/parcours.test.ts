@@ -16,12 +16,15 @@ const OFFRE = {
 }
 
 describe('Comptes et sécurité', () => {
-  it('données de départ : offre reprise, 17 tests publics, administrateur', async () => {
+  it('données de départ : offre reprise, offre de stage, 17 tests publics, administrateur', async () => {
     const env = nouvelEnv()
     const c = new Client(env)
     const offres = await c.ok('GET', '/api/offres')
-    expect(offres.total).toBe(1)
-    expect(offres.items[0].titre).toBe('Secrétaire de direction')
+    expect(offres.total).toBe(2)
+    expect(offres.items.map((o: any) => o.titre).sort()).toEqual(['Chargé(e) d’accueil (H/F) – Stage'.replace('’', "'"), 'Secrétaire de direction'])
+    const stage = await c.ok('GET', '/api/offres/charge-accueil-stage')
+    expect(stage.offre).toMatchObject({ contrat: 'stage', salaire_min: 50000, affiche: '/affiches/charge-accueil-a4.jpg' })
+    expect(stage.offre.description).toContain('recrutement@agence-elite.fr')
     const cat = await c.ok('GET', '/api/catalogue-tests')
     expect(cat).toHaveLength(17)
     expect(cat.every((t: any) => t.questions === 10)).toBe(true)
