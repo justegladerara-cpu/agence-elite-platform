@@ -204,7 +204,7 @@ describe('Veille emploi de bout en bout', () => {
     const env = nouvelEnv()
     const a = await admin(env)
     await a.ok('POST', '/api/admin/veille/sources/src-acpe/statut', { statut: 'suspendue' })
-    const { id } = await a.ok('POST', '/api/admin/veille/sources', { nom: 'Démo Agence', url: 'https://agence.demo.test/liste', methode: 'liens', config: { motif_liens: '^/details-offre-emplois/\\d+$', pages: 2, max: 50, analyse: 'fiche' }, conditions: 'Démo.', publication_auto: true })
+    const { id } = await a.ok('POST', '/api/admin/veille/sources', { nom: 'Démo Agence', url: 'https://agence.demo.test/liste', methode: 'liens', config: { motif_liens: '^/details-offre-emplois/\\d+$', pages: 2, max: 150, analyse: 'fiche' }, conditions: 'Démo.', publication_auto: true })
     await a.ok('POST', `/api/admin/veille/sources/${id}/statut`, { statut: 'active' })
     const r = await a.ok('POST', `/api/admin/veille/sources/${id}/collecter`)
     expect(r.nouvelles).toBe(3)
@@ -216,5 +216,9 @@ describe('Veille emploi de bout en bout', () => {
     appels.length = 0
     await a.ok('POST', `/api/admin/veille/sources/${id}/collecter`)
     expect(appels.filter((x) => x.startsWith('/details'))).toHaveLength(0)
+    // Plus de 100 annonces sur les pages de liste (limite D1 de 100 paramètres) : pas d'échec de la collecte.
+    pages['/liste'] += Array.from({ length: 110 }, (_, i) => ` <a href="/details-offre-emplois/${1000 + i}">x</a>`).join('')
+    const r3 = await a.ok('POST', `/api/admin/veille/sources/${id}/collecter`)
+    expect(r3.statut).not.toBe('echec')
   })
 })

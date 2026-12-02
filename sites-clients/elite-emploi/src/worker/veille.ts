@@ -377,7 +377,12 @@ async function extraire(env: Env, s: any, budget: { reste: number }, bilan: Bila
     }
     for (const l of liensCorrespondants(liste, s.url, motif, maxLiens)) if (!liens.includes(l) && liens.length < maxLiens) liens.push(l)
   }
-  const connues = new Set((await tous<{ url_origine: string }>(env, `SELECT url_origine FROM offres_externes WHERE url_origine IN (${liens.map(() => '?').join(',') || "''"})`, ...liens)).map((x) => x.url_origine))
+  // D1 limite le nombre de paramètres par requête (100) : on vérifie les adresses connues par paquets de 50.
+  const connues = new Set<string>()
+  for (let i = 0; i < liens.length; i += 50) {
+    const paquet = liens.slice(i, i + 50)
+    for (const x of await tous<{ url_origine: string }>(env, `SELECT url_origine FROM offres_externes WHERE url_origine IN (${paquet.map(() => '?').join(',')})`, ...paquet)) connues.add(x.url_origine)
+  }
   const res: OffreBrute[] = []
   for (const l of liens) {
     if (connues.has(l) && !conf.relire) {
