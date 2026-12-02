@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02T06:07:07.295Z",
+  "commit": "68c3d5bfde01800d0d0024733115d2b07ff94981",
+  "origine": "github-actions",
+  "node": "v22.23.5",
+  "jetonPresent": true,
+  "comptePresent": false,
+  "variablesRetirees": [],
+  "etat": "échec",
+  "etapes": [],
+  "ok": false,
+  "erreur": "Jeton ou compte Cloudflare absent"
+}
