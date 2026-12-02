@@ -492,7 +492,7 @@ export async function tachesPlanifiees(env: Env) {
   const t = maintenant()
   // 1. Expiration : date limite passée, ou annonce plus vue depuis 30 jours sur sa source.
   if ((await parametre(env, 'auto_expirer_offres')) !== 'false') {
-    const expirees = await tous<{ id: string }>(env, "SELECT id FROM offres_externes WHERE statut IN ('detectee','verification','validee','publiee') AND ((date_limite IS NOT NULL AND date_limite < date('now')) OR vue_le < strftime('%Y-%m-%dT%H:%M:%SZ', 'now','-30 days'))")
+    const expirees = await tous<{ id: string }>(env, "SELECT id FROM offres_externes WHERE statut IN ('detectee','verification','validee','publiee') AND ((date_limite IS NOT NULL AND date_limite < date('now')) OR (source_id != 'src-manuelle' AND vue_le < strftime('%Y-%m-%dT%H:%M:%SZ', 'now','-30 days')))")
     for (const e of expirees) {
       await exec(env, "UPDATE offres_externes SET statut = 'expiree', maj_le = ? WHERE id = ?", t, e.id)
       await exec(env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), e.id, 'expiree', null, 'Clôture automatique', t)

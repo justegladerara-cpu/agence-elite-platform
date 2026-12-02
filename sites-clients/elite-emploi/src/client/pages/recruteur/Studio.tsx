@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowDown, ArrowUp, BarChart3, CheckCircle2, Copy, Library, Plus, Trash2, XCircle } from 'lucide-react'
-import { TYPES_QUESTION } from '../../../commun/referentiels'
+import { DIFFICULTES, TYPES_QUESTION } from '../../../commun/referentiels'
 import { api, useDonnees } from '../../api'
 import { Badge, Bouton, BoutonAjout, Carte, Champ, EnTete, Entree, Erreur, Fenetre, LienBouton, Onglets, PageChargement, Selection, Stat, Vide, Zone, cx } from '../../composants/ui'
 import { dateCourte, dateHeure } from '../../format'
@@ -255,6 +255,19 @@ export function EditeurTest() {
           <Champ label="Consignes au candidat" className="sm:col-span-2">
             <Zone className="min-h-[72px]" value={t.consignes ?? ''} onChange={(e) => majT('consignes', e.target.value)} maxLength={2000} />
           </Champ>
+          <Champ label="Niveau du test">
+            <Selection value={t.niveau ?? ''} onChange={(e) => majT('niveau', e.target.value || null)}>
+              <option value="">Non précisé</option>
+              {Object.entries(DIFFICULTES).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </Selection>
+          </Champ>
+          <Champ label="Questions tirées par candidat" aide="Vide = toutes. Sinon chaque candidat reçoit un tirage différent dans la banque de questions.">
+            <Entree type="number" min={1} max={100} value={t.nb_questions ?? ''} onChange={(e) => majT('nb_questions', e.target.value ? Number(e.target.value) : null)} />
+          </Champ>
           <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2">
             <input type="checkbox" checked={Boolean(t.melanger)} onChange={(e) => majT('melanger', e.target.checked)} /> Mélanger l’ordre des questions et des réponses pour chaque candidat
           </label>
@@ -288,7 +301,7 @@ export function EditeurTest() {
                   value={q.type}
                   onChange={(e) => {
                     const type = e.target.value
-                    majQ(i, type === 'vrai_faux' ? { type, options: [{ id: 'v', texte: 'Vrai' }, { id: 'f', texte: 'Faux' }], bonnes: ['v'] } : type === 'texte' ? { type, options: [], bonnes: [] } : { type, options: q.options.length >= 2 && q.type !== 'vrai_faux' ? q.options : [nouvelleOption(), nouvelleOption(), nouvelleOption()], bonnes: type === 'choix_unique' ? q.bonnes.slice(0, 1) : q.bonnes })
+                    majQ(i, type === 'vrai_faux' ? { type, options: [{ id: 'v', texte: 'Vrai' }, { id: 'f', texte: 'Faux' }], bonnes: ['v'] } : type === 'texte' ? { type, options: [], bonnes: [] } : type === 'numerique' ? { type, options: [], bonnes: ['', '0'] } : { type, options: q.options.length >= 2 && q.type !== 'vrai_faux' ? q.options : [nouvelleOption(), nouvelleOption(), nouvelleOption()], bonnes: type === 'choix_unique' ? q.bonnes.slice(0, 1) : q.bonnes })
                   }}
                 >
                   {Object.entries(TYPES_QUESTION).map(([k, v]) => (
@@ -299,7 +312,27 @@ export function EditeurTest() {
                 </Selection>
                 <Entree type="number" min={1} max={20} value={q.points} onChange={(e) => majQ(i, { points: Number(e.target.value) })} aria-label="Points" title="Points" />
               </div>
-              {q.type === 'texte' ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Entree value={(q as any).competence ?? ''} onChange={(e) => majQ(i, { competence: e.target.value } as any)} placeholder="Compétence évaluée (ex. Excel, Sécurité)" maxLength={60} aria-label="Compétence évaluée" />
+                <Selection value={(q as any).difficulte ?? ''} onChange={(e) => majQ(i, { difficulte: e.target.value || null } as any)} aria-label="Difficulté">
+                  <option value="">Difficulté non précisée</option>
+                  {Object.entries(DIFFICULTES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </Selection>
+              </div>
+              {q.type === 'numerique' ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Champ label="Valeur attendue">
+                    <Entree inputMode="decimal" value={q.bonnes[0] ?? ''} onChange={(e) => majQ(i, { bonnes: [e.target.value, q.bonnes[1] ?? '0'] })} />
+                  </Champ>
+                  <Champ label="Tolérance (±)" aide="0 = valeur exacte">
+                    <Entree inputMode="decimal" value={q.bonnes[1] ?? '0'} onChange={(e) => majQ(i, { bonnes: [q.bonnes[0] ?? '', e.target.value] })} />
+                  </Champ>
+                </div>
+              ) : q.type === 'texte' ? (
                 <p className="text-xs text-slate-500">Le candidat rédige sa réponse. Vous la corrigez ensuite depuis les résultats du test.</p>
               ) : (
                 <div className="space-y-2">
@@ -454,6 +487,7 @@ export function CopiePassage() {
     }
   }
   const aCorriger = data.questions.filter((q: any) => q.type === 'texte')
+  const ANOMALIES: Record<string, string> = { sortie_onglet: 'sortie de la page du test', copier: 'copie de texte', coller: 'collage de texte', plein_ecran_quitte: 'sortie du plein écran' }
   return (
     <div className="space-y-6">
       <EnTete
@@ -473,13 +507,46 @@ export function CopiePassage() {
           ) : undefined
         }
       />
+      {data.parCompetence?.length > 0 && (
+        <Carte titre="Résultat par compétence">
+          <ul className="space-y-2 text-sm">
+            {data.parCompetence.map((c: any) => (
+              <li key={c.competence}>
+                <div className="flex justify-between">
+                  <span>{c.competence}</span>
+                  <span className="tabular-nums text-slate-600">{c.aCorriger ? 'à corriger' : `${c.pourcentage} %`} · {c.obtenu}/{c.max} pt</span>
+                </div>
+                <div className="mt-1 h-1.5 rounded bg-slate-100">
+                  <div className="h-1.5 rounded bg-marine-600" style={{ width: `${c.pourcentage}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Carte>
+      )}
+      {data.anomalies?.length > 0 && (
+        <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+          Surveillance : {data.anomalies.length} événement(s) pendant le test ({[...new Set(data.anomalies.map((a: any) => ANOMALIES[a.type] ?? a.type))].join(', ')}). À interpréter avec prudence : ce n’est pas une preuve de fraude.
+        </p>
+      )}
       {data.questions.map((q: any, i: number) => {
         const rep = q.reponse
         const choisies: string[] = Array.isArray(rep) ? rep : []
         return (
           <Carte key={q.id} titre={`Question ${i + 1}`} actions={<span className="text-xs text-slate-500">{q.obtenu === null ? `? / ${q.points}` : `${q.obtenu} / ${q.points}`} pt</span>}>
             <p className="whitespace-pre-line text-sm font-medium text-marine-900">{q.enonce}</p>
-            {q.type === 'texte' ? (
+            {q.type === 'numerique' ? (
+              <p className="mt-3 text-sm">
+                Réponse : <span className="font-medium">{rep || '—'}</span>
+                {q.bonnes.length > 0 && (
+                  <span className="text-slate-500">
+                    {' '}
+                    · attendu {q.bonnes[0]}
+                    {Number(q.bonnes[1]) ? ` ± ${q.bonnes[1]}` : ''}
+                  </span>
+                )}
+              </p>
+            ) : q.type === 'texte' ? (
               <div className="mt-3 space-y-3">
                 <div className="whitespace-pre-line rounded-md bg-slate-50 p-3 text-sm text-slate-700">{rep || <em className="text-slate-400">Pas de réponse</em>}</div>
                 {data.peutCorriger && (

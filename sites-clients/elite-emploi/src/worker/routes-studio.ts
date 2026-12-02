@@ -1,6 +1,6 @@
 // Elite Recruitment Studio : création des tests, passage chronométré par le candidat, correction et analyse.
 // Les bonnes réponses ne quittent jamais le serveur côté candidat ; la note est calculée ici.
-import { TYPES_QUESTION } from '../commun/referentiels'
+import { DIFFICULTES, TYPES_QUESTION } from '../commun/referentiels'
 import { evenement, exigerRecruteur, membresEntreprise, recalculerScoresCandidat } from './metier'
 import {
   choix,
@@ -52,13 +52,18 @@ function lireQuestions(liste: unknown) {
     const enonce = texte(q.enonce, `L'énoncé de la question ${i + 1}`, { requis: true, max: 2000 })!
     let options: { id: string; texte: string }[] = []
     let bonnes: string[] = []
-    if (type === 'vrai_faux') {
+    if (type === 'numerique') {
+      const v = Number(String(q.bonnes?.[0] ?? '').replace(',', '.'))
+      const tol = Math.abs(Number(String(q.bonnes?.[1] ?? '0').replace(',', '.')) || 0)
+      if (!Number.isFinite(v)) throw invalide(`Indiquez la valeur attendue (un nombre) de la question ${i + 1}.`)
+      bonnes = [String(v), String(tol)]
+    } else if (type === 'vrai_faux') {
       options = [
         { id: 'v', texte: 'Vrai' },
         { id: 'f', texte: 'Faux' },
       ]
       bonnes = [q.bonnes?.[0] === 'f' ? 'f' : 'v']
-    } else if (type !== 'texte') {
+    } else if (type !== 'texte' && type !== 'numerique') {
       if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 8) throw invalide(`La question ${i + 1} doit avoir entre 2 et 8 réponses.`)
       options = q.options.map((o: any, j: number) => ({ id: String(o?.id || `o${j}`).slice(0, 20), texte: texte(o?.texte, `Une réponse de la question ${i + 1}`, { requis: true, max: 500 })! }))
       const ids = new Set(options.map((o) => o.id))
@@ -67,7 +72,18 @@ function lireQuestions(liste: unknown) {
       if (!bonnes.length) throw invalide(`Indiquez la bonne réponse de la question ${i + 1}.`)
       if (type === 'choix_unique' && bonnes.length !== 1) throw invalide(`La question ${i + 1} n'accepte qu'une bonne réponse.`)
     }
-    return { type, enonce, options, bonnes, points: entier(q.points, 'Les points', { min: 1, max: 20 }) ?? 1, explication: texte(q.explication, "L'explication", { max: 1000 }) }
+    return {
+      // En base, une réponse chiffrée est une question « texte » au format « numerique » (corrigée automatiquement).
+      type: type === 'numerique' ? 'texte' : type,
+      format: type === 'numerique' ? 'numerique' : null,
+      enonce,
+      options,
+      bonnes,
+      points: entier(q.points, 'Les points', { min: 1, max: 20 }) ?? 1,
+      explication: texte(q.explication, "L'explication", { max: 1000 }),
+      competence: texte(q.competence, 'La compétence', { max: 60 }),
+      difficulte: q.difficulte ? choix(q.difficulte, 'La difficulté', DIFFICULTES) : null,
+    }
   })
 }
 
@@ -80,6 +96,14 @@ export function noter(questions: any[], reponses: Record<string, string[] | stri
   for (const q of questions) {
     max += q.points
     const r = reponses?.[q.id]
+    if (q.format === 'numerique') {
+      const [attendu, tol] = lireJson<string[]>(q.bonnes, []).map(Number)
+      const donne = Number(String(Array.isArray(r) ? r[0] : (r ?? '')).replace(/\s/g, '').replace(',', '.'))
+      const ok = r !== undefined && String(r).trim() !== '' && Number.isFinite(donne) && Math.abs(donne - attendu) <= (tol || 0) + 1e-9
+      if (ok) points += q.points
+      detail[q.id] = { obtenu: ok ? q.points : 0, max: q.points }
+      continue
+    }
     if (q.type === 'texte') {
       aCorriger = aCorriger || Boolean(r && String(r).trim())
       detail[q.id] = { obtenu: r && String(r).trim() ? null : 0, max: q.points }
@@ -95,7 +119,9 @@ export function noter(questions: any[], reponses: Record<string, string[] | stri
 }
 
 async function cloturer(c: Ctx, passage: any) {
-  const questions = await tous<any>(c.env, 'SELECT id, type, bonnes, points FROM questions WHERE test_id = ?', passage.test_id)
+  // Seules les questions tirées pour ce passage comptent (tirage aléatoire d'une partie de la banque).
+  const tirees = new Set(lireJson<{ q: string }[]>(passage.ordre, []).map((x) => x.q))
+  const questions = (await tous<any>(c.env, 'SELECT id, type, format, bonnes, points FROM questions WHERE test_id = ?', passage.test_id)).filter((q) => !tirees.size || tirees.has(q.id))
   const reponses = lireJson<Record<string, any>>(passage.reponses, {})
   const r = noter(questions, reponses)
   const test = await un<any>(c.env, 'SELECT titre, seuil, entreprise_id FROM tests WHERE id = ?', passage.test_id)
@@ -148,7 +174,7 @@ export const routesStudio: Route[] = [
       const { ent } = await exigerRecruteur(c)
       return tous(
         c.env,
-        `SELECT t.id, t.titre, t.categorie, t.duree_minutes, t.seuil, t.statut, t.public, t.maj_le, (t.entreprise_id = ?) AS proprietaire,
+        `SELECT t.id, t.titre, t.categorie, t.duree_minutes, t.seuil, t.statut, t.public, t.maj_le, t.niveau, t.nb_questions, (t.entreprise_id = ?) AS proprietaire,
                 (SELECT COUNT(*) FROM questions q WHERE q.test_id = t.id) AS questions,
                 (SELECT COUNT(*) FROM passages p JOIN assignations a ON a.passage_id = p.id JOIN candidatures ca ON ca.id = a.candidature_id JOIN offres o ON o.id = ca.offre_id
                   WHERE p.test_id = t.id AND o.entreprise_id = ?) AS passages
@@ -198,7 +224,7 @@ export const routesStudio: Route[] = [
       return {
         ...t,
         proprietaire,
-        questions: questions.map((q) => ({ ...q, options: lireJson(q.options, []), bonnes: proprietaire ? lireJson(q.bonnes, []) : [], explication: proprietaire ? q.explication : null })),
+        questions: questions.map((q) => ({ ...q, type: q.format === 'numerique' ? 'numerique' : q.type, options: lireJson(q.options, []), bonnes: proprietaire ? lireJson(q.bonnes, []) : [], explication: proprietaire ? q.explication : null })),
       }
     },
   ],
@@ -210,7 +236,7 @@ export const routesStudio: Route[] = [
       const b = await c.corps()
       const questions = b.questions !== undefined ? lireQuestions(b.questions) : null
       const req = [
-        c.env.DB.prepare('UPDATE tests SET titre = ?, categorie = ?, description = ?, consignes = ?, duree_minutes = ?, seuil = ?, melanger = ?, public = ?, maj_le = ? WHERE id = ?').bind(
+        c.env.DB.prepare('UPDATE tests SET titre = ?, categorie = ?, description = ?, consignes = ?, duree_minutes = ?, seuil = ?, melanger = ?, public = ?, niveau = ?, nb_questions = ?, maj_le = ? WHERE id = ?').bind(
           texte(b.titre, 'Le titre', { requis: true, max: 120, min: 3 }),
           texte(b.categorie, 'La catégorie', { max: 60 }),
           texte(b.description, 'La description', { max: 1000 }),
@@ -219,6 +245,8 @@ export const routesStudio: Route[] = [
           entier(b.seuil, 'Le seuil', { min: 0, max: 100 }) ?? 60,
           b.melanger === false ? 0 : 1,
           user.role === 'admin' ? (b.public ? 1 : 0) : t.public,
+          b.niveau ? choix(b.niveau, 'Le niveau', DIFFICULTES) : null,
+          b.nb_questions ? entier(b.nb_questions, 'Le nombre de questions tirées', { min: 1, max: 100 }) : null,
           maintenant(),
           t.id,
         ),
@@ -235,8 +263,8 @@ export const routesStudio: Route[] = [
           gardees.add(id)
           req.push(
             c.env.DB.prepare(
-              'INSERT INTO questions (id, test_id, ordre, type, enonce, options, bonnes, points, explication) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET ordre = excluded.ordre, type = excluded.type, enonce = excluded.enonce, options = excluded.options, bonnes = excluded.bonnes, points = excluded.points, explication = excluded.explication',
-            ).bind(id, t.id, i, q.type, q.enonce, JSON.stringify(q.options), JSON.stringify(q.bonnes), q.points, q.explication),
+              'INSERT INTO questions (id, test_id, ordre, type, enonce, options, bonnes, points, explication, format, competence, difficulte) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET ordre = excluded.ordre, type = excluded.type, enonce = excluded.enonce, options = excluded.options, bonnes = excluded.bonnes, points = excluded.points, explication = excluded.explication, format = excluded.format, competence = excluded.competence, difficulte = excluded.difficulte',
+            ).bind(id, t.id, i, q.type, q.enonce, JSON.stringify(q.options), JSON.stringify(q.bonnes), q.points, q.explication, q.format, q.competence, q.difficulte),
           )
         })
         for (const id of existantes) if (!gardees.has(id)) req.push(c.env.DB.prepare('DELETE FROM questions WHERE id = ?').bind(id))
@@ -272,12 +300,12 @@ export const routesStudio: Route[] = [
       const n = maintenant()
       const req = [
         c.env.DB.prepare(
-          `INSERT INTO tests (id, entreprise_id, auteur_id, titre, categorie, description, consignes, duree_minutes, seuil, statut, melanger, public, cree_le, maj_le)
-           SELECT ?, ?, ?, titre || ' (copie)', categorie, description, consignes, duree_minutes, seuil, 'brouillon', melanger, 0, ?, ? FROM tests WHERE id = ?`,
+          `INSERT INTO tests (id, entreprise_id, auteur_id, titre, categorie, description, consignes, duree_minutes, seuil, statut, melanger, public, niveau, nb_questions, cree_le, maj_le)
+           SELECT ?, ?, ?, titre || ' (copie)', categorie, description, consignes, duree_minutes, seuil, 'brouillon', melanger, 0, niveau, nb_questions, ?, ? FROM tests WHERE id = ?`,
         ).bind(id, ent.entreprise_id, user.id, n, n, t.id),
       ]
       const qs = await tous<any>(c.env, 'SELECT * FROM questions WHERE test_id = ?', t.id)
-      for (const q of qs) req.push(c.env.DB.prepare('INSERT INTO questions (id, test_id, ordre, type, enonce, options, bonnes, points, explication) VALUES (?,?,?,?,?,?,?,?,?)').bind(uid(), id, q.ordre, q.type, q.enonce, q.options, q.bonnes, q.points, q.explication))
+      for (const q of qs) req.push(c.env.DB.prepare('INSERT INTO questions (id, test_id, ordre, type, enonce, options, bonnes, points, explication, format, competence, difficulte) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').bind(uid(), id, q.ordre, q.type, q.enonce, q.options, q.bonnes, q.points, q.explication, q.format ?? null, q.competence ?? null, q.difficulte ?? null))
       await c.env.DB.batch(req)
       return { id }
     },
@@ -347,9 +375,13 @@ export const routesStudio: Route[] = [
         debut: p.debut,
         termine_le: p.termine_le,
         peutCorriger: proprietaire,
-        questions: questions.map((q) => ({
+        anomalies: lireJson(p.anomalies, []),
+        parCompetence: parCompetence(questions, detail),
+        questions: questions.filter((q) => detail[q.id]).map((q) => ({
           id: q.id,
-          type: q.type,
+          type: q.format === 'numerique' ? 'numerique' : q.type,
+          competence: q.competence,
+          difficulte: q.difficulte,
           enonce: q.enonce,
           points: q.points,
           options: lireJson(q.options, []),
@@ -445,7 +477,12 @@ export const routesStudio: Route[] = [
       }
       const questions = await tous<any>(c.env, 'SELECT id, options FROM questions WHERE test_id = ? ORDER BY ordre', t.id)
       if (!questions.length) throw invalide('Ce test ne contient pas encore de questions.')
-      const ordreQ = t.melanger ? melanger(questions) : questions
+      let ordreQ = t.melanger || (t.nb_questions && t.nb_questions < questions.length) ? melanger(questions) : questions
+      // Banque de questions : chaque candidat reçoit un tirage différent de nb_questions questions.
+      if (t.nb_questions && t.nb_questions < ordreQ.length) {
+        const gardees = new Set(ordreQ.slice(0, t.nb_questions).map((q) => q.id))
+        ordreQ = t.melanger ? ordreQ.slice(0, t.nb_questions) : questions.filter((q) => gardees.has(q.id))
+      }
       const ordre = ordreQ.map((q) => ({ q: q.id, o: (t.melanger ? melanger(lireJson<any[]>(q.options, [])) : lireJson<any[]>(q.options, [])).map((o) => o.id) }))
       const id = uid()
       const debut = new Date()
@@ -476,7 +513,7 @@ export const routesStudio: Route[] = [
         const r = await cloturer(c, p)
         return { id: p.id, test: t, statut: r.aCorriger ? 'a_corriger' : 'termine', pourcentage: r.pourcentage, reussi: r.reussi, expire: true }
       }
-      const qs = await tous<any>(c.env, 'SELECT id, type, enonce, options, points FROM questions WHERE test_id = ?', p.test_id)
+      const qs = await tous<any>(c.env, "SELECT id, CASE WHEN format = 'numerique' THEN 'numerique' ELSE type END AS type, enonce, options, points FROM questions WHERE test_id = ?", p.test_id)
       const parId = new Map(qs.map((q) => [q.id, q]))
       const ordre = lireJson<{ q: string; o: string[] }[]>(p.ordre, [])
       const questions = ordre
@@ -511,6 +548,20 @@ export const routesStudio: Route[] = [
   ],
   [
     'POST',
+    '/api/passages/:id/anomalie',
+    async (c) => {
+      // Événements de surveillance (sortie de l'onglet, copier-coller) : signalés au recruteur, jamais bloquants.
+      const { p } = await passageDuCandidat(c, c.params.id)
+      if (p.statut !== 'en_cours') return { ok: true }
+      const type = choix((await c.corps()).type, 'Le type', ['sortie_onglet', 'copier', 'coller', 'plein_ecran_quitte'] as const)
+      const liste = lireJson<{ type: string; le: string }[]>(p.anomalies, [])
+      if (liste.length < 100) liste.push({ type, le: maintenant() })
+      await exec(c.env, 'UPDATE passages SET anomalies = ? WHERE id = ?', JSON.stringify(liste), p.id)
+      return { ok: true }
+    },
+  ],
+  [
+    'POST',
     '/api/passages/:id/terminer',
     async (c) => {
       const { p } = await passageDuCandidat(c, c.params.id)
@@ -525,6 +576,22 @@ export const routesStudio: Route[] = [
     },
   ],
 ]
+
+// Rapport par compétence : points obtenus sur points possibles pour chaque compétence évaluée.
+export function parCompetence(questions: any[], detail: Record<string, { obtenu: number | null; max: number }>) {
+  const acc = new Map<string, { obtenu: number; max: number; aCorriger: boolean }>()
+  for (const q of questions) {
+    const d = detail[q.id]
+    if (!d) continue
+    const cle = q.competence || 'Général'
+    const a = acc.get(cle) ?? { obtenu: 0, max: 0, aCorriger: false }
+    a.max += d.max
+    a.obtenu += d.obtenu ?? 0
+    a.aCorriger ||= d.obtenu === null
+    acc.set(cle, a)
+  }
+  return [...acc.entries()].map(([competence, a]) => ({ competence, ...a, pourcentage: a.max ? Math.round((100 * a.obtenu) / a.max) : 0 }))
+}
 
 function nettoyerReponses(r: unknown) {
   const out: Record<string, string[] | string> = {}

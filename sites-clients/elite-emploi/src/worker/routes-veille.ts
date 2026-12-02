@@ -2,7 +2,7 @@
 import { classer, offreExterneMatch } from './match'
 import { Ctx, choix, entier, exec, exigerRole, introuvable, invalide, journaliser, lireJson, listeTextes, maintenant, notifier, texte, tous, uid, un } from './noyau'
 import type { Route } from './routeur'
-import { collecterSource } from './veille'
+import { collecterSource, empreinteOffre } from './veille'
 
 const METHODES = ['rss', 'jsonld', 'liens', 'api_reliefweb'] as const
 const STATUTS_SOURCE = ['active', 'suspendue', 'a_verifier'] as const
@@ -157,6 +157,34 @@ export const routesVeille: Route[] = [
         tous<any>(c.env, 'SELECT statut, COUNT(*) AS n FROM offres_externes WHERE doublon_de IS NULL GROUP BY statut'),
       ])
       return { items: items.map((o) => ({ ...publique(o), statut: o.statut, source_id: o.source_id, sources_vues: lireJson(o.sources_vues, []).length })), total: total?.n ?? 0, pages: Math.max(1, Math.ceil((total?.n ?? 0) / 30)), comptes: Object.fromEntries(comptes.map((x) => [x.statut, x.n])) }
+    },
+  ],
+  [
+    'POST',
+    '/api/admin/offres-externes',
+    async (c) => {
+      // Ajout à la main d'une annonce publique repérée par l'équipe (lien d'origine obligatoire, résumé court).
+      const u = exigerRole(c, 'admin')
+      const b = await c.corps()
+      const url = texte(b.url_origine, 'Le lien de l’annonce d’origine', { requis: true, max: 500 })!
+      if (!/^https?:\/\//.test(url)) throw invalide('Le lien doit commencer par http:// ou https://')
+      if (await un(c.env, 'SELECT 1 FROM offres_externes WHERE url_origine = ?', url)) throw invalide('Cette annonce est déjà enregistrée.')
+      const titre = texte(b.titre, 'Le poste', { requis: true, max: 200 })!
+      const id = uid()
+      const t = maintenant()
+      await exec(
+        c.env,
+        'INSERT INTO offres_externes (id, source_id, url_origine, empreinte, titre, entreprise, ville, pays, metier, resume, contrat, experience, formation, competences, date_limite, salaire, detectee_le, vue_le, maj_le, statut, mode_candidature, sources_vues) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        id, 'src-manuelle', url, await empreinteOffre({ titre, entreprise: b.entreprise, ville: b.ville }), titre,
+        texte(b.entreprise, 'L’entreprise', { max: 160 }), texte(b.ville, 'La ville', { max: 80 }), (texte(b.pays, 'Le pays', { max: 2 }) ?? 'CG').toUpperCase(),
+        texte(b.metier, 'Le métier', { max: 80 }), texte(b.resume, 'Le résumé', { max: 1200 }), texte(b.contrat, 'Le contrat', { max: 30 }),
+        texte(b.experience, 'L’expérience', { max: 120 }), texte(b.formation, 'La formation', { max: 160 }), JSON.stringify(listeTextes(b.competences, 'Les compétences', 20, 60)),
+        texte(b.date_limite, 'La date limite', { max: 10 }), texte(b.salaire, 'Le salaire', { max: 80 }), t, t, t, 'validee',
+        choix(b.mode_candidature, 'Le mode de candidature', ['externe', 'elite'] as const, 'externe'), JSON.stringify([url]),
+      )
+      await historique(c, id, 'ajoutee_manuellement')
+      await journaliser(c.env, u.id, 'offre_externe.ajoutee', 'offre_externe', id)
+      return { id }
     },
   ],
   [

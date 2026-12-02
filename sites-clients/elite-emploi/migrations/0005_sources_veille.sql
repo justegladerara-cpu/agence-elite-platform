@@ -17,3 +17,7 @@ INSERT OR IGNORE INTO sources_veille (id, nom, url, type, pays, secteurs, method
 ('src-goafrica', 'GoAfricaOnline — Emploi Congo', 'https://www.goafricaonline.com/cg/emploi', 'site_emploi', 'CG', '[]', 'liens',
  '{"motif_liens":"/cg/emploi/job-\\d+","max":15,"observation":"Le site répond par une page de contrôle anti-robot (code 403). Elite Emploi ne contourne pas ces protections : collecte impossible sans accord ou flux fourni par le site."}',
  24, 'suspendue', NULL, 0, '2026-12-02T00:00:00.000Z', '2026-12-02T00:00:00.000Z');
+
+-- Source technique des offres externes saisies à la main par l'équipe (jamais collectée par le robot).
+INSERT OR IGNORE INTO sources_veille (id, nom, url, type, pays, secteurs, methode, config, frequence_heures, statut, conditions, publication_auto, cree_le, maj_le) VALUES
+('src-manuelle', 'Saisie manuelle (équipe Agence Elite)', 'https://emploi.agence-elite.fr/', 'manuelle', 'CG', '[]', 'liens', '{"observation":"Offres ajoutées à la main par l’équipe, avec le lien de l’annonce d’origine."}', 24, 'suspendue', 'Saisie par l’équipe à partir d’annonces publiques, avec lien vers l’annonce d’origine.', 0, '2026-12-02T00:00:00.000Z', '2026-12-02T00:00:00.000Z');

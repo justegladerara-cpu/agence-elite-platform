@@ -10,6 +10,7 @@ const p = <T extends Record<string, any>>(f: () => Promise<T>, nom: keyof T) => 
 const Accueil = p(() => import('./pages/public/Accueil'), 'Accueil')
 const Offres = p(() => import('./pages/public/Offres'), 'Offres')
 const Offre = p(() => import('./pages/public/Offre'), 'Offre')
+const OffreExterne = p(() => import('./pages/public/OffreExterne'), 'OffreExterne')
 const Entreprises = p(() => import('./pages/public/Entreprises'), 'Entreprises')
 const Entreprise = p(() => import('./pages/public/Entreprises'), 'Entreprise')
 const Recruter = p(() => import('./pages/public/Recruter'), 'Recruter')
@@ -53,6 +54,11 @@ const EntreprisesAdmin = p(() => import('./pages/admin/Admin'), 'EntreprisesAdmi
 const OffresAdmin = p(() => import('./pages/admin/Admin'), 'OffresAdmin')
 const Journal = p(() => import('./pages/admin/Admin'), 'Journal')
 const Parametres = p(() => import('./pages/admin/Admin'), 'Parametres')
+const Veille = p(() => import('./pages/admin/Veille'), 'Veille')
+const TalentPool = p(() => import('./pages/admin/TalentPool'), 'TalentPool')
+const Match = p(() => import('./pages/admin/TalentPool'), 'Match')
+const Dossiers = p(() => import('./pages/admin/TalentPool'), 'Dossiers')
+const Dossier = p(() => import('./pages/admin/TalentPool'), 'Dossier')
 
 function Protege({ roles, children }: { roles: string[]; children: ReactNode }) {
   const { user, pret } = useSession()
@@ -93,6 +99,7 @@ export function App() {
           <Route index element={<Attente><Accueil /></Attente>} />
           <Route path="offres" element={<Attente><Offres /></Attente>} />
           <Route path="offres/:id" element={<Attente><Offre /></Attente>} />
+          <Route path="offres/externe/:id" element={<Attente><OffreExterne /></Attente>} />
           <Route path="entreprises" element={<Attente><Entreprises /></Attente>} />
           <Route path="entreprises/:slug" element={<Attente><Entreprise /></Attente>} />
           <Route path="recruter" element={<Attente><Recruter /></Attente>} />
@@ -146,6 +153,11 @@ export function App() {
           <Route path="utilisateurs" element={<Attente><Utilisateurs /></Attente>} />
           <Route path="entreprises" element={<Attente><EntreprisesAdmin /></Attente>} />
           <Route path="offres" element={<Attente><OffresAdmin /></Attente>} />
+          <Route path="veille" element={<Attente><Veille /></Attente>} />
+          <Route path="talents" element={<Attente><TalentPool /></Attente>} />
+          <Route path="match" element={<Attente><Match /></Attente>} />
+          <Route path="dossiers" element={<Attente><Dossiers /></Attente>} />
+          <Route path="dossiers/:id" element={<Attente><Dossier /></Attente>} />
           <Route path="journal" element={<Attente><Journal /></Attente>} />
           <Route path="parametres" element={<Attente><Parametres /></Attente>} />
           <Route path="notifications" element={<Attente><Notifications /></Attente>} />

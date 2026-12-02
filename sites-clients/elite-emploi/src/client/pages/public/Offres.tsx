@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { CONTRATS, METIERS, PAYS, TELETRAVAIL } from '../../../commun/referentiels'
 import { useDonnees } from '../../api'
 import { CarteOffre } from '../../composants/offres'
+import { CarteOffreExterne } from '../../composants/externes'
 import { Bouton, Erreur, Pagination, Selection, Squelette, Vide } from '../../composants/ui'
 
 export function Offres() {
@@ -14,11 +15,14 @@ export function Offres() {
     setQ(params.get('q') ?? '')
   }, [params])
   const { data, erreur, chargement, recharger } = useDonnees(`/api/offres?${params}`, [params.toString()])
+  const pe = new URLSearchParams(['q', 'ville', 'pays', 'contrat', 'metier'].filter((k) => params.get(k)).map((k) => [k, params.get(k)!]))
+  if (params.get('pe')) pe.set('page', params.get('pe')!)
+  const { data: externes } = useDonnees(params.get('teletravail') ? null : `/api/offres-externes?${pe}`, [pe.toString(), params.get('teletravail')])
   const maj = (cle: string, v: string) => {
     const p = new URLSearchParams(params)
     if (v) p.set(cle, v)
     else p.delete(cle)
-    if (cle !== 'page') p.delete('page')
+    if (cle !== 'page' && cle !== 'pe') (p.delete('page'), p.delete('pe'))
     setParams(p)
   }
   const soumettre = (e: FormEvent) => (e.preventDefault(), maj('q', q.trim()))
@@ -130,6 +134,20 @@ export function Offres() {
             )
           )}
           {data && <Pagination page={data.page} pages={data.pages} changer={(p) => maj('page', String(p))} />}
+          {externes?.items?.length > 0 && (
+            <section className="mt-10">
+              <h2 className="text-lg font-semibold text-marine-900">Offres repérées sur d’autres sites</h2>
+              <p className="mb-3 mt-1 text-sm text-slate-500">
+                {externes.total} offre{externes.total > 1 ? 's' : ''} publiée{externes.total > 1 ? 's' : ''} ailleurs, vérifiée{externes.total > 1 ? 's' : ''} par Agence Elite. La source et l’annonce d’origine sont indiquées sur chaque offre.
+              </p>
+              <div className="space-y-3">
+                {externes.items.map((o: any) => (
+                  <CarteOffreExterne key={o.id} o={o} />
+                ))}
+              </div>
+              <Pagination page={Number(params.get('pe') ?? 1)} pages={externes.pages} changer={(p) => maj('pe', String(p))} />
+            </section>
+          )}
         </div>
       </div>
     </div>

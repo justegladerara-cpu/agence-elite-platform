@@ -32,7 +32,7 @@ export const api = {
   post: <T = any>(c: string, b: unknown = {}) => appel<T>('POST', c, b),
   put: <T = any>(c: string, b: unknown = {}) => appel<T>('PUT', c, b),
   del: <T = any>(c: string) => appel<T>('DELETE', c),
-  fichier: <T = any>(nature: 'cv' | 'logo', f: File) => appel<T>('POST', `/api/fichiers?nature=${nature}`, f, { 'content-type': f.type || 'application/octet-stream', 'x-nom-fichier': encodeURIComponent(f.name) }),
+  fichier: <T = any>(nature: 'cv' | 'logo' | 'flyer', f: File) => appel<T>('POST', `/api/fichiers?nature=${nature}`, f, { 'content-type': f.type || 'application/octet-stream', 'x-nom-fichier': encodeURIComponent(f.name) }),
 }
 
 // Chargement d'une ressource avec état (chargement, erreur, rechargement).

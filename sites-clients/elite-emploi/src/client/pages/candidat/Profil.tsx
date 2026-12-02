@@ -5,6 +5,7 @@ import { api, useDonnees } from '../../api'
 import { Barre, Bouton, BoutonAjout, Carte, Champ, EnTete, Entree, Erreur, Etiquettes, PageChargement, Selection, Zone, Badge } from '../../composants/ui'
 import { dateCourte, taille } from '../../format'
 import { useSession } from '../../session'
+import { CarteTalentPool } from '../../composants/externes'
 
 interface Exp {
   poste: string
@@ -293,6 +294,7 @@ export function Profil() {
               </Bouton>
             </div>
           </Carte>
+          <CarteTalentPool />
           {data.tests.length > 0 && (
             <Carte titre="Mes résultats aux tests" pad={false}>
               <ul className="divide-y divide-slate-100">

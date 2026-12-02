@@ -39,7 +39,26 @@ export const routesAdmin: Route[] = [
         ),
         tous(c.env, 'SELECT j.action, j.cible_type, j.cree_le, u.nom FROM journal j LEFT JOIN utilisateurs u ON u.id = j.acteur_id ORDER BY j.cree_le DESC LIMIT 12'),
       ])
-      return { comptes, entreprises, offres, candidatures, passages, inscriptions, candParJour, aValider, journal }
+      const debutJour = new Date().toISOString().slice(0, 10)
+      const [externes, sources, collectes, talents, externesCand, dossiers, villes, secteurs, metiers, competences, tauxReponse] = await Promise.all([
+        tous(c.env, 'SELECT statut, COUNT(*) AS n FROM offres_externes WHERE doublon_de IS NULL GROUP BY statut'),
+        tous(c.env, 'SELECT statut, COUNT(*) AS n, SUM(nb_erreurs) AS erreurs FROM sources_veille GROUP BY statut'),
+        un<any>(c.env, "SELECT COUNT(*) AS n, SUM(CASE WHEN statut = 'echec' THEN 1 ELSE 0 END) AS echecs, SUM(nouvelles) AS nouvelles, SUM(doublons) AS doublons FROM collectes WHERE debut >= ?", depuis30),
+        un<any>(c.env, "SELECT COUNT(*) AS inscrits, SUM(pc.talent_pool) AS consentants, SUM(CASE WHEN pc.cv_fichier_id IS NOT NULL AND pc.titre IS NOT NULL AND pc.competences != '[]' THEN 1 ELSE 0 END) AS complets FROM utilisateurs u JOIN profils_candidats pc ON pc.utilisateur_id = u.id WHERE u.role = 'candidat' AND u.statut = 'actif'"),
+        tous(c.env, 'SELECT statut, COUNT(*) AS n FROM candidatures_externes GROUP BY statut'),
+        un<any>(c.env, "SELECT COUNT(*) AS n, SUM(CASE WHEN statut = 'transmis' THEN 1 ELSE 0 END) AS transmis, (SELECT COUNT(*) FROM presentations) AS presentations FROM dossiers"),
+        tous(c.env, "SELECT ville AS cle, COUNT(*) AS n FROM (SELECT ville FROM offres WHERE statut = 'publiee' UNION ALL SELECT ville FROM offres_externes WHERE statut = 'publiee' AND doublon_de IS NULL) WHERE ville IS NOT NULL GROUP BY ville ORDER BY n DESC LIMIT 8"),
+        tous(c.env, "SELECT secteur AS cle, COUNT(*) AS n FROM offres_externes WHERE statut = 'publiee' AND secteur IS NOT NULL AND doublon_de IS NULL GROUP BY secteur ORDER BY n DESC LIMIT 8"),
+        tous(c.env, "SELECT metier AS cle, COUNT(*) AS n FROM (SELECT metier FROM offres WHERE statut = 'publiee' UNION ALL SELECT metier FROM offres_externes WHERE statut = 'publiee' AND doublon_de IS NULL) WHERE metier IS NOT NULL GROUP BY metier ORDER BY n DESC LIMIT 8"),
+        tous(c.env, "SELECT value AS cle, COUNT(*) AS n FROM profils_candidats, json_each(profils_candidats.competences) GROUP BY lower(value) ORDER BY n DESC LIMIT 10"),
+        un<any>(c.env, "SELECT COUNT(*) AS n, SUM(CASE WHEN etape != 'nouvelle' THEN 1 ELSE 0 END) AS traitees FROM candidatures WHERE cree_le >= ?", depuis30),
+      ])
+      const aujourdHui = await un<any>(c.env, 'SELECT COUNT(*) AS n FROM offres_externes WHERE detectee_le >= ? AND doublon_de IS NULL', debutJour)
+      return {
+        comptes, entreprises, offres, candidatures, passages, inscriptions, candParJour, aValider, journal,
+        veille: { externes, sources, collectes, aujourdHui: aujourdHui?.n ?? 0, candidatures: externesCand },
+        talents, dossiers, villes, secteurs, metiers, competences, tauxReponse,
+      }
     },
   ],
 
@@ -243,7 +262,7 @@ export const routesAdmin: Route[] = [
     async (c) => {
       const admin = exigerRole(c, 'admin')
       const b = await c.corps()
-      const autorises = ['validation_offres', 'message_accueil', 'contact_email', 'contact_telephone']
+      const autorises = ['validation_offres', 'message_accueil', 'contact_email', 'contact_telephone', 'auto_notifier_admin_offre', 'auto_alerte_collecte', 'auto_expirer_offres', 'auto_suggerer_candidats', 'auto_rappel_profil', 'auto_offres_candidats']
       for (const [cle, v] of Object.entries(b)) {
         if (!autorises.includes(cle)) continue
         await exec(c.env, 'INSERT INTO parametres (cle, valeur) VALUES (?, ?) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur', cle, String(v ?? '').slice(0, 500))

@@ -1,3 +1,4 @@
+import { DIFFICULTES } from '../../../commun/referentiels'
 import { ClipboardCheck, Timer, Target } from 'lucide-react'
 import { useDonnees } from '../../api'
 import { LienBouton, Squelette } from '../../composants/ui'
@@ -41,6 +42,7 @@ export function CatalogueTests() {
                           <Timer className="h-3.5 w-3.5" /> {t.duree_minutes} min
                         </span>
                         <span>{t.questions} questions</span>
+                        {t.niveau && <span>· {DIFFICULTES[t.niveau] ?? t.niveau}</span>}
                         <span className="flex items-center gap-1">
                           <Target className="h-3.5 w-3.5" /> réussite à {t.seuil} %
                         </span>

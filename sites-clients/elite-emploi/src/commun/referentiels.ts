@@ -111,8 +111,11 @@ export const TYPES_QUESTION: Record<string, string> = {
   choix_unique: 'Choix unique',
   choix_multiple: 'Choix multiples',
   vrai_faux: 'Vrai ou faux',
+  numerique: 'Réponse chiffrée (corrigée automatiquement, avec tolérance)',
   texte: 'Réponse rédigée (corrigée à la main)',
 }
+
+export const DIFFICULTES: Record<string, string> = { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile', expert: 'Expert' }
 
 export const RECOMMANDATIONS: Record<string, string> = {
   fort_oui: 'Fortement recommandé',

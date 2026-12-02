@@ -16,14 +16,14 @@ const OFFRE = {
 }
 
 describe('Comptes et sécurité', () => {
-  it('données de départ : offre reprise, 13 tests publics, administrateur', async () => {
+  it('données de départ : offre reprise, 17 tests publics, administrateur', async () => {
     const env = nouvelEnv()
     const c = new Client(env)
     const offres = await c.ok('GET', '/api/offres')
     expect(offres.total).toBe(1)
     expect(offres.items[0].titre).toBe('Secrétaire de direction')
     const cat = await c.ok('GET', '/api/catalogue-tests')
-    expect(cat).toHaveLength(13)
+    expect(cat).toHaveLength(17)
     expect(cat.every((t: any) => t.questions === 10)).toBe(true)
   })
 

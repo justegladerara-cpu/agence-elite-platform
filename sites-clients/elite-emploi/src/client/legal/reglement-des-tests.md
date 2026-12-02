@@ -39,6 +39,13 @@ Chaque test est chronométré. Le temps restant est affiché pendant toute la du
 
 Un test commencé compte comme une tentative, même si vous ne le terminez pas.
 
+### Questions tirées au sort et surveillance
+
+Certains tests puisent leurs questions dans une banque : deux candidats ne reçoivent pas forcément les mêmes questions,
+mais le niveau et les compétences évaluées restent comparables. Pendant le test, les sorties de la page du test et les
+copier-coller sont enregistrés et signalés au recruteur. Ces signalements ne bloquent pas le test et ne constituent pas, à
+eux seuls, une preuve de fraude.
+
 ### La note
 
 La note est **calculée par le serveur** d'Elite Emploi, à partir des réponses enregistrées, et non par votre navigateur. Elle ne peut pas être modifiée, ni par vous, ni par une entreprise. Chaque question vaut 10 % de la note.

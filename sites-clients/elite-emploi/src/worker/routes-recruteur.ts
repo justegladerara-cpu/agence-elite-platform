@@ -263,7 +263,8 @@ export const routesRecruteur: Route[] = [
     '/api/recruteur/offres/:id',
     async (c) => {
       const { o } = await offreDeLEntreprise(c, c.params.id)
-      return { ...o, competences: lireJson(o.competences, []), tests_requis: lireJson(o.tests_requis, []) }
+      const e = await un<{ nom: string }>(c.env, 'SELECT nom FROM entreprises WHERE id = ?', o.entreprise_id)
+      return { ...o, entreprise_nom: e?.nom ?? null, competences: lireJson(o.competences, []), tests_requis: lireJson(o.tests_requis, []) }
     },
   ],
   [
