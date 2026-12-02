@@ -102,6 +102,9 @@ export default {
   },
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
+    // Lien court d'une offre (affiches, QR codes) : /o/EE-2026-0001 → fiche de l'offre.
+    const court = /^\/o\/([A-Za-z0-9-]{3,40})\/?$/.exec(url.pathname)
+    if (court) return Response.redirect(`${url.origin}/offres/${court[1].toUpperCase()}`, 302)
     const res = url.pathname.startsWith('/api/') ? await traiterApi(req, env) : env.ASSETS ? await env.ASSETS.fetch(req) : new Response('Introuvable', { status: 404 })
     const h = new Headers(res.headers)
     for (const [k, v] of Object.entries(SECURITE)) if (!h.has(k)) h.set(k, v)

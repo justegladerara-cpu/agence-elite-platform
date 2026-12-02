@@ -87,7 +87,8 @@ describe('Plateforme de sourcing', () => {
     expect((await autre.get(`/api/recruteur/demandes/${id}`)).statut).toBe(404)
     expect(await autre.ok('GET', '/api/recruteur/demandes')).toHaveLength(0)
 
-    await rec.ok('POST', `/api/recruteur/demandes/${id}/valider`)
+    const validee = await rec.ok('POST', `/api/recruteur/demandes/${id}/valider`)
+    expect(validee.numero_mission).toMatch(/^MR-\d{4}-\d{3}$/)
     expect((await rec.post(`/api/recruteur/demandes/${id}/valider`)).statut).toBe(400)
     await a.ok('PUT', `/api/admin/demandes/${id}`, { statut: 'en_cours', honoraires: 450000, honoraires_statut: 'devis', notes_internes: 'Démo note interne' })
     await a.ok('POST', `/api/admin/demandes/${id}/note`, { texte: 'Démo note cachée', visible: false })

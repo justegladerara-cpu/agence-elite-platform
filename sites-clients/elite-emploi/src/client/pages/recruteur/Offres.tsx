@@ -153,6 +153,7 @@ const VIDE = {
   ville: '',
   contrat: 'cdi',
   teletravail: 'non',
+  nb_postes: 1 as number | string,
   salaire_min: '',
   salaire_max: '',
   devise: 'XAF',
@@ -314,6 +315,10 @@ export function EditeurOffre() {
                 </Selection>
               </Champ>
             </div>
+          </Carte>
+          <Carte titre="Nombre de postes">
+            <Entree type="number" min={1} max={500} value={o.nb_postes ?? 1} onChange={(e) => maj('nb_postes', e.target.value)} aria-label="Nombre de postes" />
+            <p className="mt-2 text-xs text-slate-500">L’offre passe en « Pourvue » quand ce nombre de candidats est embauché.</p>
           </Carte>
           <Carte titre="Rémunération mensuelle">
             <div className="grid grid-cols-2 gap-3">

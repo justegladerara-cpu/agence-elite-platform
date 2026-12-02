@@ -123,6 +123,7 @@ export function CandidaturesExternes() {
                 {c.titre}
               </Link>
               <div className="text-xs text-slate-500">
+                {c.reference ? `N° ${c.reference} · ` : ''}
                 {c.entreprise || 'Entreprise non précisée'} · {dateCourte(c.cree_le)}
               </div>
             </div>

@@ -22,6 +22,7 @@ import {
   tous,
   uid,
   un,
+  prochainNumero,
 } from './noyau'
 import type { Route } from './routeur'
 
@@ -54,6 +55,7 @@ function lireOffre(b: any) {
     tests_requis: JSON.stringify(listeTextes(b.tests_requis, 'Les tests', 5, 60)),
     confidentielle: b.confidentielle ? 1 : 0,
     expire_le: texte(b.expire_le, "La date d'expiration", { max: 10 }),
+    nb_postes: b.nb_postes === undefined || b.nb_postes === '' ? null : entier(b.nb_postes, 'Le nombre de postes', { min: 1, max: 500 }),
   }
 }
 
@@ -227,8 +229,8 @@ export const routesRecruteur: Route[] = [
       await exec(
         c.env,
         `INSERT INTO offres (id, entreprise_id, auteur_id, titre, slug, metier, description, missions, profil, competences, pays, ville, contrat, teletravail,
-           salaire_min, salaire_max, devise, experience_min, niveau_etudes, tests_requis, confidentielle, statut, expire_le, cree_le, maj_le)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'brouillon',?,?,?)`,
+           salaire_min, salaire_max, devise, experience_min, niveau_etudes, tests_requis, confidentielle, statut, expire_le, cree_le, maj_le, reference, nb_postes)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'brouillon',?,?,?,?,?)`,
         id,
         ent.entreprise_id,
         user.id,
@@ -253,6 +255,8 @@ export const routesRecruteur: Route[] = [
         o.expire_le,
         t,
         t,
+        await prochainNumero(c.env, 'EE', 4),
+        o.nb_postes ?? 1,
       )
       await journaliser(c.env, user.id, 'offre.creee', 'offre', id)
       return { id }
@@ -277,7 +281,7 @@ export const routesRecruteur: Route[] = [
       await exec(
         c.env,
         `UPDATE offres SET titre = ?, metier = ?, description = ?, missions = ?, profil = ?, competences = ?, pays = ?, ville = ?, contrat = ?, teletravail = ?,
-           salaire_min = ?, salaire_max = ?, devise = ?, experience_min = ?, niveau_etudes = ?, tests_requis = ?, confidentielle = ?, expire_le = ?, maj_le = ? WHERE id = ?`,
+           salaire_min = ?, salaire_max = ?, devise = ?, experience_min = ?, niveau_etudes = ?, tests_requis = ?, confidentielle = ?, expire_le = ?, nb_postes = COALESCE(?, nb_postes), maj_le = ? WHERE id = ?`,
         o.titre,
         o.metier,
         o.description,
@@ -296,6 +300,7 @@ export const routesRecruteur: Route[] = [
         o.tests_requis,
         o.confidentielle,
         o.expire_le,
+        o.nb_postes,
         maintenant(),
         avant.id,
       )
@@ -335,14 +340,15 @@ export const routesRecruteur: Route[] = [
       await exec(
         c.env,
         `INSERT INTO offres (id, entreprise_id, auteur_id, titre, slug, metier, description, missions, profil, competences, pays, ville, contrat, teletravail, salaire_min,
-          salaire_max, devise, experience_min, niveau_etudes, tests_requis, confidentielle, statut, cree_le, maj_le)
+          salaire_max, devise, experience_min, niveau_etudes, tests_requis, confidentielle, statut, cree_le, maj_le, reference, nb_postes)
          SELECT ?, entreprise_id, ?, titre || ' (copie)', ?, metier, description, missions, profil, competences, pays, ville, contrat, teletravail, salaire_min, salaire_max,
-          devise, experience_min, niveau_etudes, tests_requis, confidentielle, 'brouillon', ?, ? FROM offres WHERE id = ?`,
+          devise, experience_min, niveau_etudes, tests_requis, confidentielle, 'brouillon', ?, ?, ?, nb_postes FROM offres WHERE id = ?`,
         id,
         user.id,
         `${o.slug}-copie-${id.slice(0, 4)}`,
         t,
         t,
+        await prochainNumero(c.env, 'EE', 4),
         o.id,
       )
       return { id }
@@ -363,7 +369,7 @@ export const routesRecruteur: Route[] = [
       if (q.get('q')) (where.push('(u.nom LIKE ? OR u.email LIKE ? OR pc.titre LIKE ?)'), p.push(`%${q.get('q')}%`, `%${q.get('q')}%`, `%${q.get('q')}%`))
       const rows = await tous(
         c.env,
-        `SELECT ca.id, ca.etape, ca.score, ca.cree_le, ca.maj_le, ca.offre_id, o.titre AS offre, u.id AS candidat_id, u.nom, pc.titre AS profil_titre, pc.ville, pc.pays,
+        `SELECT ca.id, ca.reference, ca.etape, ca.score, ca.cree_le, ca.maj_le, ca.offre_id, o.titre AS offre, u.id AS candidat_id, u.nom, pc.titre AS profil_titre, pc.ville, pc.pays,
                 pc.experience_annees,
                 (SELECT COUNT(*) FROM assignations a WHERE a.candidature_id = ca.id AND a.statut = 'a_faire') AS tests_en_attente,
                 (SELECT ROUND(AVG(p.pourcentage)) FROM assignations a JOIN passages p ON p.id = a.passage_id WHERE a.candidature_id = ca.id) AS resultat_tests,

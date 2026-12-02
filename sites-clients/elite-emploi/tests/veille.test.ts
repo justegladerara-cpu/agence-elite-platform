@@ -118,6 +118,7 @@ describe('Veille emploi de bout en bout', () => {
     expect((await c.ok('GET', '/api/candidat/tableau-de-bord')).recommandees.some((o: any) => o.externe && o.id === soudeur.id)).toBe(true)
     const p1 = await c.ok('POST', `/api/offres-externes/${soudeur.id}/postuler`)
     expect(p1.statut).toBe('a_realiser_externe')
+    expect(p1.reference ?? null).toBeNull() // pas de numéro : rien n'est transmis par Elite Emploi
 
     // Mode « via Elite Emploi » : CV exigé, puis transmission marquée seulement par l'équipe.
     const c2 = await candidat(env, 2)
@@ -127,6 +128,7 @@ describe('Veille emploi de bout en bout', () => {
     await c2.ok('PUT', '/api/candidat/profil', { titre: 'Soudeur', ville: 'Pointe-Noire', pays: 'CG', competences: ['Soudure', 'Sécurité'], experience_annees: 4 })
     const p2 = await c2.ok('POST', `/api/offres-externes/${soudeur.id}/postuler`)
     expect(p2.statut).toBe('enregistree')
+    expect(p2.reference).toMatch(/^CA-\d{4}-\d{5}$/)
     await a.ok('POST', `/api/admin/candidatures-externes/${p2.id}/transmise`)
     expect((await c2.ok('GET', '/api/candidat/candidatures-externes'))[0].statut).toBe('transmise')
 

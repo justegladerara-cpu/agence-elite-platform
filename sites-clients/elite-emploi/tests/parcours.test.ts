@@ -1,6 +1,6 @@
 // Parcours complets et règles de sécurité, sur une base en mémoire (données fictives « Démo »).
 import { describe, expect, it } from 'vitest'
-import { traiterApi } from '../src/worker/index'
+import worker, { traiterApi } from '../src/worker/index'
 import { noter } from '../src/worker/routes-studio'
 import { admin, candidat, Client, deposerCv, nouvelEnv, recruteur } from './outils'
 
@@ -25,6 +25,17 @@ describe('Comptes et sécurité', () => {
     const stage = await c.ok('GET', '/api/offres/charge-accueil-stage')
     expect(stage.offre).toMatchObject({ contrat: 'stage', salaire_min: 50000, affiche: '/affiches/charge-accueil-a4.jpg' })
     expect(stage.offre.description).toContain('recrutement@agence-elite.fr')
+    // Numérotation : référence EE-AAAA-NNNN, 2 postes, offre gérée par Agence Elite (badge « vérifiée »), état ouvert.
+    expect(stage.offre.reference).toMatch(/^EE-\d{4}-\d{4}$/)
+    expect(stage.offre).toMatchObject({ nb_postes: 2, offre_verifiee: true, etat_recrutement: 'ouverte' })
+    expect((await c.ok('GET', `/api/offres/${stage.offre.reference.toLowerCase()}`)).offre.id).toBe(stage.offre.id)
+    const court = await worker.fetch(new Request(`https://emploi.test/o/${stage.offre.reference.toLowerCase()}`), env as any)
+    expect(court.status).toBe(302)
+    expect(court.headers.get('location')).toBe(`https://emploi.test/offres/${stage.offre.reference}`)
+    // L'accueil compte toutes les offres en ligne.
+    const accueil = await c.ok('GET', '/api/accueil')
+    expect(accueil.chiffres.offres).toBe(accueil.chiffres.offres_elite + accueil.chiffres.offres_externes)
+    expect(accueil.chiffres.offres_elite).toBe(2)
     const cat = await c.ok('GET', '/api/catalogue-tests')
     expect(cat).toHaveLength(17)
     expect(cat.every((t: any) => t.questions === 10)).toBe(true)
@@ -102,8 +113,10 @@ describe('Parcours complet de recrutement', () => {
     expect((await cand.post(`/api/offres/${offreId}/postuler`, {})).statut).toBe(400) // pas de CV
     await deposerCv(cand)
     await cand.ok('PUT', '/api/candidat/profil', { titre: 'Technicien de maintenance', resume: 'Profil fictif.', pays: 'CG', ville: 'Pointe-Noire', competences: ['Électricité', 'Sécurité', 'Soudure'], experience_annees: 3, disponibilite: 'immediate' })
-    const { id: candId, testsAFaire } = await cand.ok('POST', `/api/offres/${offreId}/postuler`, { message: 'Bonjour, candidature de démonstration.' })
+    const { id: candId, testsAFaire, reference: numCand } = await cand.ok('POST', `/api/offres/${offreId}/postuler`, { message: 'Bonjour, candidature de démonstration.' })
     expect(testsAFaire).toBe(1)
+    expect(numCand).toMatch(/^CA-\d{4}-\d{5}$/)
+    expect((await cand.ok('GET', '/api/notifications')).some((n: any) => n.titre.includes(numCand))).toBe(true)
     expect((await cand.post(`/api/offres/${offreId}/postuler`, {})).statut).toBe(400) // doublon
 
     // Le test demandé est assigné automatiquement ; les bonnes réponses ne sont jamais envoyées.
@@ -157,6 +170,13 @@ describe('Parcours complet de recrutement', () => {
     expect(ev.moyenne).toBe(4.5)
     await rec.ok('POST', `/api/recruteur/candidatures/${candId}/etape`, { etape: 'embauche' })
     expect((await cand.ok('GET', '/api/candidat/candidatures'))[0].etape_libelle).toBe('Retenue')
+    expect((await cand.ok('GET', '/api/candidat/candidatures'))[0].reference).toBe(numCand)
+    // Le seul poste est pourvu : l'offre l'indique et refuse les nouvelles candidatures.
+    expect((await new Client(env).get(`/api/offres/${offreId}`)).data.offre.etat_recrutement).toBe('pourvue')
+    const autre = await candidat(env, 2)
+    await deposerCv(autre)
+    const refus = await autre.post(`/api/offres/${offreId}/postuler`, {})
+    expect(refus.statut).toBe(400)
 
     const tdb = await rec.ok('GET', '/api/recruteur/tableau-de-bord')
     expect(tdb.etapes.find((e: any) => e.etape === 'embauche').n).toBe(1)

@@ -63,7 +63,7 @@ export function DemandesAdmin() {
                         {d.titre}
                       </Link>
                       <div className="text-xs text-slate-500">
-                        {d.reference} · {PRESTATIONS[d.prestation]} · {d.nb_postes} poste(s) · {ilYa(d.cree_le)}
+                        {d.numero_mission ? `${d.numero_mission} · ` : ''}{d.reference} · {PRESTATIONS[d.prestation]} · {d.nb_postes} poste(s) · {ilYa(d.cree_le)}
                       </div>
                       {d.urgence !== 'normale' && (
                         <Badge className="mt-1" ton={d.urgence === 'critique' ? 'rouge' : d.urgence === 'haute' ? 'orange' : 'gris'}>
@@ -120,7 +120,7 @@ export function DemandeAdmin() {
     <div className="space-y-6">
       <EnTete
         titre={d.titre}
-        description={`${d.reference} · ${d.entreprise_nom} · ${PRESTATIONS[d.prestation]} · ${d.nb_postes} poste(s)${d.ville ? ` · ${d.ville}` : ''}`}
+        description={`${d.numero_mission ? `Mission ${d.numero_mission} · ` : ''}${d.reference} · ${d.entreprise_nom} · ${PRESTATIONS[d.prestation]} · ${d.nb_postes} poste(s)${d.ville ? ` · ${d.ville}` : ''}`}
         retour={{ to: '/admin/demandes', label: 'Missions' }}
         actions={
           <div className="flex flex-wrap gap-2">
