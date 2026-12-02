@@ -23,6 +23,8 @@ export interface OffreBrute {
   date_limite?: string | null
   salaire?: string | null
   teletravail?: string | null
+  /** Résumé rédigé par Elite Emploi à partir des champs de l'annonce (jamais le texte d'origine recopié). */
+  resume?: string | null
 }
 
 // ---------- Texte ----------
@@ -269,6 +271,41 @@ export function lireMeta(html: string, url: string): OffreBrute | null {
   return { url, titre: titre.slice(0, 200), description: meta('og:description') || meta('description') || corps.slice(0, 1500) || null, date_limite: detecterDateLimite(corps) }
 }
 
+// Fiche d'annonce structurée en « libellé : valeur » (cas de l'ACPE) : on relève les champs utiles et on rédige
+// notre propre résumé court ; le texte complet reste sur l'annonce d'origine, vers laquelle pointe toujours le lien.
+const LIBELLES_CONTRAT: Record<string, string> = { cdi: 'CDI', cdd: 'CDD', stage: 'Stage', alternance: 'Alternance', interim: 'Intérim', consultant: 'Mission de conseil', freelance: 'Mission indépendante' }
+function premiereLettre(t: string) {
+  const x = t.trim()
+  if (x && x === x.toUpperCase()) return x.charAt(0) + x.slice(1).toLowerCase()
+  return x.charAt(0).toUpperCase() + x.slice(1)
+}
+export function lireFiche(html: string, url: string, nomSource = 'le site d’origine'): OffreBrute | null {
+  const h1 = sansHtml(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1])
+  if (!h1) return null
+  const titre = premiereLettre(h1).slice(0, 200)
+  const apres = (libelle: string) => sansHtml(new RegExp(`${libelle}\\s*</[^>]+>\\s*(?:<[^>]+>\\s*)*([^<]{2,80})<`, 'i').exec(html)?.[1])
+  const debut = html.search(/offre-consultation__main|job-single|<main\b|<article\b/i)
+  const corps = sansHtml(debut >= 0 ? html.slice(debut, debut + 20_000) : html)
+  const champ = (libelle: string) => {
+    const v = new RegExp(`${libelle}\\s*:\\s*([^\\n]{2,90})`, 'i').exec(corps)?.[1]?.trim()
+    return v && !/^(si applicable|n\/?a|-)$/i.test(v) ? v.replace(/,?\s*si applicable$/i, '').trim() : null
+  }
+  const contratTexte = apres('Type de contrat') || champ('Type de contrat')
+  const limite = dateIso(apres('Date limite')) ?? detecterDateLimite(corps)
+  const entreprise = champ('Entreprise') || champ('Employeur') || champ('Structure')
+  const lieu = champ('Lieu') || champ('Localisation')
+  const ville = (lieu && detecterVille(lieu)) || (lieu ? premiereLettre(lieu.split(/[,(/]/)[0]).slice(0, 60) : null) || detecterVille(corps)
+  const salaire = champ('Rémunération') || champ('Salaire')
+  const contrat = detecterContrat(`${contratTexte ?? ''} ${titre}`)
+  const morceaux = [
+    `${titre}${contrat ? ` (${LIBELLES_CONTRAT[contrat] ?? contrat})` : contratTexte ? ` (${contratTexte})` : ''}${ville ? ` à ${ville}` : ' au Congo'}${entreprise ? `, pour ${entreprise}` : ''}.`,
+    salaire && /\d/.test(salaire) ? `Rémunération indiquée : ${salaire.replace(/\s+/g, ' ')}.` : '',
+    limite ? `Candidatures jusqu’au ${limite.split('-').reverse().join('/')}.` : '',
+    `Annonce publiée par ${nomSource} : consultez l’annonce d’origine pour le détail du poste et pour postuler.`,
+  ]
+  return { url, titre, entreprise: entreprise?.slice(0, 160) ?? null, ville, pays: 'CG', description: corps.slice(0, 4000), contrat: contratTexte, date_limite: limite, salaire: salaire?.slice(0, 80) ?? null, resume: morceaux.filter(Boolean).join(' ') }
+}
+
 export function liensCorrespondants(html: string, base: string, motif: string, max: number) {
   const r = new RegExp(motif)
   const vus = new Set<string>()
@@ -323,9 +360,23 @@ async function extraire(env: Env, s: any, budget: { reste: number }, bilan: Bila
   // « liens » : page de liste → liens d'annonces (motif configuré) → chaque annonce (données structurées sinon méta).
   const motif = conf.motif_liens
   if (!motif) throw new Error('Méthode « liens » : le motif des liens d’annonces n’est pas configuré.')
-  const liste = await recuperer(s.url, budget)
-  const liens = liensCorrespondants(liste, s.url, motif, Math.min(conf.max ?? 25, 40))
-  if (!liens.length) bilan.journal.push('Aucun lien d’annonce trouvé sur la page de liste (structure du site modifiée ?).')
+  // Pages de liste : la première, puis ?page=2… si la source est paginée (les annonces déjà connues ne coûtent rien).
+  const nbPages = Math.max(1, Math.min(Number(conf.pages) || 1, 15))
+  const maxLiens = Math.min(Number(conf.max) || 25, nbPages > 1 ? 200 : 40)
+  const liens: string[] = []
+  for (let p = 1; p <= nbPages && liens.length < maxLiens; p++) {
+    const u = new URL(s.url)
+    if (p > 1) u.searchParams.set(conf.parametre_page || 'page', String(p))
+    let liste: string
+    try {
+      liste = await recuperer(u.toString(), budget)
+    } catch (e) {
+      if (p === 1) throw e
+      bilan.journal.push(`Page ${p} : ${(e as Error).message}`)
+      break
+    }
+    for (const l of liensCorrespondants(liste, s.url, motif, maxLiens)) if (!liens.includes(l) && liens.length < maxLiens) liens.push(l)
+  }
   const connues = new Set((await tous<{ url_origine: string }>(env, `SELECT url_origine FROM offres_externes WHERE url_origine IN (${liens.map(() => '?').join(',') || "''"})`, ...liens)).map((x) => x.url_origine))
   const res: OffreBrute[] = []
   for (const l of liens) {
@@ -339,8 +390,8 @@ async function extraire(env: Env, s: any, budget: { reste: number }, bilan: Bila
     }
     try {
       const html = await recuperer(l, budget)
-      const ld = lireJsonLd(html, l)
-      const o = ld[0] ?? lireMeta(html, l)
+      const ld = conf.analyse === 'fiche' ? [] : lireJsonLd(html, l)
+      const o = conf.analyse === 'fiche' ? lireFiche(html, l, conf.nom_court || s.nom) : (ld[0] ?? lireMeta(html, l))
       if (o) res.push({ ...o, url: l })
     } catch (e: any) {
       bilan.erreurs++
@@ -381,8 +432,10 @@ export async function enregistrerOffre(env: Env, s: any, o: OffreBrute, bilan: B
     return
   }
   const competences = (lireJson<string[]>((env as any).__competences ?? '[]', [])).filter((c) => new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(texteComplet)).slice(0, 12)
-  const statut = s.publication_auto ? 'publiee' : 'detectee'
   const limite = o.date_limite ?? detecterDateLimite(texteComplet)
+  // Une annonce déjà échue est gardée pour mémoire (le robot ne la relit pas) mais n'est jamais publiée.
+  const echue = !!limite && limite < new Date().toISOString().slice(0, 10)
+  const statut = echue ? 'expiree' : s.publication_auto ? 'publiee' : 'detectee'
   const id = uid()
   await exec(
     env,
@@ -398,7 +451,7 @@ export async function enregistrerOffre(env: Env, s: any, o: OffreBrute, bilan: B
     pays,
     o.secteur?.slice(0, 120) ?? null,
     detecterMetier(texteComplet),
-    resumer(o.description),
+    o.resume?.slice(0, 600) || resumer(o.description),
     detecterContrat(`${o.contrat ?? ''} ${o.titre}`) ?? (o.contrat ? null : detecterContrat(texteComplet)),
     o.experience?.slice(0, 120) ?? null,
     o.formation?.slice(0, 160) ?? null,
@@ -414,7 +467,7 @@ export async function enregistrerOffre(env: Env, s: any, o: OffreBrute, bilan: B
     'externe',
     JSON.stringify([o.url]),
   )
-  await exec(env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), id, statut === 'publiee' ? 'detectee_publiee' : 'detectee', null, s.nom, t)
+  await exec(env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), id, statut === 'publiee' ? 'detectee_publiee' : statut === 'expiree' ? 'detectee_echue' : 'detectee', null, s.nom, t)
   bilan.nouvelles++
 }
 

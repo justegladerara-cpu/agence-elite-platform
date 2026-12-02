@@ -28,19 +28,13 @@ for u in https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-
   echo "== $u" >> "$SORTIE/diagnostic.txt"
   curl -sS --max-time 20 -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 3000 >> "$SORTIE/diagnostic.txt"
 done
-# Étude des sources de veille : liens d'annonces des pages de liste et structure d'une annonce (extraits courts).
+# Sources de veille : code de réponse des pages de liste (aucune annonce n'est lue ici).
 UA='EliteEmploiVeille/1.0 (+https://emploi.agence-elite.fr/legal/veille)'
-for u in https://www.acpe.cg/offres-emplois "https://www.acpe.cg/offres-emplois?page=2" https://www.emploi.cg/recherche-jobs-congo-brazzaville https://www.emploi.cg/robots.txt; do
-  echo "== $u" >> "$SORTIE/sources.txt"
-  page=$(curl -gsSL --max-time 25 -A "$UA" -w '\n[code %{http_code}]' "$u" 2>&1)
-  echo "$page" | tail -1 >> "$SORTIE/sources.txt"
-  echo "$page" | grep -o 'href="[^"]*"' | sort | uniq -c | sort -rn | head -80 >> "$SORTIE/sources.txt"
+for u in https://www.acpe.cg/offres-emplois https://www.emploi.cg/recherche-jobs-congo-brazzaville; do
+  echo "$u $(curl -gsSL -o /dev/null -w '%{http_code}' --max-time 25 -A "$UA" "$u")" >> "$SORTIE/sources.txt"
 done
-for u in $(curl -gsSL --max-time 25 -A "$UA" https://www.acpe.cg/offres-emplois | grep -o 'href="[^"]*details-offre[^"]*"' | head -2 | sed 's/href="//;s/"$//') \
-  $(curl -gsSL --max-time 25 -A "$UA" https://www.emploi.cg/recherche-jobs-congo-brazzaville | grep -o 'href="/offre-emploi-congo-brazzaville/[^"]*"' | head -1 | sed 's|href="|https://www.emploi.cg|;s/"$//'); do
-  echo "== ANNONCE $u" >> "$SORTIE/sources.txt"
-  curl -gsSL --max-time 25 -A "$UA" "$u" 2>&1 | grep -v '^\s*$' | grep -iE 'ld\+json|JobPosting|<h1|<h2|<title|og:|date|lieu|contrat|limite|entreprise|class="(offre|job|detail)' | head -60 | cut -c1-400 >> "$SORTIE/sources.txt"
-done
+# Offres repérées publiées en ligne : total et dernières annonces.
+curl -s --max-time 20 'https://emploi.agence-elite.fr/api/offres-externes' > "$SORTIE/offres-externes.json" || true
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
 for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
