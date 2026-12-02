@@ -188,4 +188,4 @@ Les présentes CGU sont soumises au droit de la République du Congo. En cas de 
 Agence Elite, Elite Emploi
 10 avenue Stéphane Tchitchelle, Centre-ville, BP 761, Pointe-Noire, République du Congo
 E-mail : contact@agence-elite.fr
-Téléphones : +242 05 522 29 68 (également WhatsApp) et +242 06 808 38 09
+Téléphone et WhatsApp : +242 05 522 29 68
