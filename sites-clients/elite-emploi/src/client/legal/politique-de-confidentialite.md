@@ -18,7 +18,7 @@ Elle s'applique aux candidats, aux entreprises qui recrutent et à leurs représ
 Agence Elite, enseigne commerciale exploitée par {{AE_SOCIETE}}, {{AE_FORME}}, RCCM {{AE_RCCM}}, NIU {{AE_NIU}}
 10 avenue Stéphane Tchitchelle, Centre-ville, BP 761, Pointe-Noire, République du Congo
 E-mail : contact@agence-elite.fr
-Téléphones : +242 05 522 29 68 et +242 06 808 38 09
+Téléphone et WhatsApp : +242 05 522 29 68
 Représentée par {{AE_REPRESENTANT}}, {{AE_FONCTION}}.
 
 Lorsqu'une entreprise reçoit un profil transmis par Agence Elite, elle devient à son tour responsable du traitement des données qu'elle a reçues, pour son propre recrutement (voir section 6).
@@ -210,5 +210,4 @@ Nous pouvons modifier la présente politique pour tenir compte de l'évolution d
 Agence Elite, Elite Emploi
 E-mail : contact@agence-elite.fr
 Téléphone ou WhatsApp : +242 05 522 29 68
-Téléphone : +242 06 808 38 09
 Courrier : 10 avenue Stéphane Tchitchelle, Centre-ville, BP 761, Pointe-Noire, République du Congo
