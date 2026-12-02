@@ -28,6 +28,12 @@ for u in https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-
   echo "== $u" >> "$SORTIE/diagnostic.txt"
   curl -sS --max-time 20 -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 3000 >> "$SORTIE/diagnostic.txt"
 done
+# Étude des sources de veille (robots.txt et structure des pages publiques, extraits courts).
+for u in https://www.acpe.cg/robots.txt https://www.acpe.cg/offres-emplois https://www.goafricaonline.com/robots.txt https://www.goafricaonline.com/cg/emploi \
+  "https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2" https://www.emploi.cg/robots.txt https://www.emploi-congo.com/robots.txt; do
+  echo "== $u" >> "$SORTIE/sources.txt"
+  curl -sSL --max-time 25 -A 'EliteEmploiVeille/1.0 (+https://emploi.agence-elite.fr/legal/veille)' -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 20000 >> "$SORTIE/sources.txt"
+done
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
 for chemin in / /offres /api/offres /api/catalogue-tests /connexion /espace /robots.txt; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
