@@ -200,6 +200,10 @@ describe('Veille emploi de bout en bout', () => {
     expect(o).toMatchObject({ titre: 'Assistant chef de service tresorerie', ville: 'Brazzaville', entreprise: 'Démo Banque', date_limite: '2099-12-31', salaire: '150000 FCFA' })
     expect(o.resume).toContain('(CDD) à Brazzaville, pour Démo Banque')
     expect(o.resume).not.toContain('Texte complet')
+    const modele = lireFiche(fiche('Technicien NOC', '[Ville]', '15/12/2099', '[Nom de l’entreprise]'), 'https://x.test/details-offre-emplois/13')!
+    expect(modele.ville).toBeNull()
+    expect(modele.entreprise).toBeNull()
+    expect(modele.resume).toContain('au Congo')
 
     const env = nouvelEnv()
     const a = await admin(env)

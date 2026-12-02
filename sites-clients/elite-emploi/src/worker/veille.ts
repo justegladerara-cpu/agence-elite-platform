@@ -288,7 +288,8 @@ export function lireFiche(html: string, url: string, nomSource = 'le site d’or
   const corps = sansHtml(debut >= 0 ? html.slice(debut, debut + 20_000) : html)
   const champ = (libelle: string) => {
     const v = new RegExp(`${libelle}\\s*:\\s*([^\\n]{2,90})`, 'i').exec(corps)?.[1]?.trim()
-    return v && !/^(si applicable|n\/?a|-)$/i.test(v) ? v.replace(/,?\s*si applicable$/i, '').trim() : null
+    // Les champs laissés au modèle de l'annonce (« [Ville] », « [Nom de l'entreprise] »…) sont ignorés.
+    return v && !/^(si applicable|n\/?a|-)$/i.test(v) && !/^\[[^\]]*\]?$/.test(v) && !/^\[/.test(v) ? v.replace(/,?\s*si applicable$/i, '').trim() : null
   }
   const contratTexte = apres('Type de contrat') || champ('Type de contrat')
   const limite = dateIso(apres('Date limite')) ?? detecterDateLimite(corps)
