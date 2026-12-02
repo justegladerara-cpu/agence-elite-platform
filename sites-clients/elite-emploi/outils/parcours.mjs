@@ -287,6 +287,54 @@ try {
     if (csrf !== 403) throw new Error(`Protection CSRF absente : ${csrf}`)
   })
 
+  await etape('Veille : ajout d’une offre externe, flyer et publication', async () => {
+    await admin.goto(`${URL}/admin/veille`)
+    await admin.getByRole('button', { name: 'Ajouter une offre' }).click()
+    await champ(admin, 'Lien de l’annonce d’origine').fill('https://exemple.test/demo/annonce-42')
+    await champ(admin, 'Poste').fill('Démo Soudeur tuyauteur')
+    await champ(admin, 'Entreprise').fill('Démo Offshore Services')
+    await champ(admin, 'Ville').fill('Pointe-Noire')
+    await admin.getByRole('button', { name: 'Ajouter', exact: true }).click()
+    await admin.getByRole('button', { name: 'Flyer et réseaux' }).click()
+    await admin.waitForFunction(() => {
+      const c = document.querySelector('canvas')
+      return c && c.width === 1080 && c.height === 1080
+    })
+    await admin.getByRole('button', { name: 'Enregistrer avec l’offre' }).click()
+    await admin.getByText(/Flyer enregistré/).waitFor()
+    await capture(admin, '13-flyer')
+    await admin.getByRole('button', { name: 'Fiche' }).click()
+    await admin.getByRole('button', { name: 'Publier sur Elite Emploi' }).click()
+    await admin.getByText(/Offre : publiée/).waitFor()
+  })
+
+  await etape('Candidat : offre externe, site d’origine et accord Talent Pool', async () => {
+    await cand.goto(`${URL}/offres?q=Soudeur`)
+    await cand.getByText('Offres repérées sur d’autres sites').waitFor()
+    await cand.getByRole('link', { name: /Démo Soudeur tuyauteur/ }).click()
+    await cand.getByText('Offre externe').first().waitFor()
+    await cand.getByRole('link', { name: 'Voir l’annonce d’origine' }).waitFor()
+    await cand.goto(`${URL}/espace/profil`)
+    const accord = cand.getByRole('checkbox', { name: /J'accepte qu'Elite Emploi utilise mon profil/ })
+    if (await accord.isChecked()) throw new Error('L’accord Talent Pool ne doit pas être coché par défaut')
+    await accord.check()
+    await cand.getByText('Accord enregistré.').waitFor()
+  })
+
+  await etape('Administration : Talent Pool, Elite Match et dossier anonyme', async () => {
+    await admin.goto(`${URL}/admin/talents`)
+    await admin.getByText('Démo Candidat Mavoungou').first().waitFor()
+    await admin.goto(`${URL}/admin/match`)
+    await champ(admin, 'Offre').selectOption({ label: 'Démo Soudeur tuyauteur · Démo Offshore Services' })
+    await admin.getByText('/100').first().waitFor()
+    await admin.getByRole('checkbox').first().check()
+    await admin.getByRole('button', { name: /Créer un dossier/ }).click()
+    await admin.getByRole('button', { name: 'Créer le dossier' }).click()
+    await admin.getByText('Candidat C-01').waitFor()
+    if (await admin.getByText('Démo Candidat Mavoungou').count()) throw new Error('Le dossier anonyme affiche le nom du candidat')
+    await capture(admin, '14-dossier')
+  })
+
   await etape('Mobile : accueil et offre lisibles sur téléphone', async () => {
     const mobile = await nouvellePage('mobile', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
     await mobile.goto(offreUrl)

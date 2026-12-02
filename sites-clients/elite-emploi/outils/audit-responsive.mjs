@@ -58,13 +58,19 @@ const comptes = {
   admin: (await api('/api/auth/connexion', { email: 'direction@agence-elite.fr', motDePasse: MDP_ADMIN })).cookie,
 }
 const offres = (await api('/api/offres')).data
-const offre = (offres?.offres ?? offres?.elements ?? offres ?? [])[0]
+const offre = (offres?.items ?? [])[0]
+// Données de démonstration pour les écrans de veille, Talent Pool et dossiers (fictives, préfixe « Démo »).
+const ext = (await api('/api/admin/offres-externes', { url_origine: 'https://exemple.test/demo/offre-1', titre: 'Démo Technicien de maintenance industrielle', entreprise: 'Démo Industrie Congo', ville: 'Pointe-Noire', pays: 'CG', contrat: 'CDI', resume: 'Démo : maintenance préventive et corrective des équipements de production, lecture de plans, respect des règles HSE.', competences: ['Maintenance', 'Électricité', 'HSE'], date_limite: '2027-01-31', mode_candidature: 'elite' }, comptes.admin)).data
+if (ext?.id) await api(`/api/admin/offres-externes/${ext.id}/statut`, { statut: 'publiee' }, comptes.admin)
+await api('/api/candidat/consentement', { accorde: true }, comptes.candidat)
+const talents = (await api('/api/admin/talents', undefined, comptes.admin)).data
+const dossier = talents?.items?.[0] ? (await api('/api/admin/dossiers', { titre: 'Démo dossier', candidats: [talents.items[0].id], offre_externe_id: ext?.id }, comptes.admin)).data : null
 
 const PAGES = {
-  visiteur: ['/', '/offres', offre ? `/offres/${offre.id}` : null, '/entreprises', '/recruter', '/tests', '/connexion', '/inscription', '/inscription?type=recruteur', '/legal/cgu', '/page-inexistante'],
+  visiteur: ['/', '/offres', offre ? `/offres/${offre.id}` : null, '/entreprises', '/recruter', '/tests', '/connexion', '/inscription', '/inscription?type=recruteur', '/legal/cgu', '/legal/veille', ext?.id ? `/offres/externe/${ext.id}` : null, '/page-inexistante'],
   candidat: ['/espace', '/espace/profil', '/espace/candidatures', '/espace/tests', '/espace/entretiens', '/espace/messages', '/espace/favoris', '/espace/alertes', '/espace/notifications', '/espace/compte'],
   recruteur: ['/recruteur', '/recruteur/offres', '/recruteur/offres/nouvelle', '/recruteur/candidatures', '/recruteur/entretiens', '/recruteur/studio', '/recruteur/talents', '/recruteur/entreprise', '/recruteur/messages', '/recruteur/compte'],
-  admin: ['/admin', '/admin/utilisateurs', '/admin/entreprises', '/admin/offres', '/admin/journal', '/admin/parametres', ...(process.env.PAGES_ADMIN ?? '').split(',').filter(Boolean)],
+  admin: ['/admin', '/admin/utilisateurs', '/admin/entreprises', '/admin/offres', '/admin/journal', '/admin/parametres', '/admin/veille', '/admin/veille?onglet=sources', '/admin/veille?onglet=collectes', '/admin/veille?onglet=candidatures', '/admin/talents', ext?.id ? `/admin/match?externe=${ext.id}` : '/admin/match', '/admin/dossiers', dossier?.id ? `/admin/dossiers/${dossier.id}` : null, ...(process.env.PAGES_ADMIN ?? '').split(',').filter(Boolean)],
 }
 
 const navigateur = await chromium.launch()

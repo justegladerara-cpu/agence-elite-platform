@@ -188,10 +188,10 @@ export async function dessinerFlyer(canvas: HTMLCanvasElement, o: OffreSupport, 
     yb += 50 * u
     ctx.fillText(`Date limite : ${dateCourte(o.date_limite)}`, m, yb)
   }
-  if (o.externe && o.source_nom) {
+  if (o.externe) {
     yb += 44 * u
     ctx.font = `400 ${24 * u}px ${POLICE}`
-    for (const t of lignes(ctx, `Offre repérée sur ${o.source_nom}`, xQr - m - 30 * u, 2)) {
+    for (const t of lignes(ctx, o.source_nom ? `Offre repérée sur ${o.source_nom}` : 'Offre externe : l’annonce d’origine fait foi', xQr - m - 30 * u, 2)) {
       ctx.fillText(t, m, yb)
       yb += 32 * u
     }
@@ -204,7 +204,7 @@ export function textesReseaux(o: OffreSupport) {
   const comp = (o.competences ?? []).slice(0, 5)
   const tete = `${o.titre}${o.entreprise ? ` chez ${o.entreprise}` : ''}${lieu ? ` à ${lieu}` : ''}`
   const date = o.date_limite ? `Date limite : ${dateCourte(o.date_limite)}.` : ''
-  const source = o.externe && o.source_nom ? `Offre repérée sur ${o.source_nom}, vérifiée par Agence Elite.` : ''
+  const source = o.externe ? (o.source_nom ? `Offre repérée sur ${o.source_nom}, vérifiée par Agence Elite.` : 'Offre externe vérifiée par Agence Elite. L’annonce d’origine fait foi.') : ''
   const resume = o.resume ? o.resume.slice(0, 280).replace(/\s+\S*$/, '') + (o.resume.length > 280 ? '…' : '') : ''
   return {
     facebook: [`📢 Offre d’emploi : ${tete}`, o.contrat ? `Contrat : ${o.contrat}.` : '', resume, comp.length ? `Profil recherché : ${comp.join(', ')}.` : '', date, `👉 Postulez sur Elite Emploi : ${lien}`, source].filter(Boolean).join('\n\n'),

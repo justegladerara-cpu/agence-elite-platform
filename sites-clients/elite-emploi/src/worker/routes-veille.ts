@@ -58,7 +58,9 @@ const publique = (o: any) => ({
   teletravail: o.teletravail,
   detectee_le: o.detectee_le,
   url_origine: o.url_origine,
-  source_nom: o.source_nom,
+  // Offre saisie par l'équipe : la source affichée est l'annonce publique d'origine (lien fourni).
+  source_nom: o.source_id === 'src-manuelle' ? 'annonce publique (lien d’origine)' : o.source_nom,
+  source_manuelle: o.source_id === 'src-manuelle',
   mode_candidature: o.mode_candidature,
   externe: true,
 })

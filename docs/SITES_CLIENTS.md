@@ -56,16 +56,63 @@ qui a un script `cf:deploy` : `npm ci` puis `npm run cf:deploy` (Worker du même
 Plateforme de recrutement d'Agence Elite : site public des offres, espace candidat (profil, CV, candidatures, tests
 chronométrés, entretiens, alertes), espace entreprise (offres, suivi des candidatures en colonnes, fiche candidat avec
 score d'adéquation, notes, évaluations, entretiens, studio de tests, talents et viviers, équipe) et administration
-(comptes, vérification des entreprises, validation des offres, journal d'audit, paramètres).
+(comptes, vérification des entreprises, validation des offres, veille emploi, Talent Pool, Elite Match, dossiers
+candidats, journal d'audit, paramètres et automatisations).
 
 - Technique : un Worker Cloudflare (`src/worker`, API) + le site React (`src/client`), base **D1** `elite-emploi`,
   fichiers (CV, logos) dans le KV `elite-emploi-fichiers`. Aucun lien avec la base Supabase de la plateforme.
 - Base : `migrations/*.sql`, appliquées par `deploiement/publier.mjs` à chaque publication (jamais de suppression ;
   une migration publiée ne se modifie plus, on en ajoute une).
-- Publication : fusion sur `main` → workflow GitHub « Elite Emploi en ligne » (secrets de dépôt Cloudflare) → `npm run publier` (construction, D1/KV, migrations,
-  Worker, domaine). Rapport sans secret sur `elite-emploi-sonde.justegladerara.workers.dev`, vérification par le
-  workflow « Elite Emploi en ligne » qui pousse son rapport sur la branche `rapports-elite-emploi`.
+- Publication : fusion sur `main` → Workers Builds du projet `agence-elite-platform` → `scripts/publier_sites_clients.mjs`
+  → `npm run cf:deploy` (construction, D1/KV, migrations, Worker, domaine, tâche planifiée). `publier.mjs` retire les
+  variables `WRANGLER_CI_*` (sinon wrangler publierait sous le nom de la plateforme). Rapport sans secret sur
+  `elite-emploi-sonde.justegladerara.workers.dev`, vérification par le workflow « Elite Emploi en ligne » qui pousse son
+  rapport sur la branche `rapports-elite-emploi`.
 - Compte administrateur de départ : `direction@agence-elite.fr`, mot de passe provisoire remis au propriétaire,
   changement obligatoire à la première connexion.
 - Local : `npm ci`, `npm test` (API), `npm run build`, `npm run dev` (http://127.0.0.1:8787), `npm run e2e`
-  (parcours complet dans Chromium : 15 étapes candidat / entreprise / admin / sécurité / mobile).
+  (parcours complet dans Chromium : 18 étapes candidat / entreprise / admin / veille / Talent Pool / sécurité / mobile),
+  `node outils/audit-responsive.mjs` (47 pages × 10 largeurs de 320 à 1920 px, débordements et erreurs).
+
+### Modules ajoutés le 02/12/2026
+
+- **Veille emploi** (Administration → Veille emploi ; `src/worker/veille.ts`, `routes-veille.ts`). Sources
+  (`sources_veille`) avec méthode `liens` (page de liste + annonces), `jsonld` (JobPosting), `rss` ou `api_reliefweb`.
+  Une source n'est collectée qu'**active**, et ne peut être activée qu'avec ses conditions d'utilisation documentées.
+  Le robot (`EliteEmploiVeille/1.0`) lit `robots.txt`, limite à 40–45 requêtes par collecte, réessaie 3 fois, ne
+  contourne aucune protection (un 401/403 arrête la collecte). Verrou par source (15 min), journal par collecte
+  (`collectes`), historique par offre (`offres_externes_historique`). Déduplication : même adresse, même empreinte
+  (titre + entreprise + ville), ou titre proche (≥ 75 %) pour la même entreprise et la même ville sur 60 jours.
+  Statuts : détectée, vérification, validée, publiée, masquée, expirée, rejetée ; publication directe réglable par
+  source. Ajout manuel d'une offre par l'équipe (source technique `src-manuelle`). Sources de départ (migration 0005),
+  toutes « à vérifier » : ACPE, Emploi.cg, Emploi-Congo.com, ReliefWeb (exige un `appname` approuvé), GoAfricaOnline
+  (suspendue : page anti-robot, non contournée).
+- **Offres externes publiques** : badge « Offre externe », source, lien vers l'annonce d'origine, page `/offres/externe/:id`.
+  Candidature « sur le site d'origine » (statut `a_realiser_externe`) ou « via Elite Emploi » si l'équipe l'a prévu
+  (statut `enregistree`, puis `transmise` seulement quand un admin le marque après envoi réel). Page légale `/legal/veille`.
+- **Talent Pool** (`routes-talents.ts`) : uniquement les candidats ayant coché l'accord (facultatif, décoché, daté,
+  versionné, révocable ; table `consentements`, colonnes `profils_candidats.talent_pool*`). Recherche et filtres,
+  étiquettes (`talent_tags`), notes internes (`talent_notes`). Réservé à l'administration.
+- **Elite Match** (`match.ts`) : score sur 100 expliqué critère par critère (compétences, tests, expérience, formation,
+  localisation, langues, métier), poids réglables (`parametres.match_poids`), critères sans information non comptés.
+- **Dossiers candidats** (`dossiers`, `presentations`) : anonymes par défaut, champs choisis, page imprimable (PDF par
+  le navigateur), retrait d'un candidat, transmission notée à la main (aucun envoi automatique). Un candidat qui retire
+  son accord disparaît des dossiers.
+- **Supports d'offres** (`supports_offres`, fichiers de nature `flyer`) : flyers 1080×1080, 1080×1350, 1080×1920 et
+  1200×627 avec QR code (dessinés dans le navigateur), textes Facebook / Instagram / LinkedIn / WhatsApp modifiables.
+  Aucune publication automatique sur les réseaux.
+- **Elite Skills avancé** : réponses chiffrées avec tolérance (`questions.format = 'numerique'`), compétence et
+  difficulté par question, niveau du test, banque de questions (`tests.nb_questions` tirées au sort), rapport par
+  compétence, signalement des sorties de page et copier-coller (`passages.anomalies`). Quatre tests (migration 0006,
+  générée par `outils/generer-tests-avances.mjs`) : Excel avancé, Comptabilité SYSCOHADA, HSE industriel, Raisonnement
+  numérique.
+- **Tâche planifiée** : cron `7 * * * *` (toutes les heures) → `planifie()` dans `src/worker/index.ts` : expiration
+  des offres, collecte de la source active la plus en retard (une par passage), puis automatisations
+  (`automatisationsCandidats`) : suggestions de profils compatibles (score ≥ 70) aux admins, alertes aux candidats
+  consentants, rappel de profil incomplet (au plus tous les 14 jours, vers 9 h). Chaque automatisation se coupe dans
+  Administration → Paramètres.
+- **Variables** : `RELIEFWEB_APPNAME` (facultative, nom d'application ReliefWeb approuvé ; sinon champ `appname` de la
+  source). Aucune autre clé n'est nécessaire.
+- **Limites connues** : les sources « liens » demandent le motif des liens d'annonces avant activation ; une collecte lit
+  au plus 25 à 40 annonces ; les flyers utilisent la police du navigateur ; la tentative maximale par test
+  (`tests.tentatives_max`) n'est pas appliquée (la règle existante « un passage tous les 30 jours » reste en vigueur).

@@ -56,24 +56,30 @@ export function CarteTalentPool() {
   const { data, recharger } = useDonnees('/api/candidat/consentement')
   const { toast } = useSession()
   const [en, setEn] = useState(false)
+  // Affichage immédiat du choix (le serveur confirme ensuite ; en cas d'erreur, on revient à l'état enregistré).
+  const [local, setLocal] = useState<{ accorde?: boolean; notificationsOffres?: boolean }>({})
   if (!data) return null
   const changer = async (corps: any, ok: string) => {
     setEn(true)
+    setLocal((l) => ({ ...l, ...corps }))
     try {
       await api.post('/api/candidat/consentement', corps)
       toast(ok)
-      recharger()
+      await recharger()
     } catch (e) {
       toast((e as Error).message, 'erreur')
     } finally {
+      setLocal({})
       setEn(false)
     }
   }
+  const actif = local.accorde ?? data.actif
+  const notif = local.notificationsOffres ?? data.notificationsOffres
   const dernier = data.historique?.[0]
   return (
     <Carte titre="Talent Pool Elite">
       <label className="flex cursor-pointer gap-3">
-        <input type="checkbox" className="mt-1" checked={data.actif} disabled={en} onChange={(e) => changer({ accorde: e.target.checked }, e.target.checked ? 'Accord enregistré.' : 'Accord retiré.')} />
+        <input type="checkbox" className="mt-1" checked={actif} disabled={en} onChange={(e) => changer({ accorde: e.target.checked }, e.target.checked ? 'Accord enregistré.' : 'Accord retiré.')} />
         <span className="text-sm text-slate-700">{data.texte}</span>
       </label>
       <p className="mt-2 text-xs text-slate-500">
@@ -84,7 +90,7 @@ export function CarteTalentPool() {
       </p>
       {data.actif && data.version !== data.versionActuelle && <p className="mt-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900">Le texte a changé depuis votre accord : cochez à nouveau pour accepter la nouvelle version.</p>}
       <label className="mt-3 flex cursor-pointer gap-3 border-t border-slate-100 pt-3">
-        <input type="checkbox" className="mt-1" checked={data.notificationsOffres} disabled={en} onChange={(e) => changer({ notificationsOffres: e.target.checked }, 'Préférence enregistrée.')} />
+        <input type="checkbox" className="mt-1" checked={notif} disabled={en} onChange={(e) => changer({ notificationsOffres: e.target.checked }, 'Préférence enregistrée.')} />
         <span className="text-sm text-slate-700">Me prévenir quand une nouvelle offre correspond à mon profil</span>
       </label>
     </Carte>

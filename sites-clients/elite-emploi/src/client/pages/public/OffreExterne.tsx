@@ -121,7 +121,7 @@ export function OffreExterne() {
           </Carte>
           <p className="flex gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
-            Cette offre a été repérée sur « {o.source_nom} ». Elle n’est pas publiée par l’entreprise sur Elite Emploi : seule l’annonce d’origine fait foi.{' '}
+            {o.source_manuelle ? 'Cette offre a été repérée par l’équipe Agence Elite sur une annonce publique.' : `Cette offre a été repérée sur « ${o.source_nom} ».`} Elle n’est pas publiée par l’entreprise sur Elite Emploi : seule l’annonce d’origine fait foi.{' '}
             <Link to="/legal/veille" className="lien">
               En savoir plus
             </Link>

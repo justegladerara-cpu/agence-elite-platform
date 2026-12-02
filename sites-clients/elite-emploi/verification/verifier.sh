@@ -29,14 +29,15 @@ for u in https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-
   curl -sS --max-time 20 -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 3000 >> "$SORTIE/diagnostic.txt"
 done
 # Étude des sources de veille (robots.txt et structure des pages publiques, extraits courts).
-for u in https://www.acpe.cg/robots.txt https://www.acpe.cg/offres-emplois https://www.goafricaonline.com/robots.txt https://www.goafricaonline.com/cg/emploi \
-  "https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2" https://www.emploi.cg/robots.txt https://www.emploi-congo.com/robots.txt; do
+for u in https://www.acpe.cg/offres-emplois-departement/5 https://www.emploi.cg/ https://www.emploi-congo.com/ \
+  "https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2"; do
   echo "== $u" >> "$SORTIE/sources.txt"
-  curl -sSL --max-time 25 -A 'EliteEmploiVeille/1.0 (+https://emploi.agence-elite.fr/legal/veille)' -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 20000 >> "$SORTIE/sources.txt"
+  curl -gsSL --max-time 25 -A 'EliteEmploiVeille/1.0 (+https://emploi.agence-elite.fr/legal/veille)' -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 20000 >> "$SORTIE/sources.txt"
 done
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
-for chemin in / /offres /api/offres /api/catalogue-tests /connexion /espace /robots.txt; do
+for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
 done
+echo "tests publics : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/catalogue-tests | grep -o '"id":' | wc -l)" >> "$SORTIE/controles.txt"
 if [ -x "$(dirname "$0")/parcours.sh" ]; then "$(dirname "$0")/parcours.sh" "$SORTIE" || true; fi
 ls -la "$SORTIE"

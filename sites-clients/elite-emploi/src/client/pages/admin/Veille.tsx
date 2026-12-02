@@ -69,12 +69,12 @@ function FormulaireOffre({ f, setF, creation }: { f: any; setF: (f: any) => void
       </Champ>
       <Champ label="Ville">
         <Entree value={f.ville ?? ''} onChange={(e) => m('ville', e.target.value)} list="villes-congo" />
-        <datalist id="villes-congo">
-          {['Brazzaville', 'Pointe-Noire', 'Dolisie', 'Ouesso', 'Nkayi', 'Oyo', 'Sibiti', 'Owando', 'Impfondo', 'Madingou'].map((v) => (
-            <option key={v} value={v} />
-          ))}
-        </datalist>
       </Champ>
+      <datalist id="villes-congo">
+        {['Brazzaville', 'Pointe-Noire', 'Dolisie', 'Ouesso', 'Nkayi', 'Oyo', 'Sibiti', 'Owando', 'Impfondo', 'Madingou'].map((v) => (
+          <option key={v} value={v} />
+        ))}
+      </datalist>
       <Champ label="Contrat">
         <Entree value={f.contrat ?? ''} onChange={(e) => m('contrat', e.target.value)} placeholder="CDI, CDD, stage…" />
       </Champ>
@@ -321,7 +321,7 @@ function FicheOffreExterne({ id, fermer }: { id: string; fermer: () => void }) {
               )}
             </>
           )}
-          {vue === 'supports' && <SupportsOffre offre={{ ...o, externe: true }} />}
+          {vue === 'supports' && <SupportsOffre offre={{ ...o, externe: true, source_nom: o.source_manuelle ? null : o.source_nom }} />}
           {vue === 'historique' && (
             <ul className="space-y-2 text-sm">
               {data.historique.map((h: any) => (
