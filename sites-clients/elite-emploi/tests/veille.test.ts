@@ -2,7 +2,7 @@
 // d'annonces servi localement (aucune requête réseau réelle, données inventées préfixées « Démo »).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { evaluer, POIDS_DEFAUT } from '../src/worker/match'
-import { cheminAutorise, detecterVille, lireJsonLd, lireRss, reglesRobots, similarite } from '../src/worker/veille'
+import { cheminAutorise, detecterVille, lireFiche, lireJsonLd, lireRss, reglesRobots, similarite } from '../src/worker/veille'
 import { planifie } from '../src/worker/index'
 import { Client, admin, candidat, deposerCv, nouvelEnv } from './outils'
 
@@ -77,10 +77,11 @@ describe('Veille emploi de bout en bout', () => {
   it('collecte, déduplique, publie, et gère candidatures et consentement', async () => {
     const env = nouvelEnv()
     const a = await admin(env)
-    // Les sources de départ existent, aucune n'est active.
+    // Les sources de départ existent ; seule l'ACPE (conditions documentées) est active. On la suspend pour ce test.
     const depart = await a.ok('GET', '/api/admin/veille/sources')
     expect(depart.length).toBeGreaterThanOrEqual(5)
-    expect(depart.every((s: any) => s.statut !== 'active')).toBe(true)
+    expect(depart.filter((s: any) => s.statut === 'active').map((s: any) => s.id)).toEqual(['src-acpe'])
+    await a.ok('POST', '/api/admin/veille/sources/src-acpe/statut', { statut: 'suspendue' })
 
     const { id } = await a.ok('POST', '/api/admin/veille/sources', { nom: 'Démo Annonces', url: 'https://annonces.demo.test/emploi', methode: 'liens', config: { motif_liens: '^/(emploi|prive)/job-\\d+$' } })
     // Activation refusée tant que les conditions d'utilisation ne sont pas documentées.
@@ -159,6 +160,7 @@ describe('Veille emploi de bout en bout', () => {
   it('tâche planifiée : collecte une source active et clôt les offres échues', async () => {
     const env = nouvelEnv()
     const a = await admin(env)
+    await a.ok('POST', '/api/admin/veille/sources/src-acpe/statut', { statut: 'suspendue' })
     const { id } = await a.ok('POST', '/api/admin/veille/sources', { nom: 'Démo Annonces', url: 'https://annonces.demo.test/emploi', methode: 'liens', config: { motif_liens: '^/emploi/job-\\d+$' }, conditions: 'Démo.' })
     await a.ok('POST', `/api/admin/veille/sources/${id}/statut`, { statut: 'active' })
     const r = await planifie(env)
@@ -171,5 +173,46 @@ describe('Veille emploi de bout en bout', () => {
     appels.length = 0
     await planifie(env)
     expect(appels.filter((x) => x.startsWith('/emploi'))).toHaveLength(0)
+  })
+  it('source paginée à fiches : lit plusieurs pages, rédige son résumé, garde les annonces échues hors ligne', async () => {
+    const fiche = (titre: string, lieu: string, limite: string, entreprise = '') => `<html><body><h1 class="h1">${titre}</h1>
+<aside><span class="text-muted">Type de contrat</span>
+<strong>Contrat à durée déterminée</strong>
+<span class="text-muted">Date limite</span>
+<strong>${limite}</strong></aside>
+<div class="offre-consultation__main"><p><strong>Intitulé du poste (H/F)</strong></p><p>${entreprise ? `<strong>Entreprise : ${entreprise}</strong><br>` : ''}<strong>Lieu :</strong> ${lieu}<br><strong>Rémunération :</strong> 150000 FCFA, si applicable</p><p>Texte complet de l’annonce Démo, propre au site d’origine, avec comptabilité et trésorerie.</p></div></body></html>`
+    pages = {
+      '/liste': '<a href="/details-offre-emplois/12">a</a> <a href="/details-offre-emplois/11">b</a> <a href="/liste?page=2">2</a>',
+      '/details-offre-emplois/12': fiche('ASSISTANT CHEF DE SERVICE TRESORERIE', 'Brazzaville', '31/12/2099', 'Démo Banque'),
+      '/details-offre-emplois/11': fiche('Caissière', 'POINTE-NOIRE', '01/01/2020'),
+      '/details-offre-emplois/10': fiche('Démo Magasinier', 'Dolisie', '15/01/2099'),
+    }
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      const u = new URL(String(input))
+      appels.push(u.pathname + u.search)
+      if (u.pathname === '/robots.txt') return new Response('', { status: 200 })
+      const p = u.pathname === '/liste' && u.searchParams.get('page') === '2' ? '<a href="/details-offre-emplois/10">c</a>' : pages[u.pathname]
+      return p ? new Response(p, { status: 200 }) : new Response('introuvable', { status: 404 })
+    })
+    const o = lireFiche(pages['/details-offre-emplois/12'], 'https://x.test/details-offre-emplois/12', 'Démo Agence')!
+    expect(o).toMatchObject({ titre: 'Assistant chef de service tresorerie', ville: 'Brazzaville', entreprise: 'Démo Banque', date_limite: '2099-12-31', salaire: '150000 FCFA' })
+    expect(o.resume).toContain('(CDD) à Brazzaville, pour Démo Banque')
+    expect(o.resume).not.toContain('Texte complet')
+
+    const env = nouvelEnv()
+    const a = await admin(env)
+    await a.ok('POST', '/api/admin/veille/sources/src-acpe/statut', { statut: 'suspendue' })
+    const { id } = await a.ok('POST', '/api/admin/veille/sources', { nom: 'Démo Agence', url: 'https://agence.demo.test/liste', methode: 'liens', config: { motif_liens: '^/details-offre-emplois/\\d+$', pages: 2, max: 50, analyse: 'fiche' }, conditions: 'Démo.', publication_auto: true })
+    await a.ok('POST', `/api/admin/veille/sources/${id}/statut`, { statut: 'active' })
+    const r = await a.ok('POST', `/api/admin/veille/sources/${id}/collecter`)
+    expect(r.nouvelles).toBe(3)
+    expect(appels).toContain('/liste?page=2')
+    const pub = await new Client(env).ok('GET', '/api/offres-externes')
+    expect(pub.items.map((x: any) => x.titre).sort()).toEqual(['Assistant chef de service tresorerie', 'Démo Magasinier'])
+    expect((await a.ok('GET', '/api/admin/offres-externes?statut=expiree')).items).toHaveLength(1)
+    // Deuxième passage : les fiches connues ne sont pas relues.
+    appels.length = 0
+    await a.ok('POST', `/api/admin/veille/sources/${id}/collecter`)
+    expect(appels.filter((x) => x.startsWith('/details'))).toHaveLength(0)
   })
 })

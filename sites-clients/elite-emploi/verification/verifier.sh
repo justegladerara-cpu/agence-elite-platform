@@ -28,12 +28,13 @@ for u in https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-
   echo "== $u" >> "$SORTIE/diagnostic.txt"
   curl -sS --max-time 20 -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 3000 >> "$SORTIE/diagnostic.txt"
 done
-# Étude des sources de veille (robots.txt et structure des pages publiques, extraits courts).
-for u in https://www.acpe.cg/offres-emplois-departement/5 https://www.emploi.cg/ https://www.emploi-congo.com/ \
-  "https://api.reliefweb.int/v2/jobs?appname=elite-emploi&filter[field]=country.iso3&filter[value]=cog&limit=2"; do
-  echo "== $u" >> "$SORTIE/sources.txt"
-  curl -gsSL --max-time 25 -A 'EliteEmploiVeille/1.0 (+https://emploi.agence-elite.fr/legal/veille)' -w '\n[code %{http_code}]\n' "$u" 2>&1 | head -c 20000 >> "$SORTIE/sources.txt"
+# Sources de veille : code de réponse des pages de liste (aucune annonce n'est lue ici).
+UA='EliteEmploiVeille/1.0 (+https://emploi.agence-elite.fr/legal/veille)'
+for u in https://www.acpe.cg/offres-emplois https://www.emploi.cg/recherche-jobs-congo-brazzaville; do
+  echo "$u $(curl -gsSL -o /dev/null -w '%{http_code}' --max-time 25 -A "$UA" "$u")" >> "$SORTIE/sources.txt"
 done
+# Offres repérées publiées en ligne : total et dernières annonces.
+curl -s --max-time 20 'https://emploi.agence-elite.fr/api/offres-externes' > "$SORTIE/offres-externes.json" || true
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
 for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"

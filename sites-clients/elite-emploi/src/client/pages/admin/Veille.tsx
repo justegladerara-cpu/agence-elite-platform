@@ -385,7 +385,7 @@ function Sources() {
   }
   const modifier = (s: any) => {
     const c = JSON.parse(s.config || '{}')
-    setF({ ...s, config: { motif_liens: c.motif_liens ?? '', max: c.max ?? 25, appname: c.appname ?? '' }, observation: c.observation, publication_auto: Boolean(s.publication_auto), conditions: s.conditions ?? '' })
+    setF({ ...s, config: { ...c, motif_liens: c.motif_liens ?? '', max: c.max ?? 25, appname: c.appname ?? '' }, observation: c.observation, publication_auto: Boolean(s.publication_auto), conditions: s.conditions ?? '' })
   }
   return (
     <div className="space-y-4">
@@ -412,7 +412,7 @@ function Sources() {
                   </div>
                   <div>
                     <dt className="text-slate-500">Fréquence</dt>
-                    <dd>toutes les {s.frequence_heures} h</dd>
+                    <dd>{s.frequence_heures ? `toutes les ${s.frequence_heures} h` : 'à chaque passage du robot (2 fois par heure)'}</dd>
                   </div>
                   <div>
                     <dt className="text-slate-500">Offres</dt>
@@ -496,7 +496,7 @@ function Sources() {
               </Selection>
             </Champ>
             <Champ label="Fréquence (heures)">
-              <Entree type="number" min={6} max={336} value={f.frequence_heures} onChange={(e) => setF({ ...f, frequence_heures: Number(e.target.value) })} />
+              <Entree type="number" min={0} max={336} value={f.frequence_heures} onChange={(e) => setF({ ...f, frequence_heures: Number(e.target.value) })} />
             </Champ>
             {f.methode === 'liens' && (
               <Champ label="Motif des liens d’annonces" requis aide="Expression régulière sur le chemin, ex. ^/emploi/job-\d+$" className="sm:col-span-2">

@@ -86,7 +86,9 @@ candidats, journal d'audit, paramètres et automatisations).
   Statuts : détectée, vérification, validée, publiée, masquée, expirée, rejetée ; publication directe réglable par
   source. Ajout manuel d'une offre par l'équipe (source technique `src-manuelle`). Sources de départ (migration 0005),
   toutes « à vérifier » : ACPE, Emploi.cg, Emploi-Congo.com, ReliefWeb (exige un `appname` approuvé), GoAfricaOnline
-  (suspendue : page anti-robot, non contournée).
+  (suspendue : page anti-robot, non contournée). Migration 0007 (02/12) : **ACPE active**, publication directe,
+  10 pages de liste par passage (`pages`, `analyse: "fiche"` : résumé rédigé par Elite Emploi, annonces échues
+  gardées « expirées ») ; Emploi.cg suspendue (403 au robot) ; Emploi-Congo.com suspendue (domaine parqué).
 - **Offres externes publiques** : badge « Offre externe », source, lien vers l'annonce d'origine, page `/offres/externe/:id`.
   Candidature « sur le site d'origine » (statut `a_realiser_externe`) ou « via Elite Emploi » si l'équipe l'a prévu
   (statut `enregistree`, puis `transmise` seulement quand un admin le marque après envoi réel). Page légale `/legal/veille`.
@@ -106,7 +108,7 @@ candidats, journal d'audit, paramètres et automatisations).
   compétence, signalement des sorties de page et copier-coller (`passages.anomalies`). Quatre tests (migration 0006,
   générée par `outils/generer-tests-avances.mjs`) : Excel avancé, Comptabilité SYSCOHADA, HSE industriel, Raisonnement
   numérique.
-- **Tâche planifiée** : cron `7 * * * *` (toutes les heures) → `planifie()` dans `src/worker/index.ts` : expiration
+- **Tâche planifiée** : cron `7,37 * * * *` (deux fois par heure) → `planifie()` dans `src/worker/index.ts` : expiration
   des offres, collecte de la source active la plus en retard (une par passage), puis automatisations
   (`automatisationsCandidats`) : suggestions de profils compatibles (score ≥ 70) aux admins, alertes aux candidats
   consentants, rappel de profil incomplet (au plus tous les 14 jours, vers 9 h). Chaque automatisation se coupe dans

@@ -28,8 +28,8 @@ function lireSource(b: any) {
     pays: (texte(b.pays, 'Le pays', { max: 2 }) ?? 'CG').toUpperCase(),
     secteurs: JSON.stringify(listeTextes(b.secteurs, 'Les secteurs', 20, 60)),
     methode,
-    config: JSON.stringify({ motif_liens: config.motif_liens ? String(config.motif_liens).slice(0, 200) : undefined, max: config.max ? Math.min(40, Number(config.max) || 25) : undefined, appname: config.appname ? String(config.appname).slice(0, 80) : undefined, pays_iso3: config.pays_iso3 ? String(config.pays_iso3).slice(0, 3) : undefined }),
-    frequence_heures: entier(b.frequence_heures ?? 24, 'La fréquence', { min: 6, max: 24 * 14 }) ?? 24,
+    config: JSON.stringify({ motif_liens: config.motif_liens ? String(config.motif_liens).slice(0, 200) : undefined, max: config.max ? Math.min(Number(config.pages) > 1 ? 200 : 40, Number(config.max) || 25) : undefined, pages: Number(config.pages) > 1 ? Math.min(15, Math.round(Number(config.pages))) : undefined, parametre_page: config.parametre_page ? String(config.parametre_page).replace(/[^\w-]/g, '').slice(0, 30) || undefined : undefined, analyse: config.analyse === 'fiche' ? 'fiche' : undefined, nom_court: config.nom_court ? String(config.nom_court).slice(0, 60) : undefined, observation: config.observation ? String(config.observation).slice(0, 600) : undefined, appname: config.appname ? String(config.appname).slice(0, 80) : undefined, pays_iso3: config.pays_iso3 ? String(config.pays_iso3).slice(0, 3) : undefined }),
+    frequence_heures: entier(b.frequence_heures ?? 24, 'La fréquence', { min: 0, max: 24 * 14 }) ?? 24,
     conditions: texte(b.conditions, 'Les conditions', { max: 2000 }),
     publication_auto: b.publication_auto ? 1 : 0,
   }
