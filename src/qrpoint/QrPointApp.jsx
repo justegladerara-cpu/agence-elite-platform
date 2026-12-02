@@ -26,7 +26,7 @@ const MenuPublic = pagePublique(() => import('../public/MenuPublic.jsx'), 'MenuP
 const Vitrine = lazy(() => import('./vitrine/Vitrine.jsx'));
 const PageInfo = lazy(() => import('./vitrine/PagesInfo.jsx'));
 // Routes de la vitrine (gardées ici pour ne pas charger la vitrine afin de les connaître).
-export const ROUTES_VITRINE = ['', 'decouvrir', 'fonctionnalites', 'createur', 'statistiques', 'solutions', 'tarifs', 'faq', 'parcours'];
+export const ROUTES_VITRINE = ['', 'decouvrir', 'comment', 'tarifs', 'faq', 'fonctionnalites', 'createur', 'statistiques', 'solutions', 'parcours'];
 export const ROUTES_INFO = ['demande-acces', 'contact', 'conditions', 'confidentialite'];
 // Une session Supabase est peut-être gardée dans ce navigateur (clé « sb-…-auth-token ») : on attend alors la base
 // avant de choisir entre la vitrine et l'espace, pour ne pas montrer la vitrine une seconde à une personne connectée.

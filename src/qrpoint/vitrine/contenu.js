@@ -7,11 +7,8 @@ export const CONTACT_QRPOINT = {
 
 // Sections de la page (id de route = ancre). L'ordre est celui du menu.
 export const SECTIONS_VITRINE = [
-  { id: 'fonctionnalites', libelle: 'Fonctionnalités' },
-  { id: 'createur', libelle: 'Créateur de pages' },
-  { id: 'statistiques', libelle: 'Statistiques' },
-  { id: 'solutions', libelle: 'Solutions' },
-  { id: 'tarifs', libelle: 'Tarifs' },
+  { id: 'comment', libelle: 'Comment ça marche' },
+  { id: 'tarifs', libelle: 'L’offre' },
   { id: 'faq', libelle: 'Questions' },
 ];
 
@@ -77,16 +74,10 @@ export const SOLUTIONS = [
 ];
 
 export const FAQ = [
-  { q: 'Qu’est-ce que QR Point ?', r: 'QR Point vous permet de créer des QR codes pour votre activité, une page à vos couleurs qui s’ouvre sur le téléphone du client, de recevoir des avis et de suivre le nombre de scans. C’est un produit d’Agence Elite.' },
-  { q: 'Comment marche un QR code modifiable ?', r: 'Le QR code imprimé ne contient pas directement votre lien : il passe par QR Point. Quand vous changez la destination dans votre espace, le même QR imprimé envoie vers la nouvelle adresse. Au passage, le scan est compté.' },
-  { q: 'Puis-je changer la destination après l’impression ?', r: 'Oui, autant de fois que vous voulez, pour tous les QR codes suivis (lien, avis Google, WhatsApp, appel, SMS, e-mail, fiche contact, page mobile). Seul le QR Wi-Fi est écrit directement dans le code : pour le changer, il faut le réimprimer.' },
-  { q: 'Dois-je savoir coder ?', r: 'Non. Vous remplissez des cases et vous choisissez des blocs. Tout se fait depuis un téléphone ou un ordinateur.' },
-  { q: 'Puis-je faire mes propres pages ?', r: 'Oui. Aujourd’hui, vous composez une page mobile avec des blocs (en-tête, texte, boutons, liste avec prix, inscription, réseaux, Wi-Fi), dans l’ordre que vous voulez et à vos couleurs. Un créateur de pages plus complet, avec glisser-déposer et modèles, est en préparation.' },
   { q: 'Combien coûte QR Point ?', r: '25 000 FCFA pour 12 mois, payés en une fois. Le même prix pour tous les métiers, sans abonnement mensuel. Le renouvellement coûte 25 000 FCFA par an.' },
-  { q: 'Comment payer et obtenir mon accès ?', r: 'Faites une demande d’accès. L’équipe Agence Elite vous contacte, vous payez en espèces contre reçu ou par Mobile Money, et votre espace est prêt sous 48 heures. Aucun paiement en ligne.' },
-  { q: 'QR Point marche-t-il pour les restaurants ?', r: 'Oui : menu et prix sur une page, QR pour les avis, code Wi-Fi, promo du jour. Mais aussi pour les hôtels, boutiques, salons, entreprises, événements, églises et artisans.' },
-  { q: 'Puis-je suivre mes scans ?', r: 'Oui. Vous voyez les scans par jour, par heure et par type de téléphone. Les pays, villes et sources (WhatsApp, Instagram…) arrivent bientôt. Nous ne gardons jamais la position GPS de vos clients.' },
-  { q: 'Puis-je mettre mon logo ?', r: 'Oui, sur votre page mobile et au milieu de vos QR codes. QR Point vérifie que le QR reste lisible avant le téléchargement.' },
-  { q: 'Puis-je gérer plusieurs établissements ?', r: 'Oui : un compte peut avoir jusqu’à 3 établissements, chacun avec ses QR codes, pages et avis. La comparaison entre établissements et le travail en équipe arrivent bientôt.' },
-  { q: 'Que se passe-t-il au bout des 12 mois ?', r: 'Nous vous prévenons avant l’échéance. Le renouvellement coûte 25 000 FCFA. Sans renouvellement, votre accès est suspendu, mais rien n’est effacé et vous pouvez repartir à tout moment.' },
+  { q: 'Je ne suis pas à l’aise avec l’informatique. C’est pour moi ?', r: 'Oui. Notre équipe prépare votre espace, votre page et vos premiers QR codes. Ensuite, changer un prix se fait depuis votre téléphone, en remplissant une case.' },
+  { q: 'Mes clients doivent-ils installer une application ?', r: 'Non. Ils scannent avec l’appareil photo de leur téléphone et la page s’ouvre.' },
+  { q: 'Et si mes prix ou mon menu changent ?', r: 'Vous les changez dans votre espace, autant de fois que vous voulez. Le QR code déjà imprimé reste le même : pas besoin de réimprimer.' },
+  { q: 'Comment payer et obtenir mon accès ?', r: 'Faites une demande. L’équipe Agence Elite vous contacte, vous montre QR Point, vous payez en espèces contre reçu ou par Mobile Money, et tout est prêt sous 48 heures. Aucun paiement en ligne.' },
+  { q: 'Que se passe-t-il au bout des 12 mois ?', r: 'Nous vous prévenons avant l’échéance. Le renouvellement coûte 25 000 FCFA. Sans renouvellement, votre accès est suspendu, mais rien n’est effacé.' },
 ];

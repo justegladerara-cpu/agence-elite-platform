@@ -26,14 +26,14 @@ describe('Vitrine (page d’accueil publique)', () => {
   test('toutes les sections du menu existent sur la page', () => {
     const { container } = render(<Vitrine />);
     for (const s of SECTIONS_VITRINE) expect(container.querySelector(`#qpl-${s.id}`), s.id).toBeTruthy();
-    expect(container.querySelector('#qpl-parcours')).toBeTruthy();
+    expect(container.querySelector('#qpl-probleme')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
   });
 
   test('chaque lien interne mène à une route qui existe (aucun lien fictif)', () => {
     const { container } = render(<Vitrine />);
     const liens = [...container.querySelectorAll('a[href^="#/"]')].map((a) => a.getAttribute('href'));
-    expect(liens.length).toBeGreaterThan(30);
+    expect(liens.length).toBeGreaterThan(10);
     for (const h of liens) {
       const route = h.replace(/^#\//, '').split('?')[0].split('/')[0];
       expect(ROUTES_CONNUES.has(route), h).toBe(true);
@@ -44,7 +44,7 @@ describe('Vitrine (page d’accueil publique)', () => {
   test('pas d’inscription libre : les boutons « Commencer » mènent à la demande d’accès', () => {
     const { container } = render(<Vitrine />);
     expect(container.textContent).not.toMatch(/Créer un compte|Créer mon compte/);
-    const commencer = screen.getAllByRole('link', { name: /^(Commencer|Demander mon accès)/ });
+    const commencer = screen.getAllByRole('link', { name: /^Je veux QR Point/ });
     expect(commencer.length).toBeGreaterThan(2);
     for (const a of commencer) expect(a.getAttribute('href')).toMatch(/^#\/demande-acces/);
     expect(screen.getAllByRole('link', { name: 'Connexion' })[0].getAttribute('href')).toBe('#/connexion');
@@ -58,17 +58,16 @@ describe('Vitrine (page d’accueil publique)', () => {
     expect(container.textContent).not.toMatch(/gratuit|Premium|par mois/i);
   });
 
-  test('ce qui n’existe pas encore est toujours marqué « Bientôt »', () => {
+  test('page courte : on ne vend que ce qui existe, l’exemple est annoncé comme tel', () => {
     const { container } = render(<Vitrine />);
-    for (const li of container.querySelectorAll('.qpl-offre li.bientot')) expect(li.textContent).toMatch(/Bientôt/);
-    expect(container.querySelectorAll('.qpl-badge.bientot').length).toBeGreaterThan(5);
-    // Les chiffres du tableau de démonstration sont annoncés comme un exemple.
-    expect(screen.getByText('Données d’exemple')).toBeTruthy();
+    expect(container.querySelectorAll('.qpl-section').length).toBeLessThanOrEqual(5);
+    expect(container.textContent).not.toMatch(/Bientôt/);
+    expect(screen.getByText('Exemple')).toBeTruthy();
   });
 
   test('FAQ : toutes les questions demandées, en accordéon', () => {
     const { container } = render(<Vitrine />);
-    expect(FAQ.length).toBeGreaterThanOrEqual(12);
+    expect(FAQ.length).toBeGreaterThanOrEqual(5);
     expect(container.querySelectorAll('.qpl-faq details').length).toBe(FAQ.length);
   });
 
@@ -86,7 +85,7 @@ describe('Vitrine (page d’accueil publique)', () => {
 
   test('le QR code dessiné est un vrai QR (SVG)', () => {
     const { container } = render(<Vitrine />);
-    expect(container.querySelectorAll('.qpl-vrai-qr svg').length).toBeGreaterThan(3);
+    expect(container.querySelectorAll('.qpl-vrai-qr svg').length).toBeGreaterThanOrEqual(3);
   });
 });
 

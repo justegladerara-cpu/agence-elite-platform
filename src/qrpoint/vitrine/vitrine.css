@@ -505,3 +505,23 @@ body.qpl-menu-ouvert { overflow: hidden; }
 @media (max-width: 380px) {
   .qpl-nav-actions > .qpl-btn.petit { display: none; }
 }
+
+/* Page courte (2026-12-02) : problème → solution, offre empilée, réassurance. */
+.qpl-aa { display: grid; gap: 14px; max-width: 980px; margin: 40px auto 0; }
+.qpl-aa-ligne { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
+.qpl-aa-ligne > svg { color: var(--violet); }
+.qpl-aa-avant, .qpl-aa-apres { margin: 0; padding: 18px 20px; border-radius: 18px; font-size: 1rem; line-height: 1.45; }
+.qpl-aa-avant { background: #fff; border: 1px solid var(--trait); color: var(--gris); }
+.qpl-aa-apres { background: var(--encre); color: #fff; font-weight: 600; }
+.qpl-aa-avant span, .qpl-aa-apres span { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; opacity: .75; }
+.qpl-aa-apres span { color: #d9c8ff; opacity: 1; }
+.qpl-tarifs .qpl-offre ul { margin-bottom: 6px; }
+.qpl-rassurance { list-style: none; padding: 0; margin: 28px auto 0; max-width: 980px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.qpl-rassurance li { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--trait); border-radius: 16px; padding: 14px 16px; font-size: .95rem; color: var(--gris); }
+.qpl-rassurance li svg { color: var(--violet); flex: none; margin-top: 2px; }
+.qpl-rassurance b { color: var(--encre); }
+@media (max-width: 760px) {
+  .qpl-aa-ligne { grid-template-columns: 1fr; gap: 6px; }
+  .qpl-aa-ligne > svg { transform: rotate(90deg); justify-self: center; }
+  .qpl-rassurance { grid-template-columns: 1fr; }
+}

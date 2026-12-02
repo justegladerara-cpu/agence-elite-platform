@@ -118,4 +118,4 @@ Premium (5 000 F/mois) de la PR #109 sont retirées ; le mot « Gratuit » est r
 création d'établissement, des réglages et de l'aperçu de partage (`DESCRIPTION_QRPOINT`). Source unique du prix :
 `src/qrpoint/offres.js`. La base garde l'offre technique `qrpoint-gratuit` (aucune migration) : l'encaissement et
 l'échéance sont suivis par Agence Elite, et le compte est suspendu dans le CRM si le renouvellement n'est pas payé.
-Les sprints 1 à 8 (PR #110 à #117) ne sont pas fusionnés.
+Page raccourcie (méthode « offre » : problème → solution, QR modifiable, offre empilée, réassurance, 6 questions) : environ 5 400 px au lieu de 12 000 sur ordinateur. Les sprints 1 à 8 (PR #110 à #117) ne sont pas fusionnés.
