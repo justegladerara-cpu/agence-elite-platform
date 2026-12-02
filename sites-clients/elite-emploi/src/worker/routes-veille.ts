@@ -1,6 +1,6 @@
 // Veille emploi : sources, collectes, offres externes (administration), offres externes publiques et candidatures.
 import { classer, offreExterneMatch } from './match'
-import { Ctx, choix, entier, exec, exigerRole, introuvable, invalide, journaliser, lireJson, listeTextes, maintenant, notifier, texte, tous, uid, un } from './noyau'
+import { Ctx, choix, entier, exec, exigerRole, introuvable, invalide, journaliser, lireJson, listeTextes, maintenant, notifier, texte, tous, uid, un, prochainNumero } from './noyau'
 import type { Route } from './routeur'
 import { collecterSource, empreinteOffre } from './veille'
 
@@ -39,7 +39,7 @@ async function historique(c: Ctx, offreId: string, action: string, detail?: stri
   await exec(c.env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), offreId, action, c.user?.id ?? null, detail ?? null, maintenant())
 }
 
-const publique = (o: any) => ({
+export const publique = (o: any) => ({
   id: o.id,
   titre: o.titre,
   entreprise: o.entreprise,
@@ -327,7 +327,7 @@ export const routesVeille: Route[] = [
     async (c) => {
       const o = await un<any>(c.env, "SELECT oe.*, s.nom AS source_nom, r.slug AS entreprise_slug FROM offres_externes oe JOIN sources_veille s ON s.id = oe.source_id LEFT JOIN repertoire_entreprises r ON r.id = oe.repertoire_id AND r.statut != 'masquee' WHERE oe.id = ? AND (oe.statut = 'publiee' OR ? = 'admin')", c.params.id, c.user?.role ?? '')
       if (!o) throw introuvable('Cette offre n’est plus disponible.')
-      const candidature = c.user ? await un(c.env, 'SELECT id, statut, etape, cree_le FROM candidatures_externes WHERE offre_externe_id = ? AND candidat_id = ?', o.id, c.user.id) : null
+      const candidature = c.user ? await un(c.env, 'SELECT id, reference, statut, etape, cree_le FROM candidatures_externes WHERE offre_externe_id = ? AND candidat_id = ?', o.id, c.user.id) : null
       return { offre: publique(o), candidature }
     },
   ],
@@ -345,10 +345,13 @@ export const routesVeille: Route[] = [
       const statut = o.mode_candidature === 'elite' ? 'enregistree' : 'a_realiser_externe'
       const t = maintenant()
       const id = uid()
-      await exec(c.env, 'INSERT INTO candidatures_externes (id, offre_externe_id, candidat_id, cv_fichier_id, message, statut, cree_le, maj_le) VALUES (?,?,?,?,?,?,?,?)', id, o.id, u.id, p?.cv_fichier_id ?? null, texte(b.message, 'Le message', { max: 3000 }), statut, t, t)
+      // Numéro de dossier seulement quand Elite Emploi reçoit et étudie la candidature.
+      const reference = statut === 'enregistree' ? await prochainNumero(c.env, 'CA', 5) : null
+      await exec(c.env, 'INSERT INTO candidatures_externes (id, offre_externe_id, candidat_id, cv_fichier_id, message, statut, cree_le, maj_le, reference) VALUES (?,?,?,?,?,?,?,?,?)', id, o.id, u.id, p?.cv_fichier_id ?? null, texte(b.message, 'Le message', { max: 3000 }), statut, t, t, reference)
+      if (reference) await notifier(c.env, [u.id], 'candidature', `Candidature reçue : n° ${reference}`, `${o.titre}. Gardez ce numéro pour suivre votre dossier.`, '/espace/candidatures')
       await journaliser(c.env, u.id, 'candidature_externe.creee', 'offre_externe', o.id, { statut })
       if (statut === 'enregistree') await notifier(c.env, (await tous<{ id: string }>(c.env, "SELECT id FROM utilisateurs WHERE role = 'admin' AND statut = 'actif'")).map((a) => a.id), 'candidature', `Candidature à transmettre : ${o.titre}`, u.nom, '/admin/veille?onglet=candidatures')
-      return { id, statut, url_origine: o.url_origine }
+      return { id, statut, reference, url_origine: o.url_origine }
     },
   ],
   [
@@ -356,7 +359,7 @@ export const routesVeille: Route[] = [
     '/api/candidat/candidatures-externes',
     async (c) => {
       const u = exigerRole(c, 'candidat')
-      return tous(c.env, 'SELECT ce.id, ce.statut, ce.etape, ce.maj_le, ce.cree_le, ce.transmise_le, oe.id AS offre_id, oe.titre, oe.entreprise, oe.ville, oe.url_origine, oe.statut AS statut_offre FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id WHERE ce.candidat_id = ? ORDER BY ce.cree_le DESC', u.id)
+      return tous(c.env, 'SELECT ce.id, ce.reference, ce.statut, ce.etape, ce.maj_le, ce.cree_le, ce.transmise_le, oe.id AS offre_id, oe.titre, oe.entreprise, oe.ville, oe.url_origine, oe.statut AS statut_offre FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id WHERE ce.candidat_id = ? ORDER BY ce.cree_le DESC', u.id)
     },
   ],
 ]

@@ -4,7 +4,7 @@
 import { DECISIONS_RETOUR, ETAPES_SOURCING, HONORAIRES_STATUTS, PRESTATIONS, RELATIONS_ENTREPRISE, STATUTS_DEMANDE, URGENCES } from '../commun/referentiels'
 import { candidatsTalentPool, evaluer, lirePoids } from './match'
 import { administrateurs as admins, exigerRecruteur, membresEntreprise } from './metier'
-import { choix, entier, Env, exec, exigerRole, introuvable, invalide, journaliser, lireJson, listeTextes, maintenant, notifier, texte, tous, uid, un } from './noyau'
+import { choix, entier, Env, exec, exigerRole, introuvable, invalide, journaliser, lireJson, listeTextes, maintenant, notifier, texte, tous, uid, un, prochainNumero } from './noyau'
 import type { Route } from './routeur'
 import { completude, detecterMetier, majRepertoire, normaliser, normaliserNom, slugEntreprise } from './veille'
 
@@ -383,10 +383,11 @@ export const routesSourcing: Route[] = [
       const d = await un<any>(c.env, "SELECT * FROM demandes_recrutement WHERE id = ? AND entreprise_id = ? AND statut IN ('soumise','analysee')", c.params.id, ent.entreprise_id)
       if (!d) throw invalide('Cette demande ne peut plus être validée.')
       const t = maintenant()
-      await exec(c.env, "UPDATE demandes_recrutement SET statut = 'validee', validee_le = ?, maj_le = ? WHERE id = ?", t, t, d.id)
-      await historiqueDemande(c.env, d.id, user.id, 'validee', 'Analyse validée par l’entreprise : le recrutement peut démarrer.')
-      await notifier(c.env, await admins(c.env), 'demande', `Demande validée : ${d.titre}`, ent.nom, `/admin/demandes/${d.id}`)
-      return { ok: true }
+      const mission = d.numero_mission ?? (await prochainNumero(c.env, 'MR', 3))
+      await exec(c.env, "UPDATE demandes_recrutement SET statut = 'validee', validee_le = ?, numero_mission = ?, maj_le = ? WHERE id = ?", t, mission, t, d.id)
+      await historiqueDemande(c.env, d.id, user.id, 'validee', `Analyse validée par l’entreprise : mission ${mission} ouverte, le recrutement peut démarrer.`)
+      await notifier(c.env, await admins(c.env), 'demande', `Mission ${mission} : ${d.titre}`, ent.nom, `/admin/demandes/${d.id}`)
+      return { ok: true, numero_mission: mission }
     },
   ],
   [

@@ -18,6 +18,7 @@ import {
   tous,
   uid,
   un,
+  prochainNumero,
 } from './noyau'
 import type { Route } from './routeur'
 
@@ -188,7 +189,7 @@ export const routesCandidat: Route[] = [
       const u = exigerRole(c, 'candidat')
       const rows = await tous<any>(
         c.env,
-        `SELECT ca.id, ca.etape, ca.cree_le, ca.maj_le, ca.score, o.id AS offre_id, o.titre, o.ville, o.pays, o.contrat, o.statut AS offre_statut,
+        `SELECT ca.id, ca.reference, ca.etape, ca.cree_le, ca.maj_le, ca.score, o.id AS offre_id, o.reference AS offre_reference, o.titre, o.ville, o.pays, o.contrat, o.statut AS offre_statut,
                 CASE WHEN o.confidentielle = 1 THEN 'Entreprise confidentielle' ELSE e.nom END AS entreprise_nom,
                 (SELECT COUNT(*) FROM assignations a WHERE a.candidature_id = ca.id AND a.statut = 'a_faire') AS tests_a_faire,
                 cv.id AS conversation_id,
@@ -235,8 +236,9 @@ export const routesCandidat: Route[] = [
     async (c) => {
       const u = exigerRole(c, 'candidat')
       const b = await c.corps()
-      const o = await un<any>(c.env, "SELECT id, titre, entreprise_id, tests_requis, statut, expire_le FROM offres WHERE id = ?", c.params.id)
+      const o = await un<any>(c.env, "SELECT id, titre, reference, nb_postes, entreprise_id, tests_requis, statut, expire_le, (SELECT COUNT(*) FROM candidatures x WHERE x.offre_id = offres.id AND x.etape = 'embauche') AS embauches FROM offres WHERE id = ?", c.params.id)
       if (!o || o.statut !== 'publiee') throw introuvable("Cette offre n'accepte plus de candidatures.")
+      if (o.embauches >= (o.nb_postes || 1)) throw invalide('Tous les postes de cette offre sont pourvus.')
       if (o.expire_le && o.expire_le < maintenant().slice(0, 10)) throw invalide('Cette offre a expiré.')
       if (await un(c.env, 'SELECT 1 FROM candidatures WHERE offre_id = ? AND candidat_id = ?', o.id, u.id)) throw invalide('Vous avez déjà postulé à cette offre.')
       const p = await un<any>(c.env, 'SELECT cv_fichier_id FROM profils_candidats WHERE utilisateur_id = ?', u.id)
@@ -245,9 +247,10 @@ export const routesCandidat: Route[] = [
       if (!cv) throw invalide('Ajoutez votre CV avant de postuler.')
       const id = uid()
       const t = maintenant()
+      const reference = await prochainNumero(c.env, 'CA', 5)
       await exec(
         c.env,
-        'INSERT INTO candidatures (id, offre_id, candidat_id, message, cv_fichier_id, etape, source, cree_le, maj_le) VALUES (?,?,?,?,?,?,?,?,?)',
+        'INSERT INTO candidatures (id, offre_id, candidat_id, message, cv_fichier_id, etape, source, cree_le, maj_le, reference) VALUES (?,?,?,?,?,?,?,?,?,?)',
         id,
         o.id,
         u.id,
@@ -257,8 +260,11 @@ export const routesCandidat: Route[] = [
         texte(b.source, 'La source', { max: 40 }) ?? 'site',
         t,
         t,
+        reference,
       )
-      await evenement(c.env, id, u.id, 'candidature', 'Candidature envoyée', true)
+      await evenement(c.env, id, u.id, 'candidature', `Candidature envoyée : n° ${reference}${o.reference ? ` (offre ${o.reference})` : ''}`, true)
+      // Accusé de réception dans l'espace du candidat, avec son numéro de dossier.
+      await notifier(c.env, [u.id], 'candidature', `Candidature reçue : n° ${reference}`, `${o.titre}${o.reference ? ` (${o.reference})` : ''}. Gardez ce numéro pour suivre votre dossier.`, `/espace/candidatures/${id}`)
       // Tests demandés par l'offre : assignés automatiquement.
       const tests = lireJson<string[]>(o.tests_requis, [])
       for (const testId of tests) {
@@ -280,7 +286,7 @@ export const routesCandidat: Route[] = [
       await recalculerScore(c.env, id)
       await notifier(c.env, await membresEntreprise(c.env, o.entreprise_id), 'candidature', `Nouvelle candidature : ${o.titre}`, c.user!.nom, `/recruteur/candidatures/${id}`)
       await journaliser(c.env, u.id, 'candidature.creee', 'candidature', id)
-      return { id, testsAFaire: tests.length }
+      return { id, reference, testsAFaire: tests.length }
     },
   ],
 

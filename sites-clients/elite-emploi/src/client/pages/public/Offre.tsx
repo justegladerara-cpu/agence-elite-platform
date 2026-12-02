@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Bookmark, BookmarkCheck, CheckCircle2, ClipboardCheck, ExternalLink, GraduationCap, MapPin, Share2, Timer, Wallet, BriefcaseBusiness, Building2 } from 'lucide-react'
+import { BadgeCheck, Bookmark, BookmarkCheck, CheckCircle2, Hash, Users, ClipboardCheck, ExternalLink, GraduationCap, MapPin, Share2, Timer, Wallet, BriefcaseBusiness, Building2 } from 'lucide-react'
 import { formatSalaire, NIVEAUX_ETUDES } from '../../../commun/referentiels'
 import { api, useDonnees } from '../../api'
 import { LogoEntreprise } from '../../composants/offres'
 import { Badge, Bouton, Carte, Erreur, Fenetre, LienBouton, PageChargement, Zone } from '../../composants/ui'
 import { contrat, dateCourte, lieu, teletravail } from '../../format'
 import { useSession } from '../../session'
+
+const ETATS: Record<string, [string, string]> = { ouverte: ['Candidatures ouvertes', 'vert'], en_selection: ['En sélection', 'bleu'], pourvue: ['Pourvue', 'gris'], fermee: ['Fermée', 'gris'] }
 
 function Liste({ texte }: { texte?: string | null }) {
   if (!texte) return null
@@ -98,10 +100,13 @@ export function Offre() {
       <div className="flex items-center gap-2 font-medium">
         <CheckCircle2 className="h-4 w-4" /> Vous avez postulé le {dateCourte(data.candidature.cree_le)}
       </div>
+      {data.candidature.reference && <p className="mt-1">Votre numéro de candidature : <strong>{data.candidature.reference}</strong></p>}
       <Link to={`/espace/candidatures/${data.candidature.id}`} className="mt-2 inline-block font-medium underline">
         Suivre ma candidature
       </Link>
     </div>
+  ) : o.etat_recrutement === 'pourvue' ? (
+    <div className="rounded-md bg-slate-100 p-4 text-center text-sm font-medium text-slate-700">Tous les postes sont pourvus : candidatures closes.</div>
   ) : o.statut === 'publiee' ? (
     <Bouton taille="lg" className="w-full" onClick={clicPostuler}>
       Postuler à cette offre
@@ -120,6 +125,19 @@ export function Offre() {
           <div className="mt-4 flex flex-wrap items-start gap-5">
             <LogoEntreprise id={o.logo_fichier_id} nom={o.entreprise_nom} taille="lg" />
             <div className="min-w-[220px] flex-1">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                {o.reference && (
+                  <Badge>
+                    <Hash className="h-3 w-3" /> Réf. {o.reference}
+                  </Badge>
+                )}
+                {o.etat_recrutement && <Badge ton={ETATS[o.etat_recrutement]?.[1]}>{ETATS[o.etat_recrutement]?.[0]}</Badge>}
+                {o.offre_verifiee && (
+                  <Badge ton="vert">
+                    <BadgeCheck className="h-3.5 w-3.5" /> Offre vérifiée par Elite Emploi
+                  </Badge>
+                )}
+              </div>
               <h1 className="text-2xl font-semibold sm:text-3xl">{o.titre}</h1>
               <p className="mt-1 text-slate-600">
                 {o.entreprise_slug ? (
@@ -148,6 +166,11 @@ export function Offre() {
                   </span>
                 )}
                 {o.experience_min ? <span>{o.experience_min} an(s) d’expérience minimum</span> : null}
+                {o.nb_postes > 1 && (
+                  <span className="flex items-center gap-1.5">
+                    <Users className="h-4 w-4 text-slate-400" /> {o.nb_postes} postes{o.postes_pourvus ? ` (${o.postes_pourvus} pourvu${o.postes_pourvus > 1 ? 's' : ''})` : ''}
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex gap-2">
@@ -210,9 +233,10 @@ export function Offre() {
             {o.entreprise_id === 'ent-agence-elite' && (
               <p className="mt-3 text-center text-xs text-slate-500">
                 Ou envoyez votre CV à{' '}
-                <a className="lien" href={`mailto:recrutement@agence-elite.fr?subject=${encodeURIComponent(`Candidature : ${o.titre}`)}`}>
+                <a className="lien" href={`mailto:recrutement@agence-elite.fr?subject=${encodeURIComponent(`Candidature ${o.reference ?? ''} – ${o.titre}`.replace('  ', ' '))}`}>
                   recrutement@agence-elite.fr
                 </a>
+                {o.reference && <span className="block">en indiquant la référence {o.reference} dans l’objet</span>}
               </p>
             )}
             <dl className="mt-5 space-y-2.5 text-sm">
@@ -228,7 +252,7 @@ export function Offre() {
               )}
               <div className="flex justify-between gap-2">
                 <dt className="text-slate-500">Référence</dt>
-                <dd className="font-mono text-xs text-slate-600">{o.id.slice(0, 8).toUpperCase()}</dd>
+                <dd className="font-mono text-xs text-slate-600">{o.reference ?? o.id.slice(0, 8).toUpperCase()}</dd>
               </div>
             </dl>
             {data.tests.length > 0 && (

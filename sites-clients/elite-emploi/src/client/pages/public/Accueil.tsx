@@ -4,6 +4,7 @@ import { ArrowRight, BarChart3, BriefcaseBusiness, CalendarCheck2, ClipboardChec
 import { PAYS } from '../../../commun/referentiels'
 import { useDonnees } from '../../api'
 import { CarteOffre } from '../../composants/offres'
+import { CarteOffreExterne } from '../../composants/externes'
 import { LienBouton, Squelette } from '../../composants/ui'
 import { nomPays } from '../../../commun/referentiels'
 import { useCompteur } from '../../animations'
@@ -91,16 +92,28 @@ export function Accueil() {
               </div>
             ))}
           </div>
-        ) : data.offres.length ? (
+        ) : data.offres.length || data.offres_externes?.length ? (
           <div className="grid gap-4 md:grid-cols-2">
             {data.offres.map((o: any) => (
               <div key={o.id} className="cascade">
                 <CarteOffre o={o} />
               </div>
             ))}
+            {(data.offres_externes ?? []).map((o: any) => (
+              <div key={o.id} className="cascade">
+                <CarteOffreExterne o={o} />
+              </div>
+            ))}
           </div>
         ) : (
           <p className="text-sm text-slate-500">Aucune offre en ligne pour le moment.</p>
+        )}
+        {data && data.chiffres.offres > 0 && (
+          <div className="mt-6 text-center">
+            <LienBouton to="/offres" variante="secondaire">
+              Voir les {data.chiffres.offres.toLocaleString('fr-FR')} offres
+            </LienBouton>
+          </div>
         )}
         {data && (data.metiers.length > 0 || data.villes.length > 0) && (
           <div className="mt-10 grid gap-8 md:grid-cols-2">

@@ -29,6 +29,7 @@ import {
   verifierMotDePasse,
 } from './noyau'
 import type { Route } from './routeur'
+import { publique as offreExternePublique } from './routes-veille'
 
 async function slugEntreprise(c: Ctx, nom: string) {
   const base = slugifier(nom) || 'entreprise'
@@ -243,16 +244,37 @@ export const routesPubliques: Route[] = [
     '/api/accueil',
     async (c) => {
       const t = maintenant().slice(0, 10)
-      const [offres, entreprises, candidats, une, metiers, villes] = await Promise.all([
+      // L'accueil montre toutes les offres : celles publiées sur Elite Emploi et celles repérées ailleurs (source indiquée).
+      const ext = "statut = 'publiee' AND doublon_de IS NULL"
+      const [offres, externes, entreprises, repertoire, candidats, une, recentesExternes, metiers, villes] = await Promise.all([
         un<{ n: number }>(c.env, "SELECT COUNT(*) AS n FROM offres WHERE statut = 'publiee' AND (expire_le IS NULL OR expire_le >= ?)", t),
+        un<{ n: number }>(c.env, `SELECT COUNT(*) AS n FROM offres_externes WHERE ${ext}`),
         un<{ n: number }>(c.env, "SELECT COUNT(*) AS n FROM entreprises WHERE statut = 'verifiee'"),
+        un<{ n: number }>(c.env, "SELECT COUNT(*) AS n FROM repertoire_entreprises WHERE statut != 'masquee' AND (nb_offres > 0 OR statut = 'verifiee') AND entreprise_id IS NULL"),
         un<{ n: number }>(c.env, "SELECT COUNT(*) AS n FROM utilisateurs WHERE role = 'candidat' AND statut = 'actif'"),
         listeOffres(c, { une: true, limite: 6 }),
-        tous(c.env, "SELECT metier, COUNT(*) AS n FROM offres WHERE statut = 'publiee' AND metier IS NOT NULL AND (expire_le IS NULL OR expire_le >= ?) GROUP BY metier ORDER BY n DESC LIMIT 12", t),
-        tous(c.env, "SELECT ville, pays, COUNT(*) AS n FROM offres WHERE statut = 'publiee' AND ville IS NOT NULL AND (expire_le IS NULL OR expire_le >= ?) GROUP BY ville, pays ORDER BY n DESC LIMIT 8", t),
+        tous<any>(c.env, `SELECT oe.*, s.nom AS source_nom FROM offres_externes oe JOIN sources_veille s ON s.id = oe.source_id WHERE oe.statut = 'publiee' AND oe.doublon_de IS NULL ORDER BY COALESCE(oe.publiee_le, oe.detectee_le) DESC LIMIT 6`),
+        tous<{ metier: string; n: number }>(
+          c.env,
+          `SELECT metier, SUM(n) AS n FROM (SELECT metier, COUNT(*) AS n FROM offres WHERE statut = 'publiee' AND metier IS NOT NULL AND (expire_le IS NULL OR expire_le >= ?) GROUP BY metier
+             UNION ALL SELECT metier, COUNT(*) AS n FROM offres_externes WHERE ${ext} AND metier IS NOT NULL AND metier != '' GROUP BY metier) GROUP BY metier ORDER BY n DESC LIMIT 12`,
+          t,
+        ),
+        tous<{ ville: string; pays: string; n: number }>(
+          c.env,
+          `SELECT ville, pays, SUM(n) AS n FROM (SELECT ville, pays, COUNT(*) AS n FROM offres WHERE statut = 'publiee' AND ville IS NOT NULL AND (expire_le IS NULL OR expire_le >= ?) GROUP BY ville, pays
+             UNION ALL SELECT ville, COALESCE(pays, 'CG') AS pays, COUNT(*) AS n FROM offres_externes WHERE ${ext} AND ville IS NOT NULL AND ville != '' GROUP BY ville, pays) GROUP BY ville, pays ORDER BY n DESC LIMIT 8`,
+          t,
+        ),
       ])
       const tests = await un<{ n: number }>(c.env, "SELECT COUNT(*) AS n FROM tests WHERE public = 1 AND statut = 'publie'")
-      return { chiffres: { offres: offres?.n ?? 0, entreprises: entreprises?.n ?? 0, candidats: candidats?.n ?? 0, tests: tests?.n ?? 0 }, offres: une.items, metiers, villes }
+      return {
+        chiffres: { offres: (offres?.n ?? 0) + (externes?.n ?? 0), offres_elite: offres?.n ?? 0, offres_externes: externes?.n ?? 0, entreprises: (entreprises?.n ?? 0) + (repertoire?.n ?? 0), candidats: candidats?.n ?? 0, tests: tests?.n ?? 0 },
+        offres: une.items,
+        offres_externes: recentesExternes.map(offreExternePublique),
+        metiers,
+        villes,
+      }
     },
   ],
 
@@ -281,11 +303,12 @@ export const routesPubliques: Route[] = [
     async (c) => {
       const o = await un<any>(
         c.env,
-        `SELECT o.*, e.nom AS entreprise_nom, e.slug AS entreprise_slug, e.secteur AS entreprise_secteur, e.description AS entreprise_description,
+        `SELECT o.*, e.nom AS entreprise_nom, e.nature AS entreprise_nature, e.slug AS entreprise_slug, e.secteur AS entreprise_secteur, e.description AS entreprise_description,
                 e.taille AS entreprise_taille, e.site AS entreprise_site, e.logo_fichier_id
-         FROM offres o JOIN entreprises e ON e.id = o.entreprise_id WHERE o.id = ? OR o.slug = ?`,
+         FROM offres o JOIN entreprises e ON e.id = o.entreprise_id WHERE o.id = ? OR o.slug = ? OR o.reference = ?`,
         c.params.id,
         c.params.id,
+        c.params.id.toUpperCase(),
       )
       if (!o) throw introuvable("Cette offre n'existe pas.")
       const estMembre = c.user && (c.user.role === 'admin' || (await un(c.env, 'SELECT 1 FROM entreprise_membres WHERE entreprise_id = ? AND utilisateur_id = ?', o.entreprise_id, c.user.id)))
@@ -296,7 +319,7 @@ export const routesPubliques: Route[] = [
       let candidature = null
       let favori = false
       if (c.user) {
-        candidature = await un(c.env, 'SELECT id, etape, cree_le FROM candidatures WHERE offre_id = ? AND candidat_id = ?', o.id, c.user.id)
+        candidature = await un(c.env, 'SELECT id, reference, etape, cree_le FROM candidatures WHERE offre_id = ? AND candidat_id = ?', o.id, c.user.id)
         favori = Boolean(await un(c.env, "SELECT 1 FROM favoris WHERE utilisateur_id = ? AND nature = 'offre' AND cible_id = ?", c.user.id, o.id))
       }
       const similaires = await tous(
@@ -307,6 +330,7 @@ export const routesPubliques: Route[] = [
         o.metier,
         o.entreprise_id,
       )
+      Object.assign(o, await etatOffre(c.env, o))
       return { offre: masquer(o), tests, candidature, favori, similaires: similaires.map(masquer), gestion: Boolean(estMembre) }
     },
   ],
@@ -346,6 +370,19 @@ export const routesPubliques: Route[] = [
       ),
   ],
 ]
+
+// État visible d'une offre : ouverte, en sélection (des candidats avancent), pourvue (tous les postes recrutés),
+// fermée. « Offre vérifiée » : offre gérée directement par Agence Elite.
+async function etatOffre(env: Ctx['env'], o: any) {
+  const n = await un<any>(
+    env,
+    "SELECT SUM(CASE WHEN etape = 'embauche' THEN 1 ELSE 0 END) AS embauches, SUM(CASE WHEN etape IN ('preselection','test','entretien','offre') THEN 1 ELSE 0 END) AS selection FROM candidatures WHERE offre_id = ?",
+    o.id,
+  )
+  const postes = o.nb_postes || 1
+  const etat = o.statut !== 'publiee' || (o.expire_le && o.expire_le < maintenant().slice(0, 10)) ? 'fermee' : (n?.embauches ?? 0) >= postes ? 'pourvue' : (n?.selection ?? 0) > 0 ? 'en_selection' : 'ouverte'
+  return { etat_recrutement: etat, postes_pourvus: Math.min(postes, n?.embauches ?? 0), offre_verifiee: o.entreprise_nature === 'plateforme' }
+}
 
 function masquer(o: any) {
   if (o.confidentielle) {
@@ -387,11 +424,19 @@ export async function listeOffres(
     c.env,
     `SELECT o.id, o.slug, o.titre, o.metier, o.pays, o.ville, o.contrat, o.teletravail, o.salaire_min, o.salaire_max, o.devise, o.a_la_une,
             o.publiee_le, o.expire_le, o.confidentielle, o.competences, o.experience_min, e.nom AS entreprise_nom, e.slug AS entreprise_slug, e.logo_fichier_id,
+            o.reference, o.nb_postes, (e.nature = 'plateforme') AS offre_verifiee,
+            (SELECT COUNT(*) FROM candidatures ca WHERE ca.offre_id = o.id AND ca.etape = 'embauche') AS embauches,
+            (SELECT COUNT(*) FROM candidatures ca WHERE ca.offre_id = o.id AND ca.etape IN ('preselection','test','entretien','offre')) AS en_selection,
             substr(o.description, 1, 220) AS extrait
      ${sqlBase} ORDER BY ${ordre} LIMIT ? OFFSET ?`,
     ...p,
     limite,
     (page - 1) * limite,
   )
-  return { items: items.map(masquer), total, page, pages: Math.max(1, Math.ceil(total / limite)) }
+  return {
+    items: items.map((o: any) => masquer({ ...o, offre_verifiee: Boolean(o.offre_verifiee), etat_recrutement: o.embauches >= (o.nb_postes || 1) ? 'pourvue' : o.en_selection > 0 ? 'en_selection' : 'ouverte' })),
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / limite)),
+  }
 }

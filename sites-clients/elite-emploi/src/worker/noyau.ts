@@ -233,3 +233,11 @@ export async function notifier(env: Env, destinataires: string[], type: string, 
     ),
   )
 }
+
+// Numéros de référence : préfixe, année et compteur (EE-2026-0001 pour une offre, CA-2026-00001 pour une candidature,
+// MR-2026-001 pour une mission). Le compteur est incrémenté de façon atomique par la base.
+export async function prochainNumero(env: Env, prefixe: 'EE' | 'CA' | 'MR', largeur: number) {
+  const cle = `${prefixe}-${new Date().toISOString().slice(0, 4)}`
+  const r = await un<{ valeur: number }>(env, 'INSERT INTO compteurs (cle, valeur) VALUES (?, 1) ON CONFLICT(cle) DO UPDATE SET valeur = valeur + 1 RETURNING valeur', cle)
+  return `${cle}-${String(r?.valeur ?? 1).padStart(largeur, '0')}`
+}

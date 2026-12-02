@@ -25,6 +25,8 @@ export function CarteOffre({ o, compact = false }: { o: any; compact?: boolean }
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[15px] font-semibold text-marine-900 group-hover:text-marine-700">{o.titre}</h3>
             {o.a_la_une ? <Badge ton="bleu">À la une</Badge> : null}
+            {o.offre_verifiee ? <Badge ton="vert">Offre vérifiée</Badge> : null}
+            {o.etat_recrutement === 'pourvue' ? <Badge>Pourvue</Badge> : o.etat_recrutement === 'en_selection' ? <Badge ton="bleu">En sélection</Badge> : null}
           </div>
           <p className="mt-0.5 text-sm text-slate-600">{o.entreprise_nom}</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">

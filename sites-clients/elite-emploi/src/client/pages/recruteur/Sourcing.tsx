@@ -294,7 +294,7 @@ export function DemandeRecruteur() {
     <div className="space-y-6">
       <EnTete
         titre={d.titre}
-        description={`${d.reference} · ${PRESTATIONS[d.prestation]} · ${d.nb_postes} poste${d.nb_postes > 1 ? 's' : ''}${d.ville ? ` · ${d.ville}` : ''}`}
+        description={`${d.numero_mission ? `Mission ${d.numero_mission} · ` : ''}${d.reference} · ${PRESTATIONS[d.prestation]} · ${d.nb_postes} poste${d.nb_postes > 1 ? 's' : ''}${d.ville ? ` · ${d.ville}` : ''}`}
         retour={{ to: '/recruteur/demandes', label: 'Demandes' }}
         actions={<Badge ton={TON_DEMANDE[d.statut]}>{STATUTS_DEMANDE[d.statut]}</Badge>}
       />

@@ -50,7 +50,10 @@ export function MesCandidatures() {
                       <Link to={`/espace/candidatures/${c.id}`} className="font-medium text-marine-900 hover:underline">
                         {c.titre}
                       </Link>
-                      <div className="text-xs text-slate-500">{lieu(c.ville, c.pays)}</div>
+                      <div className="text-xs text-slate-500">
+                        {c.reference ? `N° ${c.reference} · ` : ''}
+                        {lieu(c.ville, c.pays)}
+                      </div>
                     </td>
                     <td className="text-slate-600">{c.entreprise_nom}</td>
                     <td className="whitespace-nowrap text-slate-600">{dateCourte(c.cree_le)}</td>
@@ -93,7 +96,7 @@ export function MaCandidature() {
       <EnTete
         retour={{ to: '/espace/candidatures', label: 'Mes candidatures' }}
         titre={data.titre}
-        description={`${data.entreprise_nom} · ${lieu(data.ville, data.pays)} · envoyée le ${dateCourte(data.cree_le)}`}
+        description={`${data.reference ? `Candidature n° ${data.reference} · ` : ''}${data.entreprise_nom} · ${lieu(data.ville, data.pays)} · envoyée le ${dateCourte(data.cree_le)}`}
         actions={
           <>
             <LienBouton to={`/espace/messages/${data.id}`} variante="secondaire" icone={<MessageSquare className="h-4 w-4" />}>
