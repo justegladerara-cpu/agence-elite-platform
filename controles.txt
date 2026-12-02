@@ -1,5 +1,8 @@
-robot : "veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T08:08:21.802Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":28,"trouvees":28,"erreurs":0,"journal":"[\"28 annonce(s) lue(s), 28 nouvelle(s), 0 doublon(s), 0 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}
-offres repérées publiées : 28
+robot : "veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T08:38:13.325Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":28,"trouvees":56,"erreurs":0,"journal":"[\"56 annonce(s) lue(s), 28 nouvelle(s), 0 doublon(s), 28 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}
+offres repérées publiées : 56
+offres avec rubriques détaillées : 0
+offres « Postuler avec Elite Emploi » : 0
+entreprises au répertoire : 
 / 200
 /offres 200
 /api/offres 200
@@ -11,4 +14,10 @@ offres repérées publiées : 28
 /connexion 200
 /espace 200
 /robots.txt 200
+/repertoire 200
+/api/repertoire 404
+/recruteur/demandes 200
+/api/recruteur/demandes 404
+/api/admin/demandes 404
+/admin/repertoire 200
 tests publics : 17
