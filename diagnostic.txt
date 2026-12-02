@@ -1,7 +1,7 @@
 == https://agence-elite-platform.justegladerara.workers.dev/rapport-elite-emploi.json
 {
-  "date": "2026-12-02T08:29:56.921Z",
-  "commit": "1d2759a36724e097758b40bcf52a2d9b51aaffb3",
+  "date": "2026-12-02T09:09:51.114Z",
+  "commit": "830e7aba944c2b6c39d3db18a6ff98a9e92862b2",
   "origine": "workers-builds",
   "node": "v22.23.5",
   "jetonPresent": true,
@@ -67,27 +67,27 @@
   "sonde": "publiée",
   "sante": {
     "ok": true,
-    "version": "1d2759a36724e097758b40bcf52a2d9b51aaffb3",
+    "version": "830e7aba944c2b6c39d3db18a6ff98a9e92862b2",
     "base": "ok",
-    "date": "2026-12-02T08:30:31.635Z",
+    "date": "2026-12-02T09:10:20.290Z",
     "veille": [
       {
         "id": "src-acpe",
         "statut": "active",
-        "derniere_collecte": "2026-12-02T08:08:21.802Z",
+        "derniere_collecte": "2026-12-02T09:08:25.146Z",
         "derniere_erreur": "Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR",
         "dernier_statut": "reussie",
-        "nouvelles": 28,
-        "trouvees": 28,
+        "nouvelles": 27,
+        "trouvees": 84,
         "erreurs": 0,
-        "journal": "[\"28 annonce(s) lue(s), 28 nouvelle(s), 0 doublon(s), 0 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"
+        "journal": "[\"84 annonce(s) lue(s), 27 nouvelle(s), 1 doublon(s), 56 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"
       }
     ]
   }
 }
 [code 200]
 == https://elite-emploi.justegladerara.workers.dev/api/sante
-{"ok":true,"version":"830e7aba944c2b6c39d3db18a6ff98a9e92862b2","base":"ok","date":"2026-12-02T09:10:34.223Z","veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T09:08:25.146Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":27,"trouvees":84,"erreurs":0,"journal":"[\"84 annonce(s) lue(s), 27 nouvelle(s), 1 doublon(s), 56 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}
+{"ok":true,"version":"830e7aba944c2b6c39d3db18a6ff98a9e92862b2","base":"ok","date":"2026-12-02T09:42:42.503Z","veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T09:38:40.714Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":25,"trouvees":111,"erreurs":0,"journal":"[\"111 annonce(s) lue(s), 25 nouvelle(s), 3 doublon(s), 83 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}
 [code 200]
 == https://elite-emploi-sonde.justegladerara.workers.dev/
 {"RAPPORT":{"date":"2026-12-02T09:09:51.114Z","commit":"830e7aba944c2b6c39d3db18a6ff98a9e92862b2","origine":"workers-builds","node":"v22.23.5","jetonPresent":true,"comptePresent":true,"variablesRetirees":["WRANGLER_CI_GENERATE_PREVIEW_ALIAS","WRANGLER_CI_OVERRIDE_NAME","WRANGLER_CI_MATCH_TAG","WRANGLER_CI_OVERRIDE_NETWORK_MODE_HOST"],"etat":"en ligne","etapes":[{"nom":"construction","code":0},{"nom":"d1-liste","statut":200,"ok":true,"erreurs":[]},{"nom":"kv-liste","statut":200,"ok":true,"erreurs":[]},{"nom":"migrations","code":0},{"nom":"publication","code":0},{"nom":"zone","statut":200,"ok":true,"erreurs":[]},{"nom":"pages-liste","statut":403,"ok":false,"erreurs":["10000 Authentication error"]},{"nom":"domaines","statut":200,"ok":true,"erreurs":[]},{"nom":"domaine","deja":true}],"ok":true,"sonde":"publiée","sante":{"ok":true,"version":"830e7aba944c2b6c39d3db18a6ff98a9e92862b2","base":"ok","date":"2026-12-02T09:10:20.290Z","veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T09:08:25.146Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":27,"trouvees":84,"erreurs":0,"journal":"[\"84 annonce(s) lue(s), 27 nouvelle(s), 1 doublon(s), 56 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}}}
