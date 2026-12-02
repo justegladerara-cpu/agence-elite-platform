@@ -1,4 +1,5 @@
-offres repérées publiées : 0
+robot : "veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T08:08:21.802Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":28,"trouvees":28,"erreurs":0,"journal":"[\"28 annonce(s) lue(s), 28 nouvelle(s), 0 doublon(s), 0 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}
+offres repérées publiées : 28
 / 200
 /offres 200
 /api/offres 200
