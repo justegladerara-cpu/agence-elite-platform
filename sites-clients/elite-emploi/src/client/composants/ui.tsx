@@ -239,7 +239,7 @@ export function Fenetre({ ouverte, fermer, titre, children, pied, large }: { ouv
 
 export function Onglets<T extends string>({ onglets, actif, changer }: { onglets: { id: T; label: ReactNode; compte?: number }[]; actif: T; changer: (id: T) => void }) {
   return (
-    <div className="mb-5 flex gap-1 overflow-x-auto border-b border-slate-200">
+    <div className="mb-5 flex flex-wrap gap-x-1 border-b border-slate-200">
       {onglets.map((o) => (
         <button
           key={o.id}
