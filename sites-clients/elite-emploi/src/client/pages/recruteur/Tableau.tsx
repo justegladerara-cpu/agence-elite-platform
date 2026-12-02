@@ -40,7 +40,7 @@ export function TableauRecruteur() {
           <p>Votre compte entreprise est en cours de vérification par Agence Elite. Vous pouvez préparer vos offres : elles seront publiées après validation.</p>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Offres en ligne" valeur={n(data.offres, 'statut', 'publiee')} detail={`${n(data.offres, 'statut', 'en_validation')} en validation · ${n(data.offres, 'statut', 'brouillon')} brouillon(s)`} icone={<BriefcaseBusiness className="h-4 w-4" />} />
         <Stat label="Candidatures en cours" valeur={enCours} detail={`${n(data.etapes, 'etape', 'nouvelle')} nouvelle(s) à étudier`} icone={<Users className="h-4 w-4" />} />
         <Stat label="Entretiens à venir" valeur={data.entretiens.length} icone={<CalendarClock className="h-4 w-4" />} />

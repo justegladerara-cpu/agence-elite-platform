@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { FournisseurSession } from './session'
 import './style.css'
+import { activerAnimationsGlobales } from './animations'
 
 // Filet de sécurité : en cas d'erreur d'affichage, un message clair plutôt qu'une page blanche.
 class FiletErreur extends Component<{ children: ReactNode }, { erreur: boolean }> {
@@ -27,6 +28,8 @@ class FiletErreur extends Component<{ children: ReactNode }, { erreur: boolean }
     )
   }
 }
+
+activerAnimationsGlobales()
 
 createRoot(document.getElementById('racine')!).render(
   <StrictMode>

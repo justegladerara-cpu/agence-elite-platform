@@ -6,6 +6,11 @@ import { useDonnees } from '../../api'
 import { CarteOffre } from '../../composants/offres'
 import { LienBouton, Squelette } from '../../composants/ui'
 import { nomPays } from '../../../commun/referentiels'
+import { useCompteur } from '../../animations'
+
+function Compteur({ v }: { v: number }) {
+  return <>{useCompteur(v).toLocaleString('fr-FR')}</>
+}
 
 export function Accueil() {
   const { data } = useDonnees('/api/accueil')
@@ -19,22 +24,22 @@ export function Accueil() {
     if (pays) p.set('pays', pays)
     nav(`/offres?${p}`)
   }
-  const nf = (n?: number) => new Intl.NumberFormat('fr-FR').format(n ?? 0)
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-gradient-to-b from-marine-50/70 to-white">
-        <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:pb-20 lg:pt-20">
+      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-marine-50/70 to-white">
+        <img src="/elite-emploi-icone.png" alt="" aria-hidden="true" className="pointer-events-none absolute -right-24 top-10 hidden w-[460px] opacity-[.07] lg:block xl:right-0" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14 lg:pb-20 lg:pt-20">
           <div className="max-w-3xl">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-marine-200 bg-white px-3 py-1 text-xs font-medium text-marine-700">
+            <p className="cascade mb-4 inline-flex items-center gap-2 rounded-full border border-marine-200 bg-white px-3 py-1 text-xs font-medium text-marine-700">
               <ShieldCheck className="h-3.5 w-3.5" /> Plateforme de recrutement d’Agence Elite
             </p>
-            <h1 className="text-3xl font-semibold leading-tight sm:text-4xl lg:text-[44px]">Le bon poste pour les candidats. Les bons profils pour les entreprises.</h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            <h1 className="cascade text-[28px] font-semibold leading-[1.15] xs:text-3xl sm:text-4xl lg:text-[46px]">Le bon poste pour les candidats. Les bons profils pour les entreprises.</h1>
+            <p className="cascade mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
               Offres d’emploi vérifiées, tests de compétences, suivi des candidatures et gestion complète des recrutements, au Congo et à l’international.
             </p>
           </div>
-          <form onSubmit={chercher} className="mt-8 flex max-w-3xl flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-carte sm:flex-row">
+          <form onSubmit={chercher} className="cascade mt-8 flex max-w-3xl flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-carte sm:flex-row">
             <label className="flex flex-1 items-center gap-2 px-3">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Métier, compétence, entreprise…" className="h-10 w-full border-0 bg-transparent text-sm outline-none" />
@@ -50,9 +55,9 @@ export function Accueil() {
                 ))}
               </select>
             </label>
-            <button className="h-10 rounded-md bg-marine-800 px-6 text-sm font-medium text-white transition hover:bg-marine-900">Rechercher</button>
+            <button className="h-11 rounded-md bg-marine-800 px-6 text-sm font-medium text-white transition hover:bg-marine-900 active:scale-[.98] sm:h-10">Rechercher</button>
           </form>
-          <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4">
+          <dl className="cascade mt-10 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4">
             {[
               ['Offres en ligne', data?.chiffres.offres],
               ['Entreprises', data?.chiffres.entreprises],
@@ -61,14 +66,14 @@ export function Accueil() {
             ].map(([l, v]) => (
               <div key={l as string}>
                 <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{l}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums text-marine-900">{data ? nf(v as number) : '—'}</dd>
+                <dd className="mt-1 text-2xl font-semibold tabular-nums text-marine-900">{data ? <Compteur v={Number(v ?? 0)} /> : '—'}</dd>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section className="revele mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             <h2 className="text-xl font-semibold">Offres récentes</h2>
@@ -89,7 +94,9 @@ export function Accueil() {
         ) : data.offres.length ? (
           <div className="grid gap-4 md:grid-cols-2">
             {data.offres.map((o: any) => (
-              <CarteOffre key={o.id} o={o} />
+              <div key={o.id} className="cascade">
+                <CarteOffre o={o} />
+              </div>
             ))}
           </div>
         ) : (
@@ -127,7 +134,7 @@ export function Accueil() {
 
       <section className="border-y border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2">
-          <div>
+          <div className="revele">
             <p className="text-xs font-semibold uppercase tracking-wider text-marine-500">Candidats</p>
             <h2 className="mt-2 text-xl font-semibold">Un espace pour piloter votre recherche</h2>
             <ul className="mt-6 space-y-4">
@@ -136,8 +143,8 @@ export function Accueil() {
                 [<ClipboardCheck key="b" className="h-5 w-5" />, 'Tests de compétences', 'Treize tests conçus par Agence Elite, notés immédiatement. Vos résultats renforcent vos candidatures.'],
                 [<CalendarCheck2 key="c" className="h-5 w-5" />, 'Suivi en temps réel', 'Étapes de chaque candidature, entretiens à confirmer, messages des recruteurs, alertes emploi.'],
               ].map(([i, t, d]) => (
-                <li key={t as string} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-marine-700 ring-1 ring-slate-200">{i}</span>
+                <li key={t as string} className="group flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-marine-700 shadow-sm ring-1 ring-slate-200 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:text-accent-600">{i}</span>
                   <div>
                     <p className="text-sm font-semibold text-marine-900">{t}</p>
                     <p className="mt-0.5 text-sm text-slate-600">{d}</p>
@@ -149,7 +156,7 @@ export function Accueil() {
               Créer mon profil candidat
             </LienBouton>
           </div>
-          <div>
+          <div className="revele revele-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-marine-500">Entreprises</p>
             <h2 className="mt-2 text-xl font-semibold">Toute la chaîne de recrutement, au même endroit</h2>
             <ul className="mt-6 space-y-4">
@@ -159,8 +166,8 @@ export function Accueil() {
                 [<Users key="c" className="h-5 w-5" />, 'Entretiens, évaluations et talents', 'Planifiez, évaluez à plusieurs avec une grille commune, constituez vos viviers de talents.'],
                 [<BarChart3 key="d" className="h-5 w-5" />, 'Pilotage', 'Tableaux de bord : volumes, sources, délais de recrutement et performance des offres.'],
               ].map(([i, t, d]) => (
-                <li key={t as string} className="flex gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-marine-700 ring-1 ring-slate-200">{i}</span>
+                <li key={t as string} className="group flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-marine-700 shadow-sm ring-1 ring-slate-200 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:text-accent-600">{i}</span>
                   <div>
                     <p className="text-sm font-semibold text-marine-900">{t}</p>
                     <p className="mt-0.5 text-sm text-slate-600">{d}</p>

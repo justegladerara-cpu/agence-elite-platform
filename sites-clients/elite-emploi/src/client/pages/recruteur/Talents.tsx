@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { Briefcase, FolderPlus, GraduationCap, Heart, Lock, Mail, MapPin, Phone, Search, Send, Trash2, Users } from 'lucide-react'
+import { Briefcase, ChevronDown, FolderPlus, GraduationCap, Heart, Lock, Mail, MapPin, Phone, Search, Send, SlidersHorizontal, Trash2, Users } from 'lucide-react'
 import { DISPONIBILITES, NIVEAUX_ETUDES, PAYS } from '../../../commun/referentiels'
 import { api, useDonnees } from '../../api'
 import { Avatar, Badge, Bouton, Carte, Champ, EnTete, Entree, Erreur, Fenetre, PageChargement, Selection, Vide, cx } from '../../composants/ui'
@@ -15,6 +15,7 @@ export function Talents() {
   const { data: viviers, recharger: rv } = useDonnees<any[]>('/api/recruteur/viviers')
   const { data: tests } = useDonnees<any[]>('/api/studio/tests')
   const [nouveau, setNouveau] = useState(false)
+  const [filtresOuverts, setFiltresOuverts] = useState(false)
   const [nom, setNom] = useState('')
   const lecteur = entreprise?.role === 'lecteur' && user?.role !== 'admin'
   const maj = (k: string, v: string) => {
@@ -59,7 +60,13 @@ export function Talents() {
       <EnTete titre="Talents" description="Recherchez dans les profils des candidats visibles par les recruteurs et constituez vos viviers." />
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
         <aside className="space-y-4">
-          <div className="carte space-y-3 p-4">
+          <button type="button" onClick={() => setFiltresOuverts(!filtresOuverts)} className="carte flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-slate-700 lg:hidden" aria-expanded={filtresOuverts}>
+            <span className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-marine-500" /> Filtres
+            </span>
+            <ChevronDown className={cx('h-4 w-4 transition-transform duration-200', filtresOuverts && 'rotate-180')} />
+          </button>
+          <div className={cx('carte space-y-3 p-4 lg:block', filtresOuverts ? 'block animate-apparition' : 'hidden')}>
             <div>
               <label className="etiquette">Pays</label>
               <Selection value={params.get('pays') ?? ''} onChange={(e) => maj('pays', e.target.value)}>
