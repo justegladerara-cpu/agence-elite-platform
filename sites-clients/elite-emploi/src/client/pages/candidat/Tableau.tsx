@@ -85,9 +85,12 @@ export function TableauCandidat() {
           <ul className="divide-y divide-slate-100">
             {data.recommandees.map((o: any) => (
               <li key={o.id}>
-                <Link to={`/offres/${o.id}`} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-slate-50">
+                <Link to={o.externe ? `/offres/externe/${o.id}` : `/offres/${o.id}`} className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-slate-50">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-marine-900">{o.titre}</p>
+                    <p className="truncate text-sm font-medium text-marine-900">
+                      {o.titre}
+                      {o.externe && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-slate-500">Offre externe</span>}
+                    </p>
                     <p className="truncate text-xs text-slate-500">
                       {o.entreprise_nom} · {lieu(o.ville, o.pays)}
                     </p>

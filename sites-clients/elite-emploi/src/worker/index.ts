@@ -30,7 +30,16 @@ export async function traiterApi(req: Request, env: Env): Promise<Response> {
     } catch (e) {
       base = `erreur : ${(e as Error).message}`
     }
-    return json({ ok: base === 'ok', version: env.VERSION ?? 'locale', base, date: new Date().toISOString() })
+    // État du robot de veille (sources publiques uniquement : aucune donnée personnelle).
+    let veille: unknown = null
+    try {
+      veille = (
+        await env.DB.prepare(
+          "SELECT s.id, s.statut, s.derniere_collecte, s.derniere_erreur, c.statut AS dernier_statut, c.nouvelles, c.trouvees, c.erreurs, substr(c.journal, 1, 300) AS journal FROM sources_veille s LEFT JOIN collectes c ON c.id = (SELECT id FROM collectes WHERE source_id = s.id ORDER BY debut DESC LIMIT 1) WHERE s.statut = 'active'",
+        ).all()
+      ).results
+    } catch {}
+    return json({ ok: base === 'ok', version: env.VERSION ?? 'locale', base, date: new Date().toISOString(), veille })
   }
   const r = trouver(ROUTES, req.method, url.pathname)
   if (!r) return json({ erreur: 'Adresse inconnue.' }, 404)
