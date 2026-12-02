@@ -3,7 +3,11 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  body { overflow-x: clip; }
+  /* Grilles : un enfant ne peut jamais élargir la page (textes longs, e-mails, tableaux). */
+  .grid > * { min-width: 0; }
+  img, video { max-width: 100%; }
   body { @apply bg-slate-50 text-slate-800 antialiased; font-feature-settings: 'cv11', 'ss01'; }
   h1, h2, h3 { @apply text-marine-900 tracking-tight; }
   :focus-visible { @apply outline-none ring-2 ring-marine-500 ring-offset-1; }
@@ -33,3 +37,37 @@
 .squelette { background: linear-gradient(90deg, #eef1f5 25%, #e2e7ee 37%, #eef1f5 63%); background-size: 400% 100%; animation: squelette 1.4s ease infinite; }
 @keyframes squelette { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- Mouvement : courbes et durées communes ---------- */
+:root { --ease-sortie: cubic-bezier(.22, .8, .3, 1); }
+.revele { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease-sortie), transform .5s var(--ease-sortie); }
+.revele.revele-visible { opacity: 1; transform: none; }
+.revele-1 { transition-delay: .06s; } .revele-2 { transition-delay: .12s; } .revele-3 { transition-delay: .18s; } .revele-4 { transition-delay: .24s; }
+/* Apparition en cascade des cartes d'une même grille (limitée aux 8 premières). */
+.cascade { animation: apparition .32s var(--ease-sortie) both; }
+.cascade:nth-child(2) { animation-delay: .04s; } .cascade:nth-child(3) { animation-delay: .08s; } .cascade:nth-child(4) { animation-delay: .12s; }
+.cascade:nth-child(5) { animation-delay: .16s; } .cascade:nth-child(6) { animation-delay: .2s; } .cascade:nth-child(n+7) { animation-delay: .24s; }
+.carte-interactive { transition: transform .18s var(--ease-sortie), box-shadow .18s var(--ease-sortie), border-color .18s; }
+@media (hover: hover) { .carte-interactive:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,31,58,.08); border-color: #c4d1e6; } }
+.barre-progression > div { transition: width .6s var(--ease-sortie); }
+
+/* ---------- Tableaux : pile de cartes lisible sur téléphone ---------- */
+@media (max-width: 639px) {
+  .tableau thead { display: none; }
+  .tableau, .tableau tbody { display: block; }
+  .tableau tbody tr { display: block; border-bottom: 1px solid #e2e8f0; padding: 10px 14px; }
+  .tableau td { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; border: 0; padding: 4px 0; text-align: right; }
+  .tableau td > * { min-width: 0; }
+  .tableau td::before { content: attr(data-label); flex-shrink: 0; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #64748b; padding-top: 2px; }
+  .tableau td:first-child { display: block; text-align: left; font-weight: 500; padding-bottom: 6px; }
+  .tableau td:first-child::before { content: none; }
+  .tableau td:not([data-label]), .tableau td[data-label='']  { justify-content: flex-end; }
+  .tableau td[data-label='']::before { content: none; }
+  /* Les conteneurs de tableaux ne défilent plus horizontalement sur téléphone. */
+  .overflow-x-auto:has(> .tableau) { overflow-x: visible; }
+}
+
+/* Champs plus confortables au doigt (et pas de zoom automatique sur iPhone : 16 px). */
+@media (max-width: 639px) {
+  .champ { min-height: 44px; font-size: 16px; }
+}

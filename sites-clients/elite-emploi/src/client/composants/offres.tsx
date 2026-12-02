@@ -18,7 +18,7 @@ export function LogoEntreprise({ id, nom, taille = 'md' }: { id?: string | null;
 export function CarteOffre({ o, compact = false }: { o: any; compact?: boolean }) {
   const salaire = formatSalaire(o.salaire_min, o.salaire_max, o.devise)
   return (
-    <Link to={`/offres/${o.id}`} className="group block rounded-lg border border-slate-200 bg-white p-5 transition-all duration-150 hover:border-marine-300 hover:shadow-carte">
+    <Link to={`/offres/${o.id}`} className="carte-interactive group block rounded-lg border border-slate-200 bg-white p-4 shadow-carte active:scale-[.995] sm:p-5">
       <div className="flex items-start gap-4">
         <LogoEntreprise id={o.logo_fichier_id} nom={o.entreprise_nom} />
         <div className="min-w-0 flex-1">

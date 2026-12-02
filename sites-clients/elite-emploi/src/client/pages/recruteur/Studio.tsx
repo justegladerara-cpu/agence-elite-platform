@@ -356,7 +356,7 @@ export function ResultatsTest() {
   return (
     <div className="space-y-6">
       <EnTete retour={{ to: '/recruteur/studio', label: 'Studio de tests' }} titre={`Résultats : ${data.test.titre}`} description={`Seuil de réussite : ${data.test.seuil} %`} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Passages" valeur={s.passages} />
         <Stat label="Score moyen" valeur={s.moyenne !== null ? `${s.moyenne} %` : '—'} />
         <Stat label="Taux de réussite" valeur={s.reussite !== null ? `${s.reussite} %` : '—'} />

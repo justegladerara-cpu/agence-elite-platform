@@ -2,6 +2,7 @@
 import { ButtonHTMLAttributes, ReactElement, ReactNode, cloneElement, isValidElement, useEffect, useId, useState, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes, forwardRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Loader2, X, Inbox, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { useCompteur } from '../animations'
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ')
@@ -141,14 +142,18 @@ export function EnTete({ titre, description, actions, retour }: { titre: ReactNo
   )
 }
 
+function ValeurAnimee({ valeur }: { valeur: number }) {
+  return <>{useCompteur(valeur).toLocaleString('fr-FR')}</>
+}
+
 export function Stat({ label, valeur, detail, icone }: { label: string; valeur: ReactNode; detail?: ReactNode; icone?: ReactNode }) {
   return (
-    <div className="carte animate-apparition p-4">
-      <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wide text-slate-500">
-        {label}
-        {icone && <span className="text-marine-400">{icone}</span>}
+    <div className="carte carte-interactive cascade p-3.5 sm:p-4">
+      <div className="flex items-start justify-between gap-2 text-[11px] font-medium uppercase leading-tight tracking-wide text-slate-500 sm:text-xs">
+        <span className="min-w-0">{label}</span>
+        {icone && <span className="shrink-0 text-marine-400">{icone}</span>}
       </div>
-      <div className="mt-2 text-2xl font-semibold text-marine-900 tabular-nums">{valeur}</div>
+      <div className="mt-2 text-xl font-semibold text-marine-900 tabular-nums sm:text-2xl">{typeof valeur === 'number' ? <ValeurAnimee valeur={valeur} /> : valeur}</div>
       {detail && <div className="mt-1 text-xs text-slate-500">{detail}</div>}
     </div>
   )
@@ -216,8 +221,9 @@ export function Fenetre({ ouverte, fermer, titre, children, pied, large }: { ouv
   }, [ouverte, fermer])
   if (!ouverte) return null
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-marine-950/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && fermer()} role="dialog" aria-modal="true">
-      <div className={cx('flex max-h-[92vh] w-full animate-apparition flex-col rounded-t-xl bg-white shadow-flottant sm:rounded-lg', large ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+    <div className="fixed inset-0 z-[70] flex animate-voile items-end justify-center bg-marine-950/40 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && fermer()} role="dialog" aria-modal="true">
+      <div className={cx('flex max-h-[92dvh] w-full animate-feuille flex-col rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-flottant sm:animate-fenetre sm:rounded-lg sm:pb-0', large ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-200 sm:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
           <h3 className="text-base font-semibold">{titre}</h3>
           <button onClick={fermer} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Fermer">
@@ -225,7 +231,7 @@ export function Fenetre({ ouverte, fermer, titre, children, pied, large }: { ouv
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {pied && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3">{pied}</div>}
+        {pied && <div className="flex flex-col-reverse gap-2 border-t border-slate-100 px-5 py-3 sm:flex-row sm:flex-wrap sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">{pied}</div>}
       </div>
     </div>
   )

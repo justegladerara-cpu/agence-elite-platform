@@ -53,7 +53,7 @@ export function TableauAdmin() {
           )}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Candidats" valeur={n(data.comptes, 'role', 'candidat')} icone={<Users className="h-4 w-4" />} />
         <Stat label="Entreprises" valeur={somme(data.entreprises)} detail={`${n(data.entreprises, 'statut', 'verifiee')} vérifiée(s)`} icone={<Building2 className="h-4 w-4" />} />
         <Stat label="Offres en ligne" valeur={n(data.offres, 'statut', 'publiee')} detail={`${somme(data.offres)} au total`} />

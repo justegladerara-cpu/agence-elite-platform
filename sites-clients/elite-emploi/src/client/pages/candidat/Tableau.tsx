@@ -17,7 +17,7 @@ export function TableauCandidat() {
   return (
     <div className="space-y-6">
       <EnTete titre={`Bonjour ${user?.nom.split(' ')[0] ?? ''}`} description="Votre recherche d’emploi en un coup d’œil." actions={<LienBouton to="/offres">Trouver une offre</LienBouton>} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Candidatures" valeur={total} detail={`${enCours} en cours`} icone={<Briefcase className="h-4 w-4" />} />
         <Stat label="Tests à passer" valeur={data.tests.length} icone={<ClipboardCheck className="h-4 w-4" />} />
         <Stat label="Entretiens à venir" valeur={data.entretiens.length} icone={<CalendarClock className="h-4 w-4" />} />

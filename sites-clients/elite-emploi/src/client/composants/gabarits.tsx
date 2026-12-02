@@ -78,7 +78,16 @@ export function GabaritPublic() {
           <Logo />
           <nav className="hidden items-center gap-1 md:flex">
             {liens.map(([to, l]) => (
-              <NavLink key={to} to={to} className={({ isActive }) => cx('rounded-md px-3 py-2 text-sm font-medium transition-colors', isActive ? 'text-marine-900' : 'text-slate-600 hover:text-marine-900')}>
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  cx(
+                    'relative rounded-md px-3 py-2 text-sm font-medium transition-colors after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:origin-left after:rounded-full after:bg-accent-600 after:transition-transform after:duration-300',
+                    isActive ? 'text-marine-900 after:scale-x-100' : 'text-slate-600 after:scale-x-0 hover:text-marine-900',
+                  )
+                }
+              >
                 {l}
               </NavLink>
             ))}
@@ -99,16 +108,16 @@ export function GabaritPublic() {
               </>
             )}
           </div>
-          <button className="rounded-md p-2 text-slate-600 md:hidden" onClick={() => setMenu(!menu)} aria-label="Menu">
+          <button className="-mr-2 rounded-md p-2 text-slate-600 transition active:scale-95 md:hidden" onClick={() => setMenu(!menu)} aria-label="Menu" aria-expanded={menu}>
             {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
         {menu && (
-          <div className="animate-apparition border-t border-slate-100 bg-white px-4 py-3 md:hidden">
+          <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] animate-apparition overflow-y-auto border-b border-slate-200 bg-white px-4 py-3 shadow-flottant md:hidden">
             {liens.map(([to, l]) => (
-              <Link key={to} to={to} className="block rounded-md px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+              <NavLink key={to} to={to} className={({ isActive }) => cx('flex items-center rounded-md px-3 py-3 text-[15px] font-medium transition-colors', isActive ? 'bg-marine-50 text-marine-900' : 'text-slate-700 hover:bg-slate-50')}>
                 {l}
-              </Link>
+              </NavLink>
             ))}
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
               {user ? (
@@ -130,7 +139,9 @@ export function GabaritPublic() {
         )}
       </header>
       <main className="flex-1">
-        <Outlet />
+        <div key={pathname} className="animate-page">
+          <Outlet />
+        </div>
       </main>
       <PiedDePage infos={infos} />
     </div>
@@ -335,16 +346,19 @@ export function GabaritEspace({ role }: { role: 'candidat' | 'recruteur' | 'admi
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 bg-marine-950 lg:block">{barre}</aside>
       {ouvert && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-marine-950/50" onClick={() => setOuvert(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 animate-glisse bg-marine-950">{barre}</aside>
+          <div className="absolute inset-0 animate-voile bg-marine-950/50" onClick={() => setOuvert(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[min(18rem,85vw)] animate-tiroir bg-marine-950 shadow-2xl">{barre}</aside>
         </div>
       )}
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
-            <button className="rounded-md p-2 text-slate-600 lg:hidden" onClick={() => setOuvert(true)} aria-label="Menu">
+            <button className="-ml-2 rounded-md p-2 text-slate-600 transition hover:bg-slate-100 active:scale-95 lg:hidden" onClick={() => setOuvert(true)} aria-label="Menu">
               <Menu className="h-5 w-5" />
             </button>
+            <div className="lg:hidden">
+              <Logo />
+            </div>
             <Link to="/offres" className="hidden items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-500 hover:border-slate-300 sm:flex">
               <Search className="h-4 w-4" /> Rechercher une offre
             </Link>
@@ -365,8 +379,10 @@ export function GabaritEspace({ role }: { role: 'candidat' | 'recruteur' | 'admi
             </Link>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
-          <Outlet />
+        <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-8">
+          <div key={pathname} className="animate-page">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
