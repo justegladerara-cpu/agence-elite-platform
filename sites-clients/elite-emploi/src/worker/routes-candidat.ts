@@ -426,10 +426,10 @@ async function offresRecommandees(c: Ctx, userId: string) {
     maintenant().slice(0, 10),
     userId,
   )
-  // Offres repérées sur d'autres sites (veille emploi), publiées : proposées aussi, avec leur lien d'origine.
+  // Offres sélectionnées par l'équipe (veille emploi), publiées : proposées aussi.
   const externes = await tous<any>(
     c.env,
-    `SELECT x.id, x.titre, x.ville, x.pays, x.contrat, x.competences, x.detectee_le AS publiee_le, COALESCE(x.entreprise, s.nom) AS entreprise_nom, 1 AS externe
+    `SELECT x.id, x.titre, x.ville, x.pays, x.contrat, x.competences, x.detectee_le AS publiee_le, CASE WHEN x.entreprise IS NULL OR lower(x.entreprise) LIKE '%acpe%' OR lower(x.entreprise) LIKE '%agence congolaise%' THEN 'Entreprise non précisée' ELSE x.entreprise END AS entreprise_nom, 1 AS externe
      FROM offres_externes x JOIN sources_veille s ON s.id = x.source_id
      WHERE x.statut = 'publiee' AND x.doublon_de IS NULL AND (x.date_limite IS NULL OR x.date_limite >= ?) ORDER BY x.detectee_le DESC LIMIT 80`,
     maintenant().slice(0, 10),

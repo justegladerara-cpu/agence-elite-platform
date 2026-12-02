@@ -6,6 +6,7 @@ import { api, useDonnees } from '../../api'
 import { Badge, Bouton, Carte, Champ, EnTete, Entree, Erreur, Fenetre, Onglets, PageChargement, Selection, Stat, Vide, Zone, Bascule } from '../../composants/ui'
 import { dateCourte, dateHeure, ilYa, lieu } from '../../format'
 import { useSession } from '../../session'
+import { VueDirecte } from './Direct'
 
 const ROLES: Record<string, string> = { candidat: 'Candidat', recruteur: 'Recruteur', admin: 'Administrateur' }
 const STATUT_ENT: Record<string, [string, string]> = { en_attente: ['À vérifier', 'orange'], verifiee: ['Vérifiée', 'vert'], suspendue: ['Suspendue', 'rouge'] }
@@ -121,7 +122,8 @@ export function TableauAdmin() {
   const v = data.aValider
   return (
     <div className="space-y-6">
-      <EnTete titre="Administration" description="Supervision de la plateforme Elite Emploi." />
+      <EnTete titre="Administration" description="Vue globale de toute l’activité Elite Emploi, en temps réel." />
+      <VueDirecte />
       {(v.offres > 0 || v.entreprises > 0) && (
         <div className="flex flex-wrap gap-3">
           {v.offres > 0 && (

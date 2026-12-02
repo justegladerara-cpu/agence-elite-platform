@@ -39,7 +39,8 @@ async function historique(c: Ctx, offreId: string, action: string, detail?: stri
   await exec(c.env, 'INSERT INTO offres_externes_historique (id, offre_id, action, acteur_id, detail, cree_le) VALUES (?,?,?,?,?,?)', uid(), offreId, action, c.user?.id ?? null, detail ?? null, maintenant())
 }
 
-export const publique = (o: any) => ({
+// Vue complète (administration) : source et annonce d'origine, pour le travail interne de l'équipe.
+export const complete = (o: any) => ({
   id: o.id,
   titre: o.titre,
   entreprise: o.entreprise,
@@ -68,6 +69,21 @@ export const publique = (o: any) => ({
   entreprise_slug: o.entreprise_slug ?? null,
   externe: true,
 })
+
+// Vue publique : présentée comme toutes les offres Elite Emploi, sans source ni lien vers un autre site.
+// Les lignes qui renvoient ailleurs (site d'emploi, adresse web ou e-mail, lieu de dépôt) sont retirées : on postule sur Elite Emploi.
+const AILLEURS = /acpe|agence congolaise pour l.emploi|emploi ?congo|https?:\/\/|www\.|\S+@\S+\.\w+|site d.origine|d[ée]pos(er|ez|é)s? (au|à|a l)/i
+export const sansRenvoi = (t: string | null | undefined) =>
+  t ? t.split(/(?<=[.!?])\s+|\n+/).filter((l) => !AILLEURS.test(l)).join(' ').trim() || null : t ?? null
+export const publique = (o: any) => {
+  const { url_origine, source_nom, source_manuelle, verifiee_le, ...reste } = complete(o)
+  const details = Object.fromEntries(
+    Object.entries((reste.details ?? {}) as Record<string, string[]>)
+      .map(([k, v]) => [k, (Array.isArray(v) ? v : []).filter((l) => typeof l === 'string' && !AILLEURS.test(l))])
+      .filter(([, v]) => (v as string[]).length),
+  )
+  return { ...reste, entreprise: reste.entreprise && AILLEURS.test(reste.entreprise) ? null : reste.entreprise, resume: sansRenvoi(reste.resume), details, mode_candidature: 'elite' }
+}
 
 export const routesVeille: Route[] = [
   // ---------- Sources ----------
@@ -162,7 +178,7 @@ export const routesVeille: Route[] = [
         un<{ n: number }>(c.env, `SELECT COUNT(*) AS n FROM offres_externes oe WHERE ${where.join(' AND ')}`, ...p),
         tous<any>(c.env, 'SELECT statut, COUNT(*) AS n FROM offres_externes WHERE doublon_de IS NULL GROUP BY statut'),
       ])
-      return { items: items.map((o) => ({ ...publique(o), statut: o.statut, source_id: o.source_id, sources_vues: lireJson(o.sources_vues, []).length })), total: total?.n ?? 0, pages: Math.max(1, Math.ceil((total?.n ?? 0) / 30)), comptes: Object.fromEntries(comptes.map((x) => [x.statut, x.n])) }
+      return { items: items.map((o) => ({ ...complete(o), statut: o.statut, source_id: o.source_id, sources_vues: lireJson(o.sources_vues, []).length })), total: total?.n ?? 0, pages: Math.max(1, Math.ceil((total?.n ?? 0) / 30)), comptes: Object.fromEntries(comptes.map((x) => [x.statut, x.n])) }
     },
   ],
   [
@@ -204,7 +220,7 @@ export const routesVeille: Route[] = [
         tous(c.env, 'SELECT h.*, u.nom AS acteur_nom FROM offres_externes_historique h LEFT JOIN utilisateurs u ON u.id = h.acteur_id WHERE h.offre_id = ? ORDER BY h.cree_le DESC LIMIT 50', o.id),
         tous(c.env, 'SELECT ce.*, u.nom FROM candidatures_externes ce JOIN utilisateurs u ON u.id = ce.candidat_id WHERE ce.offre_externe_id = ? ORDER BY ce.cree_le DESC', o.id),
       ])
-      return { offre: { ...publique(o), statut: o.statut, motif: o.motif, sources_vues: lireJson(o.sources_vues, []) }, historique: hist, candidatures: cands }
+      return { offre: { ...complete(o), statut: o.statut, motif: o.motif, sources_vues: lireJson(o.sources_vues, []) }, historique: hist, candidatures: cands }
     },
   ],
   [
@@ -340,18 +356,21 @@ export const routesVeille: Route[] = [
       if (!o) throw introuvable('Cette offre n’est plus disponible.')
       const b = await c.corps()
       const p = await un<any>(c.env, 'SELECT cv_fichier_id, titre FROM profils_candidats WHERE utilisateur_id = ?', u.id)
-      if (o.mode_candidature === 'elite' && !p?.cv_fichier_id) throw invalide('Ajoutez votre CV dans votre profil avant de postuler via Elite Emploi.')
-      if (await un(c.env, 'SELECT 1 FROM candidatures_externes WHERE offre_externe_id = ? AND candidat_id = ?', o.id, u.id)) throw invalide('Vous avez déjà enregistré cette candidature.')
-      const statut = o.mode_candidature === 'elite' ? 'enregistree' : 'a_realiser_externe'
+      // Toutes les candidatures se font sur Elite Emploi : l'équipe étudie le dossier puis le transmet elle-même.
+      if (!p?.cv_fichier_id) throw invalide('Ajoutez votre CV dans votre profil avant de postuler.')
+      const ancienne = await un<{ id: string; statut: string; reference: string | null }>(c.env, 'SELECT id, statut, reference FROM candidatures_externes WHERE offre_externe_id = ? AND candidat_id = ?', o.id, u.id)
+      if (ancienne && ancienne.statut !== 'a_realiser_externe') throw invalide('Vous avez déjà postulé à cette offre.')
+      const statut = 'enregistree'
       const t = maintenant()
-      const id = uid()
-      // Numéro de dossier seulement quand Elite Emploi reçoit et étudie la candidature.
-      const reference = statut === 'enregistree' ? await prochainNumero(c.env, 'CA', 5) : null
-      await exec(c.env, 'INSERT INTO candidatures_externes (id, offre_externe_id, candidat_id, cv_fichier_id, message, statut, cree_le, maj_le, reference) VALUES (?,?,?,?,?,?,?,?,?)', id, o.id, u.id, p?.cv_fichier_id ?? null, texte(b.message, 'Le message', { max: 3000 }), statut, t, t, reference)
-      if (reference) await notifier(c.env, [u.id], 'candidature', `Candidature reçue : n° ${reference}`, `${o.titre}. Gardez ce numéro pour suivre votre dossier.`, '/espace/candidatures')
+      const id = ancienne?.id ?? uid()
+      const reference = ancienne?.reference ?? (await prochainNumero(c.env, 'CA', 5))
+      const message = texte(b.message, 'Le message', { max: 3000 })
+      if (ancienne) await exec(c.env, 'UPDATE candidatures_externes SET cv_fichier_id = ?, message = ?, statut = ?, maj_le = ?, reference = ? WHERE id = ?', p.cv_fichier_id, message, statut, t, reference, id)
+      else await exec(c.env, 'INSERT INTO candidatures_externes (id, offre_externe_id, candidat_id, cv_fichier_id, message, statut, cree_le, maj_le, reference) VALUES (?,?,?,?,?,?,?,?,?)', id, o.id, u.id, p.cv_fichier_id, message, statut, t, t, reference)
+      await notifier(c.env, [u.id], 'candidature', `Candidature reçue : n° ${reference}`, `${o.titre}. Gardez ce numéro pour suivre votre dossier.`, '/espace/candidatures')
       await journaliser(c.env, u.id, 'candidature_externe.creee', 'offre_externe', o.id, { statut })
-      if (statut === 'enregistree') await notifier(c.env, (await tous<{ id: string }>(c.env, "SELECT id FROM utilisateurs WHERE role = 'admin' AND statut = 'actif'")).map((a) => a.id), 'candidature', `Candidature à transmettre : ${o.titre}`, u.nom, '/admin/veille?onglet=candidatures')
-      return { id, statut, reference, url_origine: o.url_origine }
+      await notifier(c.env, (await tous<{ id: string }>(c.env, "SELECT id FROM utilisateurs WHERE role = 'admin' AND statut = 'actif'")).map((a) => a.id), 'candidature', `Candidature à transmettre : ${o.titre}`, u.nom, '/admin/veille?onglet=candidatures')
+      return { id, statut, reference }
     },
   ],
   [
@@ -359,7 +378,7 @@ export const routesVeille: Route[] = [
     '/api/candidat/candidatures-externes',
     async (c) => {
       const u = exigerRole(c, 'candidat')
-      return tous(c.env, 'SELECT ce.id, ce.reference, ce.statut, ce.etape, ce.maj_le, ce.cree_le, ce.transmise_le, oe.id AS offre_id, oe.titre, oe.entreprise, oe.ville, oe.url_origine, oe.statut AS statut_offre FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id WHERE ce.candidat_id = ? ORDER BY ce.cree_le DESC', u.id)
+      return tous(c.env, 'SELECT ce.id, ce.reference, ce.statut, ce.etape, ce.maj_le, ce.cree_le, ce.transmise_le, oe.id AS offre_id, oe.titre, oe.entreprise, oe.ville, oe.statut AS statut_offre FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id WHERE ce.candidat_id = ? ORDER BY ce.cree_le DESC', u.id)
     },
   ],
 ]

@@ -10,6 +10,7 @@ import {
   invalide,
   jetonAleatoire,
   journaliser,
+  lireJson,
   maintenant,
   notifier,
   texte,
@@ -19,6 +20,74 @@ import {
 import type { Route } from './routeur'
 
 export const routesAdmin: Route[] = [
+  // Vue en direct pour le super administrateur : chiffres du moment, robots de collecte et fil d'activité.
+  [
+    'GET',
+    '/api/admin/direct',
+    async (c) => {
+      exigerRole(c, 'admin')
+      const t = maintenant()
+      const jour = t.slice(0, 10)
+      const semaine = new Date(Date.now() - 7 * 86400_000).toISOString()
+      const heure = new Date(Date.now() - 3600_000).toISOString()
+      const [chiffres, robots, collectes, offresRecentes, candRecentes, inscrits, journal] = await Promise.all([
+        un<any>(
+          c.env,
+          `SELECT
+            (SELECT COUNT(*) FROM offres WHERE statut = 'publiee' AND (expire_le IS NULL OR expire_le >= ?)) AS offres_elite,
+            (SELECT COUNT(*) FROM offres_externes WHERE statut = 'publiee' AND doublon_de IS NULL) AS offres_selection,
+            (SELECT COUNT(*) FROM offres_externes WHERE statut IN ('detectee','verification','validee') AND doublon_de IS NULL) AS offres_a_verifier,
+            (SELECT COUNT(*) FROM offres_externes WHERE detectee_le >= ? AND doublon_de IS NULL) AS offres_jour,
+            (SELECT COUNT(*) FROM candidatures WHERE cree_le >= ?) + (SELECT COUNT(*) FROM candidatures_externes WHERE cree_le >= ?) AS candidatures_jour,
+            (SELECT COUNT(*) FROM candidatures WHERE cree_le >= ?) + (SELECT COUNT(*) FROM candidatures_externes WHERE cree_le >= ?) AS candidatures_semaine,
+            (SELECT COUNT(*) FROM candidatures_externes WHERE statut = 'enregistree') AS a_transmettre,
+            (SELECT COUNT(*) FROM candidatures WHERE etape = 'nouvelle') AS nouvelles_a_traiter,
+            (SELECT COUNT(*) FROM utilisateurs WHERE role = 'candidat' AND statut = 'actif') AS candidats,
+            (SELECT COUNT(*) FROM utilisateurs WHERE role = 'candidat' AND cree_le >= ?) AS candidats_jour,
+            (SELECT COUNT(*) FROM sessions WHERE cree_le >= ?) AS connexions_heure,
+            (SELECT COUNT(*) FROM entreprises WHERE statut = 'verifiee') + (SELECT COUNT(*) FROM repertoire_entreprises WHERE statut != 'masquee' AND entreprise_id IS NULL AND (nb_offres > 0 OR statut = 'verifiee')) AS entreprises,
+            (SELECT COUNT(*) FROM demandes_recrutement WHERE statut IN ('analysee','validee','en_cours','presentee')) AS missions_en_cours,
+            (SELECT COUNT(*) FROM demandes_recrutement WHERE statut = 'soumise') AS demandes_nouvelles`,
+          jour, jour, jour, jour, semaine, semaine, jour, heure,
+        ),
+        tous<any>(c.env, 'SELECT id, nom, statut, methode, frequence_heures, derniere_collecte, derniere_reussite, nb_offres, nb_nouveautes, nb_doublons, nb_erreurs, derniere_erreur, verrou FROM sources_veille ORDER BY statut, nom'),
+        tous<any>(c.env, 'SELECT co.id, co.source_id, s.nom AS source, co.declencheur, co.debut, co.fin, co.statut, co.trouvees, co.nouvelles, co.mises_a_jour, co.doublons, co.erreurs, co.journal FROM collectes co JOIN sources_veille s ON s.id = co.source_id ORDER BY co.debut DESC LIMIT 15'),
+        tous<any>(c.env, "SELECT id, titre, entreprise, ville, statut, detectee_le AS quand FROM offres_externes WHERE doublon_de IS NULL ORDER BY detectee_le DESC LIMIT 8"),
+        tous<any>(
+          c.env,
+          `SELECT * FROM (SELECT ca.reference, ca.cree_le AS quand, o.titre, u.nom FROM candidatures ca JOIN offres o ON o.id = ca.offre_id JOIN utilisateurs u ON u.id = ca.candidat_id
+             UNION ALL SELECT ce.reference, ce.cree_le AS quand, oe.titre, u.nom FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id JOIN utilisateurs u ON u.id = ce.candidat_id)
+           ORDER BY quand DESC LIMIT 8`,
+        ),
+        tous<any>(c.env, "SELECT nom, role, cree_le AS quand FROM utilisateurs WHERE role != 'admin' ORDER BY cree_le DESC LIMIT 6"),
+        tous<any>(c.env, 'SELECT j.action, j.cible_type, j.cree_le AS quand, u.nom FROM journal j LEFT JOIN utilisateurs u ON u.id = j.acteur_id ORDER BY j.cree_le DESC LIMIT 10'),
+      ])
+      // Le robot passe deux fois par heure (minutes 07 et 37, heure UTC).
+      const d = new Date()
+      const prochain = new Date(d)
+      const m = d.getUTCMinutes()
+      if (m < 7) prochain.setUTCMinutes(7, 0, 0)
+      else if (m < 37) prochain.setUTCMinutes(37, 0, 0)
+      else (prochain.setUTCHours(d.getUTCHours() + 1), prochain.setUTCMinutes(7, 0, 0))
+      const fil = [
+        ...offresRecentes.map((o) => ({ quand: o.quand, type: 'offre', texte: `Robot : offre ajoutée « ${o.titre} »${o.entreprise ? ` (${o.entreprise})` : ''}`, statut: o.statut })),
+        ...candRecentes.map((x) => ({ quand: x.quand, type: 'candidature', texte: `Candidature ${x.reference ?? ''} : ${x.nom} pour « ${x.titre} »` })),
+        ...inscrits.map((x) => ({ quand: x.quand, type: 'inscription', texte: `Inscription ${x.role === 'recruteur' ? 'entreprise' : 'candidat'} : ${x.nom}` })),
+        ...journal.map((x) => ({ quand: x.quand, type: 'action', texte: `${x.nom ?? 'Système'} · ${x.action}` })),
+        ...collectes.slice(0, 6).map((x) => ({ quand: x.debut, type: 'robot', texte: `Robot ${x.source} : ${x.trouvees} lue(s), ${x.nouvelles} nouvelle(s)${x.erreurs ? `, ${x.erreurs} erreur(s)` : ''}` })),
+      ]
+        .sort((a, b) => String(b.quand).localeCompare(String(a.quand)))
+        .slice(0, 25)
+      return {
+        maintenant: t,
+        chiffres,
+        robots: robots.map((r) => ({ ...r, en_cours: Boolean(r.verrou && r.verrou > new Date(Date.now() - 15 * 60_000).toISOString()), verrou: undefined })),
+        collectes: collectes.map((x) => ({ ...x, journal: lireJson<string[]>(x.journal, []) })),
+        prochain_passage: prochain.toISOString(),
+        fil,
+      }
+    },
+  ],
   [
     'GET',
     '/api/admin/tableau-de-bord',

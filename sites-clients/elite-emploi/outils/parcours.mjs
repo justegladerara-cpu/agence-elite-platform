@@ -309,12 +309,15 @@ try {
     await admin.getByText(/Offre : publiée/).waitFor()
   })
 
-  await etape('Candidat : offre externe, site d’origine et accord Talent Pool', async () => {
+  await etape('Candidat : offre sélectionnée, candidature sur Elite Emploi et accord Talent Pool', async () => {
     await cand.goto(`${URL}/offres?q=Soudeur`)
-    await cand.getByText('Offres repérées sur d’autres sites').waitFor()
+    await cand.getByText('Plus d’offres d’emploi au Congo').waitFor()
     await cand.getByRole('link', { name: /Démo Soudeur tuyauteur/ }).click()
-    await cand.getByText('Offre externe').first().waitFor()
-    await cand.getByRole('link', { name: 'Voir l’annonce d’origine' }).waitFor()
+    await cand.getByRole('button', { name: /Postuler avec Elite Emploi/ }).waitFor()
+    // Aucune mention de source ni lien vers un autre site.
+    const texte = await cand.locator('main').innerText()
+    if (/offre externe|annonce d.origine|repérée|site d.origine/i.test(texte)) throw new Error('La fiche mentionne encore une source externe')
+    if (await cand.locator('main a[href^="http"]').count()) throw new Error('La fiche contient un lien vers un autre site')
     await cand.goto(`${URL}/espace/profil`)
     const accord = cand.getByRole('checkbox', { name: /J'accepte qu'Elite Emploi utilise mon profil/ })
     if (await accord.isChecked()) throw new Error('L’accord Talent Pool ne doit pas être coché par défaut')

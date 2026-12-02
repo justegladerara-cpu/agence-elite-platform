@@ -45,7 +45,7 @@ describe('Plateforme de sourcing', () => {
     expect((await new Client(env).ok('GET', `/api/repertoire/${e.slug}`)).entreprise.email_recrutement).toBeNull()
     await a.ok('PUT', `/api/admin/repertoire/${r.id}`, { ...r, email_recrutement: 'recrutement@demo-forage.test', statut: 'verifiee', site: 'https://demo-forage.test', relation: 'prospect' })
     const verifiee = await new Client(env).ok('GET', `/api/repertoire/${e.slug}`)
-    expect(verifiee.entreprise).toMatchObject({ verifiee: true, email_recrutement: 'recrutement@demo-forage.test' })
+    expect(verifiee.entreprise).toMatchObject({ verifiee: true, email_recrutement: null, page_carriere: null, site: null }) // candidature uniquement sur Elite Emploi
     expect((await a.put(`/api/admin/repertoire/${r.id}`, { ...r, site: 'pas une adresse' })).statut).toBe(400)
     // Le détail d'une offre renvoie vers la fiche de l'entreprise.
     expect((await new Client(env).ok('GET', '/api/offres-externes/oe-demo-1')).offre.entreprise_slug).toBe(e.slug)

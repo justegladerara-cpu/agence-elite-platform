@@ -2,32 +2,26 @@
 
 *Version du 2 décembre 2026.*
 
-## 1. Offres repérées sur d'autres sites
+## 1. Les offres publiées sur Elite Emploi
 
-Pour aider les candidats à trouver plus d'opportunités au Congo, Elite Emploi recense des offres d'emploi publiées
-publiquement sur d'autres sites (agences publiques, sites d'emploi, flux officiels). Chaque offre ainsi repérée :
+Elite Emploi publie des offres d'emploi au Congo : offres confiées par nos clients et offres d'entreprises qui recrutent,
+sélectionnées et rédigées par l'équipe Agence Elite. Chaque offre :
 
-- porte la mention **« Offre externe »** et le nom de sa source ;
-- renvoie vers **l'annonce d'origine**, qui seule fait foi ;
-- est limitée à un **court résumé** (titre, entreprise, lieu, contrat, principales exigences) ;
-- est vérifiée par l'équipe Agence Elite avant d'être affichée, sauf pour une source que l'équipe a explicitement
-  autorisée à la publication directe ;
-- est retirée automatiquement après sa date limite ou quand elle n'est plus visible sur sa source.
+- est relue par l'équipe avant d'être affichée ;
+- présente l'essentiel du poste (missions, profil, lieu, contrat, date limite quand elle est connue) ;
+- est retirée après sa date limite ou quand le poste n'est plus à pourvoir.
 
-Notre robot s'identifie par le nom `EliteEmploiVeille/1.0`, respecte le fichier `robots.txt` de chaque site, limite le
-nombre de pages lues et **ne contourne aucune protection** (connexion, contrôle anti-robot, limitation d'accès). Une
-source n'est collectée qu'après que l'équipe a vérifié ses conditions d'utilisation.
+La recherche d'offres est faite dans le respect des conditions d'utilisation des sites consultés : notre robot
+s'identifie par le nom `EliteEmploiVeille/1.0`, respecte le fichier `robots.txt` et **ne contourne aucune protection**.
 
-**Vous êtes éditeur d'un de ces sites ou l'entreprise concernée ?** Pour demander la correction ou le retrait d'une
-offre, ou l'arrêt de la collecte de votre site, écrivez à contact@agence-elite.fr : nous traitons la demande sans délai.
+**Vous êtes l'entreprise concernée par une offre ?** Pour demander une correction ou le retrait d'une offre, écrivez à
+contact@agence-elite.fr : nous traitons la demande sans délai.
 
-## 2. Candidater à une offre externe
+## 2. Postuler
 
-- **« Postuler sur le site d'origine »** : vous êtes dirigé vers l'annonce d'origine. Elite Emploi garde seulement la
-  trace que vous y êtes allé ; la candidature se fait sur l'autre site.
-- **« Postuler via Elite Emploi »** (seulement quand l'équipe l'a prévu) : votre candidature est enregistrée, puis un
-  membre de l'équipe Agence Elite la transmet lui-même à l'entreprise. Elle n'est jamais envoyée automatiquement.
-  Vous êtes prévenu quand la transmission est faite.
+Toutes les candidatures se font sur Elite Emploi. Votre dossier (profil et CV) est étudié par l'équipe Agence Elite,
+qui présente les meilleurs profils à l'entreprise qui recrute. Rien n'est envoyé automatiquement : un membre de
+l'équipe transmet lui-même votre dossier, et vous êtes prévenu à chaque étape dans votre espace.
 
 ## 3. Talent Pool Elite
 
