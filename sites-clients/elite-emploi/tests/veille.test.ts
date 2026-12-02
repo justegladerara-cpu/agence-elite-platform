@@ -114,6 +114,8 @@ describe('Veille emploi de bout en bout', () => {
 
     // Candidature sur le site d'origine : enregistrée comme « à réaliser », jamais « transmise ».
     const c = await candidat(env)
+    // L'offre repérée est aussi proposée sur le tableau de bord du candidat.
+    expect((await c.ok('GET', '/api/candidat/tableau-de-bord')).recommandees.some((o: any) => o.externe && o.id === soudeur.id)).toBe(true)
     const p1 = await c.ok('POST', `/api/offres-externes/${soudeur.id}/postuler`)
     expect(p1.statut).toBe('a_realiser_externe')
 

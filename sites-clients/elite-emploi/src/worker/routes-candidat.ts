@@ -420,6 +420,15 @@ async function offresRecommandees(c: Ctx, userId: string) {
     maintenant().slice(0, 10),
     userId,
   )
+  // Offres repérées sur d'autres sites (veille emploi), publiées : proposées aussi, avec leur lien d'origine.
+  const externes = await tous<any>(
+    c.env,
+    `SELECT x.id, x.titre, x.ville, x.pays, x.contrat, x.competences, x.detectee_le AS publiee_le, COALESCE(x.entreprise, s.nom) AS entreprise_nom, 1 AS externe
+     FROM offres_externes x JOIN sources_veille s ON s.id = x.source_id
+     WHERE x.statut = 'publiee' AND x.doublon_de IS NULL AND (x.date_limite IS NULL OR x.date_limite >= ?) ORDER BY x.detectee_le DESC LIMIT 80`,
+    maintenant().slice(0, 10),
+  )
+  offres.push(...externes)
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const set = new Set(comp.map(norm))
   const titre = norm(p?.titre ?? '')
@@ -430,8 +439,8 @@ async function offresRecommandees(c: Ctx, userId: string) {
       let s = oc.length ? (60 * communes) / oc.length : 0
       if (p?.pays && o.pays === p.pays) s += 20
       if (titre && titre.split(/\s+/).some((m: string) => m.length > 3 && norm(o.titre).includes(m))) s += 20
-      return { ...o, competences: undefined, pertinence: Math.round(s) }
+      return { ...o, competences: undefined, externe: !!o.externe, pertinence: Math.round(s) }
     })
-    .sort((a, b) => b.pertinence - a.pertinence)
-    .slice(0, 6)
+    .sort((a, b) => b.pertinence - a.pertinence || String(b.publiee_le ?? '').localeCompare(String(a.publiee_le ?? '')))
+    .slice(0, 8)
 }
