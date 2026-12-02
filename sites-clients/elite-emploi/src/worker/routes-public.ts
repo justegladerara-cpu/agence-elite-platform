@@ -340,7 +340,8 @@ export const routesPubliques: Route[] = [
     async (c) =>
       tous(
         c.env,
-        `SELECT t.id, t.titre, t.categorie, t.description, t.duree_minutes, t.seuil, (SELECT COUNT(*) FROM questions q WHERE q.test_id = t.id) AS questions
+        `SELECT t.id, t.titre, t.categorie, t.description, t.duree_minutes, t.seuil, t.niveau,
+                MIN(COALESCE(t.nb_questions, 1000), (SELECT COUNT(*) FROM questions q WHERE q.test_id = t.id)) AS questions
          FROM tests t WHERE t.public = 1 AND t.statut = 'publie' ORDER BY t.categorie, t.titre`,
       ),
   ],

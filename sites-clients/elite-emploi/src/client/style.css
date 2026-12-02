@@ -71,3 +71,13 @@
 @media (max-width: 639px) {
   .champ { min-height: 44px; font-size: 16px; }
 }
+
+/* Impression des dossiers candidats (Enregistrer au format PDF depuis le navigateur). */
+@media print {
+  body * { visibility: hidden; }
+  .dossier-impression, .dossier-impression * { visibility: visible; }
+  .dossier-impression { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 0; }
+  .dossier-impression .carte { box-shadow: none; border-color: #cbd5e1; }
+  .no-print { display: none !important; }
+  @page { margin: 14mm; }
+}

@@ -6,6 +6,7 @@ import { api, useDonnees } from '../../api'
 import { Badge, Bouton, Carte, Champ, EnTete, Entree, Erreur, Etiquettes, LienBouton, Onglets, PageChargement, Selection, Vide, Zone, cx } from '../../composants/ui'
 import { dateCourte, lieu } from '../../format'
 import { useSession } from '../../session'
+import { SupportsOffre } from '../../composants/supports'
 
 const TON_STATUT: Record<string, string> = { brouillon: 'gris', en_validation: 'orange', publiee: 'vert', fermee: 'gris', refusee: 'rouge', archivee: 'gris' }
 
@@ -207,6 +208,7 @@ export function EditeurOffre() {
   const basculerTest = (tid: string) => maj('tests_requis', o.tests_requis.includes(tid) ? o.tests_requis.filter((x: string) => x !== tid) : o.tests_requis.length >= 5 ? o.tests_requis : [...o.tests_requis, tid])
 
   return (
+    <>
     <form onSubmit={(e) => enregistrer(false, e)} className="space-y-6">
       <EnTete
         retour={{ to: '/recruteur/offres', label: 'Offres' }}
@@ -358,5 +360,24 @@ export function EditeurOffre() {
         </aside>
       </div>
     </form>
+    {!nouvelle && data?.statut === 'publiee' && (
+      <section className="mt-8">
+        <h2 className="mb-3 text-lg font-semibold text-marine-900">Diffuser l’offre</h2>
+        <SupportsOffre
+          offre={{
+            id: id!,
+            titre: data.titre,
+            entreprise: data.confidentielle ? null : (data.entreprise_nom ?? null),
+            ville: data.ville,
+            pays: data.pays,
+            contrat: CONTRATS[data.contrat] ?? data.contrat,
+            competences: Array.isArray(data.competences) ? data.competences : JSON.parse(data.competences || '[]'),
+            date_limite: data.expire_le,
+            resume: data.description,
+          }}
+        />
+      </section>
+    )}
+    </>
   )
 }

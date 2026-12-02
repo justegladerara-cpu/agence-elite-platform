@@ -6,6 +6,7 @@ import { api, useDonnees } from '../../api'
 import { Badge, Bouton, Carte, Confirmation, EnTete, Erreur, LienBouton, PageChargement, Vide, cx } from '../../composants/ui'
 import { dateCourte, dateHeure, dateLongue, lieu, tonEtape } from '../../format'
 import { useSession } from '../../session'
+import { CandidaturesExternes } from '../../composants/externes'
 
 export function MesCandidatures() {
   const { data, erreur, recharger } = useDonnees<any[]>('/api/candidat/candidatures')
@@ -71,6 +72,7 @@ export function MesCandidatures() {
           <Vide titre="Aucune candidature ici" action={<LienBouton to="/offres">Voir les offres</LienBouton>} />
         )}
       </Carte>
+      <CandidaturesExternes />
     </div>
   )
 }

@@ -1,0 +1,83 @@
+[
+  {
+    "slug": "excel-avance", "titre": "Excel avancé", "categorie": "Bureautique", "niveau": "difficile", "duree_minutes": 20, "nb_questions": 10,
+    "description": "Formules conditionnelles, recherches, tableaux croisés dynamiques et outils d'analyse. Questions tirées au sort dans une banque.",
+    "questions": [
+      {"q": "Quelle fonction récente d'Excel renvoie une valeur d'un tableau à partir d'une clé, en cherchant dans n'importe quelle colonne ?", "c": ["RECHERCHEX", "CONCATENER", "NB.SI", "ARRONDI"], "b": 0, "comp": "Recherche", "diff": "moyen"},
+      {"q": "Que calcule =SOMME.SI.ENS(C:C;A:A;\"Brazzaville\";B:B;\">100\") ?", "c": ["La somme de C pour les lignes où A vaut Brazzaville et B dépasse 100", "Le nombre de lignes où A vaut Brazzaville", "La somme de B quand C dépasse 100", "La moyenne de C pour Brazzaville"], "b": 0, "comp": "Formules conditionnelles", "diff": "moyen"},
+      {"q": "Dans une formule, que signifie la référence $A$1 ?", "c": ["Une référence absolue qui ne change pas quand on recopie la formule", "Une cellule en devise", "Une référence vers une autre feuille", "Une cellule protégée par mot de passe"], "b": 0, "comp": "Références", "diff": "facile"},
+      {"q": "À quoi sert principalement un tableau croisé dynamique ?", "c": ["Regrouper et synthétiser de grands volumes de données", "Protéger un classeur", "Imprimer plusieurs feuilles", "Corriger l'orthographe"], "b": 0, "comp": "Analyse de données", "diff": "moyen"},
+      {"q": "Que renvoie =SIERREUR(A1/B1;0) quand B1 est vide ?", "c": ["0", "#DIV/0!", "A1", "Une cellule vide"], "b": 0, "comp": "Formules conditionnelles", "diff": "moyen"},
+      {"q": "Quel résultat donne =ARRONDI(2,456;1) ? (écrivez le nombre)", "num": 2.5, "tol": 0, "comp": "Formules de calcul", "diff": "facile"},
+      {"q": "Les cellules A1 à A5 contiennent 1, 4, 3, 5 et 8. Quel résultat donne =NB.SI(A1:A5;\">3\") ?", "num": 3, "tol": 0, "comp": "Formules conditionnelles", "diff": "moyen"},
+      {"q": "À quoi sert la mise en forme conditionnelle ?", "c": ["Changer l'apparence des cellules selon une règle sur leur valeur", "Trier automatiquement un tableau", "Bloquer la saisie dans une cellule", "Créer un graphique"], "b": 0, "comp": "Mise en forme", "diff": "facile"},
+      {"q": "Quel outil permet d'imposer une liste déroulante de choix dans une cellule ?", "c": ["La validation des données", "Le filtre automatique", "La fusion de cellules", "Le collage spécial"], "b": 0, "comp": "Fiabilité des données", "diff": "moyen"},
+      {"q": "Que fait la formule =INDEX(B2:B10;EQUIV(\"X\";A2:A10;0)) ?", "c": ["Elle renvoie la valeur de la colonne B sur la ligne où la colonne A vaut X", "Elle compte les X de la colonne A", "Elle trie la colonne B", "Elle renvoie la position de X dans la colonne B"], "b": 0, "comp": "Recherche", "diff": "difficile"},
+      {"q": "Quelle commande garde la ligne de titres visible quand on fait défiler un long tableau ?", "c": ["Figer les volets", "Masquer les lignes", "Fractionner le classeur", "Zoom de sélection"], "b": 0, "comp": "Mise en forme", "diff": "facile"},
+      {"q": "Quel résultat donne =MOYENNE(10;20;30;40) ?", "num": 25, "tol": 0, "comp": "Formules de calcul", "diff": "facile"},
+      {"q": "Que renvoie la fonction =AUJOURDHUI() ?", "c": ["La date du jour, mise à jour à chaque recalcul", "La date de création du fichier", "L'heure de la dernière sauvegarde", "Le jour de la semaine en lettres"], "b": 0, "comp": "Dates", "diff": "facile"},
+      {"q": "Un filtre automatique supprime définitivement les lignes qu'il masque.", "vf": false, "comp": "Analyse de données", "diff": "facile"},
+      {"q": "Un tableau de ventes a 1 200 lignes. Pour obtenir le total par ville et par mois en quelques clics, quel outil est le plus adapté ?", "c": ["Un tableau croisé dynamique", "Une formule SOMME par cellule", "Un graphique en secteurs", "La fonction CONCATENER"], "b": 0, "comp": "Analyse de données", "diff": "difficile"}
+    ]
+  },
+  {
+    "slug": "comptabilite-syscohada", "titre": "Comptabilité SYSCOHADA", "categorie": "Métiers", "niveau": "difficile", "duree_minutes": 25, "nb_questions": 10,
+    "description": "Plan comptable SYSCOHADA révisé, écritures courantes, TVA, amortissements et états financiers. Questions tirées au sort dans une banque.",
+    "questions": [
+      {"q": "Dans le plan comptable SYSCOHADA, que regroupe la classe 6 ?", "c": ["Les charges des activités ordinaires", "Les produits des activités ordinaires", "Les comptes de tiers", "Les comptes de trésorerie"], "b": 0, "comp": "Plan comptable", "diff": "facile"},
+      {"q": "Dans le plan comptable SYSCOHADA, que regroupe la classe 5 ?", "c": ["La trésorerie", "Les stocks", "Les immobilisations", "Les capitaux propres"], "b": 0, "comp": "Plan comptable", "diff": "facile"},
+      {"q": "Achat de marchandises à crédit pour 1 000 000 FCFA hors taxes (sans TVA). Quelle écriture ?", "c": ["Débit 601 Achats de marchandises / Crédit 401 Fournisseurs", "Débit 401 Fournisseurs / Crédit 601 Achats de marchandises", "Débit 701 Ventes / Crédit 411 Clients", "Débit 521 Banque / Crédit 601 Achats"], "b": 0, "comp": "Écritures courantes", "diff": "moyen"},
+      {"q": "Un client règle sa facture par virement bancaire. Quelle écriture ?", "c": ["Débit 521 Banques / Crédit 411 Clients", "Débit 411 Clients / Crédit 521 Banques", "Débit 571 Caisse / Crédit 701 Ventes", "Débit 401 Fournisseurs / Crédit 521 Banques"], "b": 0, "comp": "Écritures courantes", "diff": "moyen"},
+      {"q": "Calculez la TVA au taux de 18 % sur un montant hors taxes de 500 000 FCFA (en FCFA).", "num": 90000, "tol": 0, "comp": "TVA", "diff": "facile"},
+      {"q": "Un équipement de 6 000 000 FCFA est amorti en linéaire sur 5 ans, sans valeur résiduelle. Quelle est l'annuité d'amortissement (en FCFA) ?", "num": 1200000, "tol": 0, "comp": "Amortissements", "diff": "moyen"},
+      {"q": "Où figurent les capitaux propres ?", "c": ["Au passif du bilan", "À l'actif du bilan", "Dans les charges du compte de résultat", "Dans les produits du compte de résultat"], "b": 0, "comp": "États financiers", "diff": "facile"},
+      {"q": "Quel principe impose d'enregistrer une perte probable mais de ne pas anticiper un gain incertain ?", "c": ["La prudence", "La continuité d'exploitation", "La permanence des méthodes", "L'importance significative"], "b": 0, "comp": "Principes comptables", "diff": "moyen"},
+      {"q": "Produits de l'exercice : 15 000 000 FCFA. Charges : 12 500 000 FCFA. Quel est le résultat (en FCFA) ?", "num": 2500000, "tol": 0, "comp": "États financiers", "diff": "facile"},
+      {"q": "À quoi sert un rapprochement bancaire ?", "c": ["Expliquer les écarts entre le relevé de la banque et le compte banque de l'entreprise", "Calculer les intérêts d'un emprunt", "Négocier les frais bancaires", "Clôturer le compte de caisse"], "b": 0, "comp": "Trésorerie", "diff": "moyen"},
+      {"q": "Le SYSCOHADA révisé s'applique aux comptes personnels des entités depuis les exercices ouverts le 1er janvier 2018.", "vf": true, "comp": "Plan comptable", "diff": "moyen"},
+      {"q": "Lequel de ces documents ne fait pas partie des états financiers annuels du système normal ?", "c": ["Le budget prévisionnel", "Le bilan", "Le compte de résultat", "Le tableau des flux de trésorerie"], "b": 0, "comp": "États financiers", "diff": "moyen"},
+      {"q": "Stock initial 2 000 000, achats 8 000 000, stock final 1 500 000 (FCFA). Quel est le coût d'achat des marchandises vendues (en FCFA) ?", "num": 8500000, "tol": 0, "comp": "Stocks", "diff": "difficile"},
+      {"q": "Une facture fournisseur porte une TVA déductible. Dans quel compte enregistre-t-on cette TVA ?", "c": ["445 État, TVA récupérable", "443 État, TVA facturée", "411 Clients", "601 Achats"], "b": 0, "comp": "TVA", "diff": "difficile"}
+    ]
+  },
+  {
+    "slug": "hse-industriel-avance", "titre": "HSE industriel (onshore et offshore)", "categorie": "Métiers", "niveau": "difficile", "duree_minutes": 20, "nb_questions": 10,
+    "description": "Prévention des risques sur sites industriels : consignation, permis de travail, gaz, espaces confinés, incendie et indicateurs. Questions tirées au sort dans une banque.",
+    "questions": [
+      {"q": "Quel est le but d'une consignation (procédure LOTO) avant une intervention ?", "c": ["Isoler toutes les énergies et empêcher une remise en marche pendant l'intervention", "Réduire la durée de l'intervention", "Informer le client de l'arrêt", "Vérifier le stock de pièces"], "b": 0, "comp": "Consignation", "diff": "moyen"},
+      {"q": "Pourquoi ne faut-il jamais se fier à l'odeur pour détecter le sulfure d'hydrogène (H2S) ?", "c": ["À forte concentration, il paralyse l'odorat", "Il n'a aucune odeur", "Il sent seulement la nuit", "Son odeur est identique à celle de l'oxygène"], "b": 0, "comp": "Risques gaz", "diff": "difficile"},
+      {"q": "Quel extincteur utiliser sur un feu d'armoire électrique sous tension ?", "c": ["Un extincteur à dioxyde de carbone (CO2)", "Un extincteur à eau pulvérisée sans additif", "Un seau d'eau", "Une couverture humide"], "b": 0, "comp": "Incendie", "diff": "moyen"},
+      {"q": "Dans la hiérarchie des mesures de prévention, quelle mesure vient en premier ?", "c": ["Supprimer le danger", "Porter des équipements de protection individuelle", "Afficher une consigne", "Former le personnel"], "b": 0, "comp": "Prévention", "diff": "moyen"},
+      {"q": "Avant d'entrer dans un espace confiné, que faut-il faire au minimum ?", "c": ["Mesurer l'atmosphère (oxygène, gaz inflammables et toxiques) et placer un surveillant à l'extérieur", "Entrer à deux sans mesure", "Allumer une flamme pour vérifier l'oxygène", "Porter seulement des gants"], "b": 0, "comp": "Espaces confinés", "diff": "difficile"},
+      {"q": "Pour quels travaux faut-il un permis de travail à chaud ?", "c": ["Soudure, meulage, découpage au chalumeau", "Saisie informatique", "Nettoyage de bureau", "Inventaire de magasin"], "b": 0, "comp": "Permis de travail", "diff": "facile"},
+      {"q": "Quels sont les trois éléments du triangle du feu ?", "c": ["Combustible, comburant, énergie d'activation", "Eau, sable, air", "Flamme, fumée, cendre", "Oxygène, azote, CO2"], "b": 0, "comp": "Incendie", "diff": "facile"},
+      {"q": "Taux de fréquence = accidents avec arrêt × 1 000 000 / heures travaillées. Avec 3 accidents avec arrêt pour 1 500 000 heures, quel est le taux de fréquence ?", "num": 2, "tol": 0, "comp": "Indicateurs HSE", "diff": "difficile"},
+      {"q": "Un presque-accident, sans blessé ni dégât, n'a pas besoin d'être déclaré.", "vf": false, "comp": "Retour d'expérience", "diff": "facile"},
+      {"q": "Quelle est la teneur normale en oxygène de l'air ?", "c": ["Environ 21 %", "Environ 5 %", "Environ 50 %", "Environ 78 %"], "b": 0, "comp": "Risques gaz", "diff": "moyen"},
+      {"q": "Où trouve-t-on les dangers et les précautions de manipulation d'un produit chimique ?", "c": ["Dans sa fiche de données de sécurité (FDS)", "Sur la facture d'achat", "Dans le registre du personnel", "Sur le bon de livraison uniquement"], "b": 0, "comp": "Produits chimiques", "diff": "facile"},
+      {"q": "Lors d'une alarme d'évacuation, que devez-vous faire ?", "c": ["Rejoindre le point de rassemblement et vous faire compter", "Terminer votre tâche puis sortir", "Rester à votre poste en attendant les ordres", "Prendre l'ascenseur pour aller plus vite"], "b": 0, "comp": "Urgences", "diff": "facile"},
+      {"q": "À quoi sert une analyse des risques de la tâche (JSA) avant un travail ?", "c": ["Découper le travail en étapes, identifier les dangers et décider des mesures de maîtrise", "Calculer le coût du chantier", "Remplacer le permis de travail", "Évaluer les performances des ouvriers"], "b": 0, "comp": "Prévention", "diff": "moyen"},
+      {"q": "Où doit être accroché un harnais antichute ?", "c": ["À un point d'ancrage résistant, de préférence au-dessus de la tête", "À la ceinture d'un collègue", "À une rambarde provisoire non vérifiée", "Au pied de l'échafaudage"], "b": 0, "comp": "Travail en hauteur", "diff": "moyen"}
+    ]
+  },
+  {
+    "slug": "raisonnement-numerique", "titre": "Raisonnement numérique", "categorie": "Aptitudes", "niveau": "moyen", "duree_minutes": 20, "nb_questions": 10,
+    "description": "Suites, pourcentages, proportions et problèmes. La plupart des réponses sont des nombres à saisir. Questions tirées au sort dans une banque.",
+    "questions": [
+      {"q": "Quel nombre continue la suite : 3, 6, 12, 24, … ?", "num": 48, "tol": 0, "comp": "Suites", "diff": "facile"},
+      {"q": "Un prix de 80 000 FCFA augmente de 15 %. Quel est le nouveau prix (en FCFA) ?", "num": 92000, "tol": 0, "comp": "Pourcentages", "diff": "facile"},
+      {"q": "5 ouvriers font un travail en 12 jours. Au même rythme, combien de jours faut-il à 6 ouvriers ?", "num": 10, "tol": 0, "comp": "Proportions", "diff": "moyen"},
+      {"q": "La moyenne de 12, 15, 18 et x vaut 16. Combien vaut x ?", "num": 19, "tol": 0, "comp": "Problèmes", "diff": "moyen"},
+      {"q": "Un camion parcourt 150 km en 2 h 30. Quelle est sa vitesse moyenne en km/h ?", "num": 60, "tol": 0, "comp": "Problèmes", "diff": "moyen"},
+      {"q": "Un article de 100 000 FCFA reçoit une remise de 20 %, puis une deuxième remise de 10 % sur le nouveau prix. Quel est le prix final (en FCFA) ?", "num": 72000, "tol": 0, "comp": "Pourcentages", "diff": "moyen"},
+      {"q": "Combien valent les 3/8 de 64 000 ?", "num": 24000, "tol": 0, "comp": "Proportions", "diff": "facile"},
+      {"q": "Quel nombre continue la suite : 2, 5, 11, 23, … ?", "num": 47, "tol": 0, "comp": "Suites", "diff": "difficile"},
+      {"q": "Combien de kilogrammes font 2,5 tonnes ?", "num": 2500, "tol": 0, "comp": "Conversions", "diff": "facile"},
+      {"q": "18 personnes sur 72 ont réussi un test. Quel pourcentage ont réussi ? (nombre seul)", "num": 25, "tol": 0, "comp": "Pourcentages", "diff": "facile"},
+      {"q": "1 000 000 FCFA sont placés à 6 % d'intérêts simples par an pendant 2 ans. Combien rapportent-ils d'intérêts (en FCFA) ?", "num": 120000, "tol": 0, "comp": "Problèmes", "diff": "moyen"},
+      {"q": "Quelle est la surface, en m², d'un local rectangulaire de 12 m sur 7,5 m ?", "num": 90, "tol": 0, "comp": "Conversions", "diff": "facile"},
+      {"q": "Tous les soudeurs de l'équipe sont certifiés. Paul est soudeur dans l'équipe. Que peut-on conclure ?", "c": ["Paul est certifié", "Paul n'est pas certifié", "Tous les certifiés sont soudeurs", "On ne peut rien conclure"], "b": 0, "comp": "Logique", "diff": "facile"},
+      {"q": "Une mère a 3 fois l'âge de son fils. Dans 10 ans, elle aura 2 fois son âge. Quel âge a le fils aujourd'hui ?", "num": 10, "tol": 0, "comp": "Problèmes", "diff": "difficile"}
+    ]
+  }
+]

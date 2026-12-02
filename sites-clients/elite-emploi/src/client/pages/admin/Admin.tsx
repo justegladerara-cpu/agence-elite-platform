@@ -31,6 +31,62 @@ function Courbe({ points, titre }: { points: { jour: string; n: number }[]; titr
   )
 }
 
+function Classement({ titre, lignes, vide }: { titre: string; lignes: { cle: string; n: number }[]; vide: string }) {
+  const max = Math.max(1, ...lignes.map((l) => l.n))
+  return (
+    <Carte titre={titre}>
+      {lignes.length ? (
+        <ul className="space-y-2 text-sm">
+          {lignes.map((l) => (
+            <li key={l.cle}>
+              <div className="flex justify-between gap-2">
+                <span className="truncate text-slate-700">{l.cle}</span>
+                <span className="tabular-nums text-slate-500">{l.n}</span>
+              </div>
+              <div className="mt-1 h-1.5 rounded bg-slate-100">
+                <div className="barre-progression h-1.5 rounded bg-marine-600" style={{ width: `${(l.n / max) * 100}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-slate-500">{vide}</p>
+      )}
+    </Carte>
+  )
+}
+
+function BlocVeille({ data }: { data: any }) {
+  const ext = data.veille.externes
+  const src = data.veille.sources
+  const col = data.veille.collectes ?? {}
+  const ce = data.veille.candidatures
+  const t = data.talents ?? {}
+  const taux = data.tauxReponse?.n ? Math.round((100 * (data.tauxReponse.traitees ?? 0)) / data.tauxReponse.n) : null
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Stat label="Offres externes publiées" valeur={n(ext, 'statut', 'publiee')} detail={`${n(ext, 'statut', 'detectee') + n(ext, 'statut', 'verification')} à vérifier · ${data.veille.aujourdHui} aujourd’hui`} />
+        <Stat label="Sources actives" valeur={n(src, 'statut', 'active')} detail={`${somme(src)} source(s) · ${col.n ?? 0} collecte(s) sur 30 j${col.echecs ? `, ${col.echecs} en échec` : ''}`} />
+        <Stat label="Talent Pool" valeur={t.consentants ?? 0} detail={`candidats consentants sur ${t.inscrits ?? 0} · ${t.complets ?? 0} profil(s) complet(s)`} />
+        <Stat label="Candidatures externes" valeur={somme(ce)} detail={`${n(ce, 'statut', 'enregistree')} à transmettre · ${n(ce, 'statut', 'transmise')} transmise(s)`} />
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Stat label="Doublons évités (30 j)" valeur={col.doublons ?? 0} />
+        <Stat label="Dossiers candidats" valeur={data.dossiers?.n ?? 0} detail={`${data.dossiers?.transmis ?? 0} transmis · ${data.dossiers?.presentations ?? 0} présentation(s)`} />
+        <Stat label="Candidatures traitées (30 j)" valeur={taux === null ? '—' : `${taux} %`} detail={`${data.tauxReponse?.traitees ?? 0} sur ${data.tauxReponse?.n ?? 0} ont dépassé l’étape « nouvelle »`} />
+        <Stat label="Offres internes en ligne" valeur={n(data.offres, 'statut', 'publiee')} />
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <Classement titre="Villes qui recrutent" lignes={data.villes} vide="Aucune offre en ligne." />
+        <Classement titre="Métiers demandés" lignes={data.metiers} vide="Métiers non renseignés." />
+        <Classement titre="Secteurs (offres externes)" lignes={data.secteurs} vide="Secteurs non renseignés." />
+        <Classement titre="Compétences des candidats" lignes={data.competences} vide="Aucune compétence saisie." />
+      </div>
+    </>
+  )
+}
+
 export function TableauAdmin() {
   const { data, erreur, recharger } = useDonnees('/api/admin/tableau-de-bord')
   if (erreur) return <Erreur texte={erreur} reessayer={recharger} />
@@ -59,6 +115,7 @@ export function TableauAdmin() {
         <Stat label="Offres en ligne" valeur={n(data.offres, 'statut', 'publiee')} detail={`${somme(data.offres)} au total`} />
         <Stat label="Tests passés" valeur={data.passages?.n ?? 0} detail={data.passages?.moyenne !== null && data.passages?.moyenne !== undefined ? `moyenne ${data.passages.moyenne} %` : undefined} icone={<ClipboardCheck className="h-4 w-4" />} />
       </div>
+      {data.veille && <BlocVeille data={data} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <Courbe titre="Inscriptions" points={data.inscriptions} />
         <Courbe titre="Candidatures" points={data.candParJour} />
@@ -507,6 +564,22 @@ export function Parametres() {
       <Carte titre="Publication des offres">
         <Bascule actif={p.validation_offres !== 'false'} changer={(v) => setP({ ...p, validation_offres: v ? 'true' : 'false' })} label="Valider chaque offre avant sa publication" />
         <p className="mt-2 text-xs text-slate-500">Désactivé : les offres des entreprises vérifiées sont publiées directement. Les entreprises non vérifiées passent toujours par la validation.</p>
+      </Carte>
+      <Carte titre="Automatisations" sousTitre="Exécutées par le robot toutes les heures ; chaque passage est noté dans le journal d’audit">
+        <div className="space-y-3">
+          {(
+            [
+              ['auto_notifier_admin_offre', 'Prévenir l’administration quand de nouvelles offres externes sont à vérifier'],
+              ['auto_alerte_collecte', 'Alerter l’administration quand une collecte échoue'],
+              ['auto_expirer_offres', 'Clôturer les offres dont la date limite est passée (et les offres externes disparues de leur source depuis 30 jours)'],
+              ['auto_suggerer_candidats', 'Suggérer à l’administration les profils compatibles (score ≥ 70) quand une offre est publiée'],
+              ['auto_offres_candidats', 'Prévenir les candidats consentants quand une nouvelle offre correspond à leur profil'],
+              ['auto_rappel_profil', 'Rappeler aux candidats de compléter leur profil (au plus tous les 14 jours, vers 9 h)'],
+            ] as const
+          ).map(([k, l]) => (
+            <Bascule key={k} actif={p[k] !== 'false'} changer={(v) => setP({ ...p, [k]: v ? 'true' : 'false' })} label={l} />
+          ))}
+        </div>
       </Carte>
       <Carte titre="Contact affiché sur le site">
         <div className="grid gap-4 sm:grid-cols-2">

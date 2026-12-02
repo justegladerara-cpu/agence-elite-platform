@@ -160,6 +160,7 @@ export function MesTests() {
             <p>Le chronomètre démarre dès que vous commencez : {aConfirmer?.duree_minutes} minutes.</p>
             <p>Vos réponses sont enregistrées au fur et à mesure. À la fin du temps, le test est clôturé automatiquement avec les réponses données.</p>
             <p>Travaillez seul, sans aide extérieure. Voir le règlement des tests.</p>
+            <p>Les sorties de la page du test et les copier-coller sont signalés au recruteur.</p>
           </div>
         }
         confirmer={() => {
@@ -254,6 +255,25 @@ export function Passage() {
   useEffect(() => {
     if (p && reste === 0 && !termine.current) terminer()
   }, [reste, p, terminer])
+
+  // Surveillance légère, annoncée au candidat : sorties de la page et copier-coller sont signalés au recruteur.
+  const pId = p?.id
+  useEffect(() => {
+    if (!pId) return
+    let dernier = 0
+    const signaler = (type: string) => {
+      if (termine.current || Date.now() - dernier < 3000) return
+      dernier = Date.now()
+      api.post(`/api/passages/${pId}/anomalie`, { type }).catch(() => undefined)
+    }
+    const vis = () => document.visibilityState === 'hidden' && signaler('sortie_onglet')
+    const copie = () => signaler('copier')
+    const colle = () => signaler('coller')
+    document.addEventListener('visibilitychange', vis)
+    document.addEventListener('copy', copie)
+    document.addEventListener('paste', colle)
+    return () => (document.removeEventListener('visibilitychange', vis), document.removeEventListener('copy', copie), document.removeEventListener('paste', colle))
+  }, [pId])
 
   if (erreur)
     return (
@@ -350,7 +370,21 @@ export function Passage() {
           <p className="whitespace-pre-line text-base font-medium leading-relaxed text-marine-900">{q.enonce}</p>
           {q.type === 'choix_multiple' && <p className="mt-1 text-xs text-slate-500">Plusieurs réponses possibles.</p>}
           <div className="mt-5 space-y-2">
-            {q.type === 'texte' ? (
+            {q.type === 'numerique' ? (
+              <input
+                className="champ max-w-xs"
+                inputMode="decimal"
+                value={(reponses[q.id] as string) ?? ''}
+                maxLength={40}
+                onChange={(e) => {
+                  sale.current = true
+                  setReponses((r) => ({ ...r, [q.id]: e.target.value }))
+                }}
+                onBlur={sauver}
+                placeholder="Votre réponse (nombre)"
+                aria-label="Votre réponse"
+              />
+            ) : q.type === 'texte' ? (
               <textarea
                 className="champ min-h-[160px]"
                 value={(reponses[q.id] as string) ?? ''}

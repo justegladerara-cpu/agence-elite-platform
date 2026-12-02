@@ -1,31 +1,7 @@
 // Gabarits : site public (barre de navigation + pied de page) et espaces connectés (barre latérale).
 import { ReactNode, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import {
-  Bell,
-  Briefcase,
-  Building2,
-  CalendarClock,
-  ClipboardCheck,
-  FileText,
-  Gauge,
-  Heart,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  MessageSquare,
-  ScrollText,
-  Search,
-  Settings,
-  ShieldCheck,
-  Star,
-  UserRound,
-  Users,
-  X,
-  BellRing,
-  FlaskConical,
-  KanbanSquare,
-} from 'lucide-react'
+import { Bell, Briefcase, Building2, CalendarClock, ClipboardCheck, FileText, Gauge, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, ScrollText, Search, Settings, ShieldCheck, Star, UserRound, Users, X, BellRing, FlaskConical, KanbanSquare, Radar, Sparkles, FolderOpen, UsersRound } from 'lucide-react'
 import { useSession } from '../session'
 import { useDonnees } from '../api'
 import { Avatar, cx } from './ui'
@@ -261,6 +237,10 @@ const MENUS: Record<string, { titre: string; groupes: { titre?: string; liens: L
           { to: '/admin/utilisateurs', label: 'Comptes', icone: <Users className="h-4 w-4" /> },
           { to: '/admin/entreprises', label: 'Entreprises', icone: <Building2 className="h-4 w-4" /> },
           { to: '/admin/offres', label: 'Offres', icone: <FileText className="h-4 w-4" /> },
+          { to: '/admin/veille', label: 'Veille emploi', icone: <Radar className="h-4 w-4" /> },
+          { to: '/admin/talents', label: 'Talent Pool', icone: <UsersRound className="h-4 w-4" /> },
+          { to: '/admin/match', label: 'Elite Match', icone: <Sparkles className="h-4 w-4" /> },
+          { to: '/admin/dossiers', label: 'Dossiers candidats', icone: <FolderOpen className="h-4 w-4" /> },
           { to: '/admin/journal', label: 'Journal d’audit', icone: <ScrollText className="h-4 w-4" /> },
           { to: '/admin/parametres', label: 'Paramètres', icone: <Settings className="h-4 w-4" /> },
         ],

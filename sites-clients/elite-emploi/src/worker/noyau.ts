@@ -4,6 +4,7 @@ export interface Env {
   FICHIERS: KVNamespace
   ASSETS?: { fetch: (r: Request) => Promise<Response> }
   VERSION?: string
+  RELIEFWEB_APPNAME?: string
 }
 
 export type Role = 'candidat' | 'recruteur' | 'admin'

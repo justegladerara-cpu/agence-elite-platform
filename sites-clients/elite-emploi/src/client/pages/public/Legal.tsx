@@ -6,14 +6,16 @@ import confidentialite from '../../legal/politique-de-confidentialite.md?raw'
 import recruteurs from '../../legal/conditions-recruteurs.md?raw'
 import tests from '../../legal/reglement-des-tests.md?raw'
 import discrimination from '../../legal/charte-non-discrimination.md?raw'
+import veille from '../../legal/veille-emploi-et-talent-pool.md?raw'
 import { SOCIETE } from '../../legal/societe'
 
-const PAGES: Record<string, { titre: string; md: string; pdf: string }> = {
+const PAGES: Record<string, { titre: string; md: string; pdf?: string }> = {
   cgu: { titre: 'Conditions générales d’utilisation', md: cgu, pdf: 'conditions-generales-utilisation.pdf' },
   confidentialite: { titre: 'Politique de confidentialité', md: confidentialite, pdf: 'politique-de-confidentialite.pdf' },
   'conditions-recruteurs': { titre: 'Conditions recruteurs', md: recruteurs, pdf: 'conditions-recruteurs.pdf' },
   'reglement-tests': { titre: 'Règlement des tests', md: tests, pdf: 'reglement-des-tests.pdf' },
   'non-discrimination': { titre: 'Charte de non-discrimination', md: discrimination, pdf: 'charte-non-discrimination.pdf' },
+  veille: { titre: 'Veille emploi et Talent Pool', md: veille },
 }
 
 export function Legal() {
@@ -40,9 +42,11 @@ export function Legal() {
         ))}
       </div>
       <article className="prose-ee" dangerouslySetInnerHTML={{ __html: html }} />
-      <a href={`/documents/${p.pdf}`} className="lien mt-8 inline-block text-sm" target="_blank" rel="noreferrer">
-        Télécharger en PDF
-      </a>
+      {p.pdf && (
+        <a href={`/documents/${p.pdf}`} className="lien mt-8 inline-block text-sm" target="_blank" rel="noreferrer">
+          Télécharger en PDF
+        </a>
+      )}
     </div>
   )
 }

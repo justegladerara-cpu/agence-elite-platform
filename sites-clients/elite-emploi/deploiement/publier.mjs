@@ -118,6 +118,7 @@ try {
     kv_namespaces: [{ binding: 'FICHIERS', id: kv.id }],
     vars: { VERSION: rapport.commit ?? 'inconnue' },
     observability: { enabled: true },
+    triggers: { crons: ['7 * * * *'] },
   }
   writeFileSync(join(racine, 'wrangler.genere.jsonc'), JSON.stringify(conf, null, 2))
 
