@@ -1,6 +1,6 @@
--- QR Point, sprint 6 (2026-12-01) : avis malins. Après une bonne note (4 ou 5) sur la page d'avis, le client peut
--- aussi laisser un avis Google en un geste : le lien est celui du QR code « Avis Google » de l'établissement.
--- Une mauvaise note reste privée (le gérant la lit dans « Avis des clients »), comme aujourd'hui.
+-- QR Point, sprint 6 (2026-12-01, corrigé le 2026-12-02 avant toute mise en ligne) : après l'envoi d'un avis, le
+-- client peut aussi laisser un avis Google en un geste : le lien est celui du QR code « Avis Google » de
+-- l'établissement. Il est proposé à tout le monde, quelle que soit la note (règles de Google : pas de tri des avis).
 -- Seulement pour les établissements QR Point : la page d'avis des offres Agence Elite (The Dream…) ne change pas.
 -- Ajout seulement : laisser_suggestion n'est pas modifiée. Lecture seule, sans compte.
 

@@ -106,7 +106,7 @@ export function RangementQr({ qr, campagnes = [], onRanger }) {
   );
 }
 
-// Petite gestion des campagnes (QR Point Premium) : liste, nouvelle campagne, archiver.
+// Petite gestion des campagnes (comprise dans l'offre QR Point) : liste, nouvelle campagne, archiver.
 export function Campagnes({ campagnes, codes, scans, permise, onEnregistrer, onPremium }) {
   const [nom, setNom] = useState('');
   const [ouvert, setOuvert] = useState(false);
@@ -117,11 +117,11 @@ export function Campagnes({ campagnes, codes, scans, permise, onEnregistrer, onP
   return (
     <details className="campagnes-qr" open={ouvert} onToggle={(e) => setOuvert(e.currentTarget.open)}>
       <summary><Icone nom="dossier" taille={16} /> Campagnes {campagnes.length > 0 && <span className="campagnes-qr-nb">{campagnes.filter((c) => !c.archivee).length}</span>}
-        {!permise && <span className="campagnes-qr-premium">Premium</span>}
+        {!permise && <span className="campagnes-qr-premium">À activer</span>}
       </summary>
       {!permise ? (
-        <p className="texte-doux">Rangez vos QR codes par campagne (Noël, flyers, tables…) et comparez leurs scans. Les campagnes font partie de QR Point Premium.
-          {' '}<button type="button" className="lien" onClick={onPremium}>Voir Premium</button></p>
+        <p className="texte-doux">Rangez vos QR codes par campagne (Noël, flyers, tables…) et comparez leurs scans. Les campagnes sont comprises dans l’offre QR Point.
+          {' '}<button type="button" className="lien" onClick={onPremium}>Voir mon offre</button></p>
       ) : (
         <>
           {campagnes.length > 0 && (

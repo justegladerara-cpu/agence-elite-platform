@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // QR Point, sprint 1 côté écran : recherche / filtres / tri / favoris, demande d'accès enregistrée dans la base
-// (avec repli e-mail avant la migration), « Mon offre » qui reste Free tant que la base n'est pas à jour.
+// (avec repli e-mail avant la migration), « Mon offre » (offre unique, liste de offres.js tant que la base n'est pas à jour).
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -59,7 +59,7 @@ describe('Demande d’accès enregistrée', () => {
     render(<PageInfo page="demande-acces" donnees={donnees} />);
     remplir();
     await waitFor(() => expect(screen.getByText('Merci, c’est bien reçu !')).toBeTruthy());
-    expect(donnees.rpc).toHaveBeenCalledWith('qrpoint_demander_acces', { p: expect.objectContaining({ nom: 'Mireille', etablissement: 'Salon Mimi', type: 'acces', offre: 'free' }) });
+    expect(donnees.rpc).toHaveBeenCalledWith('qrpoint_demander_acces', { p: expect.objectContaining({ nom: 'Mireille', etablissement: 'Salon Mimi', type: 'acces', offre: 'annuel' }) });
   });
 
   test('refus de la base (déjà reçue…) : le message est affiché, pas d’e-mail', async () => {

@@ -229,7 +229,7 @@ export function Conditions() {
         <h2>4. Vos contenus</h2>
         <p>Vos textes, logos et images restent à vous. Vous nous autorisez seulement à les afficher pour faire marcher vos QR codes et vos pages.</p>
         <h2>5. Les offres</h2>
-        <p>QR Point coûte 25 000 FCFA pour 12 mois, le même prix pour tous les métiers. Le paiement se fait en une fois, à la commande (espèces contre reçu ou Mobile Money) ; aucun paiement en ligne n’est demandé. Le renouvellement coûte 25 000 FCFA par an. Sans renouvellement, l’accès est suspendu, sans que vos données soient effacées. Les fonctions marquées « Bientôt » ne sont pas encore disponibles.</p>
+        <p>QR Point coûte 25 000 FCFA pour 12 mois, le même prix pour tous les métiers. Le paiement se fait en une fois, à la commande (espèces contre reçu ou Mobile Money) ; aucun paiement en ligne n’est demandé. Le renouvellement coûte 25 000 FCFA par an. Sans renouvellement, l’accès est suspendu, sans que vos données soient effacées.</p>
         <h2>6. Disponibilité</h2>
         <p>Nous faisons le maximum pour que vos QR codes marchent tout le temps, mais une coupure reste possible (réseau, hébergeur). Nous ne pouvons pas promettre un service sans aucune interruption.</p>
         <h2>7. Contact</h2>

@@ -9,7 +9,7 @@ vi.mock('../src/noyau/espace.jsx', async (original) => ({ ...(await original()),
 
 const { default: Statistiques, imprimerRapport } = await import('../src/qrpoint/Statistiques.jsx');
 const { lignesComparaison } = await import('../src/qrpoint/Comparaison.jsx');
-const { OFFRES_QRPOINT } = await import('../src/qrpoint/offres.js');
+const { OFFRE_QRPOINT } = await import('../src/qrpoint/offres.js');
 
 beforeAll(() => {
   window.scrollTo = vi.fn();
@@ -97,8 +97,8 @@ describe('Rapport imprimable', () => {
     expect(f.document.body.classList.contains('qp-impression-rapport')).toBe(false);
   });
 
-  test('l’offre Premium annonce le rapport comme disponible', () => {
-    const l = OFFRES_QRPOINT.premium.fonctions.find((x) => /Rapport des statistiques/.test(x.texte));
+  test('l’offre unique annonce le rapport comme disponible', () => {
+    const l = OFFRE_QRPOINT.fonctions.find((x) => /rapport à imprimer/.test(x.texte));
     expect(l?.etat).toBe('disponible');
   });
 });

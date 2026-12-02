@@ -152,7 +152,7 @@ begin
     'description', v.description, 'telephone', v.telephone, 'whatsapp', v.whatsapp, 'email', v.email,
     'lieu', v.lieu, 'horaires', v.horaires, 'couleur', coalesce(v.couleur, i.couleur_principale), 'logo', i.logo_url,
     'liens', v.liens,
-    'signature', exists (select 1 from public.solutions s where s.id = e.solution_id and s.liste_blanche),
+    'signature', public.qrpoint_signature_visible(e.id),
     'qr', coalesce((select jsonb_agg(jsonb_build_object('nom', q.nom, 'type', q.type, 'jeton', q.jeton) order by x.n)
       from unnest(v.qr_visibles) with ordinality x(id, n)
       join public.qr_codes q on q.id = x.id and q.etablissement_id = v.etablissement_id and q.actif and q.type <> 'wifi'), '[]'::jsonb));

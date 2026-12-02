@@ -65,7 +65,7 @@ export default function Comparaison({ filtres }) {
                       <td>{l.uniques}</td>
                       <td>{l.moyenne.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</td>
                       <td className={l.evolution.ton === 'bon' ? 'texte-bon' : l.evolution.ton === 'attention' ? 'texte-attention' : ''}>{l.evolution.texte}</td>
-                      <td>{l.meilleur}{l.limitee && <small className="texte-doux"> · 30 jours au plus (Free)</small>}</td>
+                      <td>{l.meilleur}{l.limitee && <small className="texte-doux"> · 30 jours au plus</small>}</td>
                     </>
                   )}
                 </tr>

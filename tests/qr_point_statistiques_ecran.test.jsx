@@ -80,9 +80,9 @@ describe('Écran', () => {
     expect(screen.getByText(/Le plus de scans entre 19 h et 20 h/)).toBeTruthy();
     expect(screen.getByRole('radio', { name: /3 mois/ }).disabled).toBe(true);
     expect(screen.getByRole('radio', { name: /12 mois/ }).disabled).toBe(true);
-    expect(screen.getByText('Aller plus loin avec Premium')).toBeTruthy();
+    expect(screen.getByText('Statistiques complètes')).toBeTruthy();
     expect(screen.queryByText('Historique des scans')).toBeNull();
-    expect(screen.getByRole('link', { name: 'Demander Premium' }).getAttribute('href')).toBe('#/demande-acces?offre=premium');
+    expect(screen.getByRole('link', { name: 'Nous écrire' }).getAttribute('href')).toBe('#/demande-acces');
   });
 
   test('filtre : un QR code, puis 7 jours', async () => {
@@ -107,7 +107,7 @@ describe('Écran', () => {
     expect(screen.getByText('WhatsApp')).toBeTruthy();
     expect(screen.getByText('Flyers')).toBeTruthy();
     expect(screen.getByRole('radio', { name: /12 mois/ }).disabled).toBe(false);
-    expect(screen.queryByText('Aller plus loin avec Premium')).toBeNull();
+    expect(screen.queryByText('Statistiques complètes')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Voir les derniers scans' }));
     expect(await screen.findByText('2026-11-30 19:12')).toBeTruthy();
   });

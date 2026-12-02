@@ -47,21 +47,21 @@ afterAll(async () => {
   await db?.close();
 });
 
-describe('Offres Free / Premium', () => {
-  test('catalogue public : deux offres, Premium à 5 000 XAF par mois', async () => {
-    const plans = await commeRole(db, 'anon', null, async (tx) => (await tx.query('select id, prix_mensuel from qrpoint_plans order by ordre')).rows);
+describe('Offres (historique Free / Premium, puis offre unique)', () => {
+  test('catalogue public en lecture seule', async () => {
+    const plans = await commeRole(db, 'anon', null, async (tx) => (await tx.query('select id, nom from qrpoint_plans order by ordre')).rows);
     expect(plans.map((p) => p.id)).toEqual(['free', 'premium']);
-    expect(Number(plans[1].prix_mensuel)).toBe(5000);
+    expect(plans[0].nom).toBe('QR Point');
     await expect(commeRole(db, 'anon', null, (tx) => tx.query("update qrpoint_plans set prix_mensuel = 0 where id = 'premium'"))).rejects.toThrow(REFUS);
   });
 
-  test('un nouvel établissement QR Point est en Free ; les fonctions « bientôt » ne sont jamais permises', async () => {
+  // Version finale (migration 20261202000100) : une seule offre, 25 000 FCFA pour 12 mois, tout compris.
+  test('offre unique : un nouvel établissement QR Point a toutes les fonctions, aucune « bientôt »', async () => {
     const o = await valeur(awa, 'select qrpoint_mon_offre($1)', [espace]);
-    expect(o.plan).toBe('free');
-    const f = Object.fromEntries(o.fonctions.map((x) => [x.id, x]));
-    expect(f['qr.dynamiques'].permise).toBe(true);
-    expect(f['qr.campagnes'].permise).toBe(false);
-    expect(f['pages.createur']).toMatchObject({ etat: 'bientot', permise: false });
+    expect(o.fonctions.length).toBeGreaterThan(10);
+    expect(o.fonctions.filter((x) => !x.permise || x.etat !== 'disponible')).toEqual([]);
+    expect(o.limites).toEqual({ qr_codes: 2000, campagnes: 200 });
+    expect(await valeur(awa, 'select qrpoint_fonction_permise($1, $2)', [espace, 'marque.blanche'])).toBe(true);
   });
 
   test('seul le super admin passe en Premium ; un client ne peut pas se l’offrir', async () => {
@@ -70,7 +70,6 @@ describe('Offres Free / Premium', () => {
     const o = await valeur(sa, 'select qrpoint_admin_definir_offre($1, $2, $3::date, 5000, $4)', [espace, 'premium', demain(), 'Payé en espèces']);
     expect(o.plan).toBe('premium');
     expect(await valeur(awa, 'select qrpoint_fonction_permise($1, $2)', [espace, 'qr.campagnes'])).toBe(true);
-    expect(await valeur(awa, 'select qrpoint_fonction_permise($1, $2)', [espace, 'marque.blanche'])).toBe(false);
     const journal = await directe('select plan, note from qrpoint_abonnements_journal where etablissement_id = $1', [espace]);
     expect(journal).toEqual([{ plan: 'premium', note: 'Payé en espèces' }]);
   });
@@ -106,7 +105,7 @@ describe('Offres Free / Premium', () => {
       // Établissement classique : aucune limite QR Point.
       for (const n of [1, 2, 3]) await valeur(gerantClassique, 'select enregistrer_qr_code($1, $2::jsonb)', [classique, json({ nom: `Lot ${n}`, type: 'lien', url: `https://boutique.test/${n}` })]);
     } finally {
-      await db.query(`update qrpoint_plans set limites = '{"qr_codes": 100, "campagnes": 0}' where id = 'free'`);
+      await db.query(`update qrpoint_plans set limites = '{"qr_codes": 2000, "campagnes": 200}' where id = 'free'`);
     }
   });
 });
@@ -153,8 +152,8 @@ describe('Campagnes et favoris', () => {
     expect((await directe('select favori from qr_codes where id = $1', [qrBob]))[0].favori).toBe(true);
   });
 
-  test('campagnes : refusées en Free, permises en Premium', async () => {
-    await expect(valeur(bob, 'select qr_enregistrer_campagne($1, $2::jsonb)', [espaceBob, json({ nom: 'Noël' })])).rejects.toThrow(/Premium/);
+  test('campagnes : comprises dans l’offre unique', async () => {
+    await valeur(bob, 'select qr_enregistrer_campagne($1, $2::jsonb)', [espaceBob, json({ nom: 'Noël' })]);
     campagne = await valeur(awa, 'select qr_enregistrer_campagne($1, $2::jsonb)', [espace, json({ nom: 'Noël', couleur: '#a614e3' })]);
     await valeur(awa, 'select qr_ranger($1, $2, null, true)', [qrAwa, campagne]);
     expect((await directe('select campagne_id from qr_codes where id = $1', [qrAwa]))[0].campagne_id).toBe(campagne);

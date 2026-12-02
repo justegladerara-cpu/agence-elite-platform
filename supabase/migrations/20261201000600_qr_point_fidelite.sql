@@ -212,7 +212,7 @@ begin
   return jsonb_build_object('prenom', split_part(c.nom, ' ', 1), 'tampons', c.tampons, 'recompenses', c.recompenses,
     'requis', coalesce(r.tampons_requis, 10), 'recompense', r.recompense, 'actif', coalesce(r.actif, false),
     'etablissement', coalesce(i.nom_commercial, e.nom), 'logo', i.logo_url, 'couleur', i.couleur_principale,
-    'signature', exists (select 1 from public.solutions s where s.id = e.solution_id and s.liste_blanche));
+    'signature', public.qrpoint_signature_visible(e.id));
 end
 $$;
 revoke execute on function public.carte_fidelite_qrpoint(text) from public;

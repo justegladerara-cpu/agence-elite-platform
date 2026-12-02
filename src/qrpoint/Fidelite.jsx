@@ -5,7 +5,7 @@ import { lienWhatsapp } from '../noyau/qrContenus.js';
 import { Bouton, Champ, Erreur, Section, Squelette, StatCard } from '../ui/composants.jsx';
 import { fonctionAbsente } from './vitrine/PagesInfo.jsx';
 
-// Carte de fidélité à tampons (QR Point Premium, sprint 7, migration 20261201000600). Une personne de l'établissement
+// Carte de fidélité à tampons (comprise dans l'offre QR Point, sprint 7, migration 20261201000600). Une personne de l'établissement
 // donne le tampon en tapant le numéro du client. Le client reçoit par WhatsApp le lien de sa carte (#/carte/<jeton>).
 
 export const lienCarte = (jeton, origine = `${window.location.origin}${window.location.pathname}`) => `${origine}#/carte/${jeton}`;
@@ -21,7 +21,7 @@ export default function Fidelite() {
       api.lire('qrpoint_fidelite_reglages', { eq: { etablissement_id: etab } }),
       api.lire('qrpoint_cartes', { eq: { etablissement_id: etab }, ordre: ['dernier_tampon', 'desc'], limite: 1000 }),
     ]);
-    // Offres Agence Elite : permise avec le droit QR (la base applique la même règle). QR Point : Premium.
+    // Offres Agence Elite : permise avec le droit QR (la base applique la même règle). QR Point : comprise dans l'offre unique.
     return { permise: permise === true || etablissement.solution_id !== 'qrpoint', reglages: reglages?.[0] ?? null, cartes: cartes ?? [] };
   }, [etab]);
   const [reglage, setReglage] = useState(null);
@@ -37,7 +37,7 @@ export default function Fidelite() {
     return (
       <Section titre="Carte de fidélité" className="qp-stats-premium">
         <p>Vos clients gagnent un tampon à chaque visite. Au bout de 10 (ou le nombre que vous choisissez), ils reçoivent un cadeau. Pas de carte en papier à perdre : la carte est sur leur téléphone.</p>
-        <p>La carte de fidélité fait partie de QR Point Premium. <a className="bouton principal" href="#/demande-acces?offre=premium">Demander Premium</a></p>
+        <p>La carte de fidélité est comprise dans l’offre QR Point. Si elle n’est pas encore active dans votre espace, écrivez-nous. <a className="bouton principal" href="#/demande-acces">Nous écrire</a></p>
       </Section>
     );
   }

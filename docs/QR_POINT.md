@@ -157,8 +157,8 @@ Page raccourcie (méthode « offre » : problème → solution, QR modifiable, o
 ## Avis malins et Mes clients (sprint 6, migration 20261201000500, non appliquée)
 
 - `qrpoint_lien_avis_google(jeton)` (anon, lecture) : lien du QR « Avis Google » actif de l'établissement, seulement
-  pour QR Point. Sur la page d'avis, après une note de 4 ou 5, bouton « Laisser un avis sur Google ». Mauvaise note :
-  reste privée. `laisser_suggestion` n'est pas modifiée.
+  pour QR Point. Sur la page d'avis, après l'envoi, bouton « Laisser un avis sur Google » proposé à tout le monde,
+  quelle que soit la note (corrigé le 2026-12-02 : règles de Google, pas de tri des avis). `laisser_suggestion` n'est pas modifiée.
 - « Mes clients » (`src/qrpoint/Clients.jsx`, sans migration) : inscriptions regroupées par numéro ou e-mail, filtres,
   export CSV, message WhatsApp tout prêt envoyé à la main client par client (aucun envoi automatique).
 
@@ -183,3 +183,23 @@ Page raccourcie (méthode « offre » : problème → solution, QR modifiable, o
 - Offre Premium : « Rapport des statistiques à imprimer ou en PDF » passe à « disponible ». « Plusieurs
   établissements et une équipe » reste « bientôt ».
 - Tests : `tests/qr_point_business_ecran.test.jsx`.
+
+## Offre unique et version finale (2026-12-02)
+Demande de Juste : « tout ce qui est mentionné Bientôt, rends-le prêt et mets en ligne la version finale ».
+- Les sprints 1 à 8 (PR #110 à #117) sont repris dans la PR de la page d'accueil, avec le prix unique.
+- Migration `20261201000150_qr_point_marque.sql` : table `qrpoint_marque`, `qrpoint_regler_signature` (droit QR,
+  QR Point seulement), `qrpoint_signature_visible` ; `jeton_qrpoint`, `vitrine_qrpoint` et `carte_fidelite_qrpoint`
+  suivent le réglage. Écran : Réglages › « Votre marque seule ».
+- Migration `20261202000100_qr_point_version_finale.sql` :
+  1. offre unique : toutes les fonctions `qrpoint_fonctions` passent à `plan_min = 'free'`, `etat = 'disponible'` ;
+     l'offre `free` s'appelle « QR Point » (limites 2 000 QR codes, 200 campagnes). Le verrou par fonction reste
+     (`qrpoint_permise_de`) si une fonction devait un jour être réservée ; les tests le vérifient.
+  2. équipe : `membres.lire` et `membres.gerer` ajoutés à la liste blanche QR Point, module socle `membres` proposé
+     et allumé pour les établissements QR Point. Écran `src/qrpoint/Equipe.jsx` (menu « Équipe ») : identifiant +
+     mot de passe provisoire (`creer_membre_sans_email`), rôles gérant / responsable, couper ou rouvrir l'accès.
+  3. blocs de page : `blocs_page_qr_verifies` renommée `blocs_page_qr_verifies_base` (inchangée, toujours utilisée
+     pour les anciens blocs) et nouvelle `blocs_page_qr_verifies` qui ajoute galerie (6 photos réduites en data:,
+     150 000 caractères chacune), vidéo (lien https, aperçu YouTube, jamais d'iframe : la CSP les refuse),
+     horaires, adresse et carte (lien Google Maps ou recherche sur l'adresse), questions, coupon.
+- Avis Google : le bouton est proposé à tout le monde après l'envoi, quelle que soit la note (plus de tri).
+- Tests : `tests/qr_point_version_finale.test.js` (base) et `tests/qr_point_version_finale_ecran.test.jsx`.

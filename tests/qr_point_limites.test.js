@@ -148,6 +148,9 @@ const PERMISES_QRPOINT = new Set([
   'enregistrer_vitrine_qrpoint',
   // Carte de fidélité (migration 20261201000600).
   'qrpoint_regler_fidelite', 'qrpoint_tamponner', 'qrpoint_donner_recompense',
+  // Version finale (migrations 20261201000150 et 20261202000100) : marque seule et équipe QR Point.
+  'qrpoint_regler_signature', 'equipe_etablissement', 'creer_membre_sans_email', 'modifier_membre', 'inviter_membre',
+  'definir_hubs_membre', 'reinitialiser_mot_de_passe_membre', 'annuler_invitation',
 ]);
 
 describe('Balayage de toutes les fonctions de la base', () => {

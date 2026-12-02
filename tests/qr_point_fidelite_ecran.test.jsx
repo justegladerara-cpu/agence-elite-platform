@@ -38,7 +38,7 @@ describe('Écran Fidélité', () => {
   test('Free : présentation et Premium', async () => {
     preparer(false);
     render(<Fidelite />);
-    expect(await screen.findByText(/fait partie de QR Point Premium/)).toBeTruthy();
+    expect(await screen.findByText(/comprise dans l’offre QR Point/)).toBeTruthy();
   });
   test('Premium : donner un tampon puis envoyer la carte sur WhatsApp', async () => {
     preparer(true);

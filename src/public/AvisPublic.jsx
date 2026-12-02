@@ -14,7 +14,8 @@ export function AvisPublic({ donnees, jeton }) {
   const [site, setSite] = useState('');
   const [etat, setEtat] = useState('');
   const [erreur, setErreur] = useState('');
-  // Avis malins (QR Point) : après une bonne note, lien vers l'avis Google de l'établissement, s'il en a un.
+  // Avis Google (QR Point) : après l'envoi, le lien vers l'avis Google de l'établissement, s'il en a un, est proposé à
+  // TOUT le monde, quelle que soit la note (règles de Google : jamais de tri des avis selon la note).
   const [google, setGoogle] = useState(null);
   const signature = useSignatureQrPoint(donnees, jeton);
   const basculer = (s) => setSujets((l) => (l.includes(s) ? l.filter((x) => x !== s) : l.length >= 6 ? l : [...l, s]));
@@ -26,10 +27,8 @@ export function AvisPublic({ donnees, jeton }) {
     try {
       await donnees.rpc('laisser_suggestion', { p_jeton: jeton, p: { note, sujets, message: message.trim() || null, site } });
       await donnees.attendreEcriture?.().catch(() => {});
-      if (note >= 4) {
-        const lien = await donnees.rpc('qrpoint_lien_avis_google', { p_jeton: jeton }).catch(() => null);
-        if (typeof lien === 'string' && /^https?:\/\//.test(lien)) setGoogle(lien);
-      }
+      const lien = await donnees.rpc('qrpoint_lien_avis_google', { p_jeton: jeton }).catch(() => null);
+      if (typeof lien === 'string' && /^https?:\/\//.test(lien)) setGoogle(lien);
       setEtat('merci');
     } catch (err) {
       setErreur(err.message);
@@ -44,7 +43,7 @@ export function AvisPublic({ donnees, jeton }) {
           <p className="texte-doux">Votre avis est bien arrivé. Il aide l’équipe à faire encore mieux.</p>
           {google && (
             <>
-              <p>Vous avez aimé ? Aidez-nous en le disant aussi sur Google : cela prend 30 secondes.</p>
+              <p>Vous pouvez aussi laisser votre avis sur Google : cela prend 30 secondes.</p>
               <a className="bouton principal" href={google} target="_blank" rel="noopener noreferrer">Laisser un avis sur Google</a>
             </>
           )}

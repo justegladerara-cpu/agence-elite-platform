@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { commeRole, creerBase } from './helpers/db.js';
 
-// QR Point, sprint 6 (migration 20261201000500) : lien vers l'avis Google après une bonne note, QR Point seulement.
+// QR Point, sprint 6 (migration 20261201000500) : lien vers l'avis Google après l'envoi de l'avis, quelle que soit la note, QR Point seulement.
 let db;
 let jetonAwa;
 let jetonClassique;

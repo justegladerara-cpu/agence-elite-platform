@@ -8,7 +8,7 @@ import { fonctionAbsente } from './vitrine/PagesInfo.jsx';
 
 const Comparaison = React.lazy(() => import('./Comparaison.jsx'));
 
-// Rapport imprimable (Premium, sprint 8) : le navigateur imprime la page ou l'enregistre en PDF. Pendant l'impression,
+// Rapport imprimable (sprint 8) : le navigateur imprime la page ou l'enregistre en PDF. Pendant l'impression,
 // le menu, les filtres et la liste des scans sont cachés et un en-tête (établissement, période) apparaît.
 export function imprimerRapport(fenetre = window) {
   const corps = fenetre.document.body;
@@ -19,7 +19,7 @@ export function imprimerRapport(fenetre = window) {
 }
 
 // Statistiques de QR Point (sprint 2, migration 20261201000200) : période au choix, visiteurs uniques, comparaison avec
-// la période d'avant, jours, heures, jours de la semaine, appareils, meilleurs QR codes ; avec Premium : pays, villes,
+// la période d'avant, jours, heures, jours de la semaine, appareils, meilleurs QR codes ; avec l'offre complète : pays, villes,
 // sources, campagnes et historique des scans (export CSV). Tant que la base n'a pas la fonction, l'ancien écran
 // (« repli ») s'affiche : rien ne casse.
 
@@ -169,9 +169,9 @@ function Historique({ etab, filtres }) {
 
 function Premium() {
   return (
-    <Section className="qp-stats-premium" titre="Aller plus loin avec Premium">
-      <p>Avec QR Point Premium, vous voyez aussi <strong>les pays et les villes</strong> de vos clients, <strong>d’où ils viennent</strong> (WhatsApp, Instagram, Facebook…), <strong>la comparaison de vos campagnes</strong>, <strong>un an d’historique</strong> et la liste de chaque scan en fichier Excel (CSV).</p>
-      <p><a className="bouton principal" href="#/demande-acces?offre=premium">Demander Premium</a></p>
+    <Section className="qp-stats-premium" titre="Statistiques complètes">
+      <p>L’offre QR Point comprend aussi <strong>les pays et les villes</strong> de vos clients, <strong>d’où ils viennent</strong> (WhatsApp, Instagram, Facebook…), <strong>la comparaison de vos campagnes</strong>, <strong>un an d’historique</strong> et la liste de chaque scan en fichier Excel (CSV).</p>
+      <p>Si elles ne sont pas encore actives dans votre espace, écrivez-nous. <a className="bouton principal" href="#/demande-acces">Nous écrire</a></p>
     </Section>
   );
 }
@@ -218,9 +218,9 @@ export default function Statistiques({ repli = null }) {
             const ferme = p.premium && !s.avancees;
             return (
               <button key={p.id} type="button" role="radio" aria-checked={periode === p.id} disabled={ferme}
-                className={`qp-periode ${periode === p.id ? 'actif' : ''}`} title={ferme ? 'Avec QR Point Premium' : undefined}
+                className={`qp-periode ${periode === p.id ? 'actif' : ''}`} title={ferme ? 'Pas encore actif dans votre espace' : undefined}
                 onClick={() => setPeriode(p.id)}>
-                {p.libelle}{ferme && <small> Premium</small>}
+                {p.libelle}{ferme && <small> à activer</small>}
               </button>
             );
           })}
@@ -249,7 +249,7 @@ export default function Statistiques({ repli = null }) {
         </div>
         <p className="texte-doux qp-stats-periode">
           Du {formatDate(s.periode.debut)} au {formatDate(s.periode.fin)} ({s.periode.jours} jour{s.periode.jours > 1 ? 's' : ''}).
-          {s.periode.limitee && <> Avec l’offre Free, on regarde les {s.periode.max_jours} derniers jours au plus.</>}
+          {s.periode.limitee && <> Votre espace regarde pour l’instant les {s.periode.max_jours} derniers jours au plus.</>}
         </p>
       </div>
 

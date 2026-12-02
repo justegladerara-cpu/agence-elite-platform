@@ -2,11 +2,11 @@
 // aperçu dans un téléphone, page allumée ou éteinte. Enregistré par enregistrer_page_qr (migration 20261023200160).
 import React, { useState } from 'react';
 import { useDonnees, useEspace } from '../../noyau/espace.jsx';
-import { Bouton, Champ, Erreur, Icone, Modale, PageHeader, Squelette } from '../../ui/composants.jsx';
+import { Bouton, Champ, Erreur, Icone, lireImageReduite, Modale, PageHeader, Squelette } from '../../ui/composants.jsx';
 import { PageQr } from '../../public/PageQr.jsx';
 import { MODELES_PAGES, blocsModele, resteDesExemples } from '../../qrpoint/modelesPages.js';
 import { EXEMPLE_CODE, MAX_CSS, MAX_HTML, refusCode } from '../../qrpoint/codePage.js';
-import { ACTIONS_BOUTON, ajouter, CLE_SANS_RAYON, deplacer, deplacerVers, dupliquer, MAX_BLOCS, pageDeDepart, RESEAUX, retirer, titreCarteParDefaut, TYPES_BLOCS } from './pageQr.js';
+import { ACTIONS_BOUTON, ajouter, JOURS_SEMAINE, MAX_PHOTOS_GALERIE, CLE_SANS_RAYON, deplacer, deplacerVers, dupliquer, MAX_BLOCS, pageDeDepart, RESEAUX, retirer, titreCarteParDefaut, TYPES_BLOCS } from './pageQr.js';
 import '../recus/recu.css';
 
 function ChampsBloc({ bloc, changer, rayons = [] }) {
@@ -73,9 +73,113 @@ function ChampsBloc({ bloc, changer, rayons = [] }) {
           {texte('mot_de_passe', 'Mot de passe', 64, { placeholder: 'Laissez vide si le Wi-Fi est ouvert' })}
         </>
       );
+    case 'galerie':
+      return <ReglagesGalerie bloc={bloc} changer={changer} champTitre={texte('titre', 'Titre (facultatif)', 80)} />;
+    case 'video':
+      return (
+        <>
+          {texte('titre', 'Titre (facultatif)', 80)}
+          {texte('lien', 'Lien de la vidéo', 300, { placeholder: 'https://youtube.com/watch?v=…', aide: 'Copiez le lien de votre vidéo YouTube, TikTok, Facebook ou Instagram. Le client la regarde sur la plateforme.' })}
+          {texte('texte', 'Petite phrase (facultatif)', 600)}
+        </>
+      );
+    case 'horaires':
+      return <ReglagesLignes bloc={bloc} changer={changer} champTitre={texte('titre', 'Titre', 80)} cle="lignes" max={14}
+        champs={[['jour', 'Jour', 30, 'Lundi'], ['heures', 'Heures', 40, '08:00 – 20:00 ou Fermé']]}
+        vide={{ jour: '', heures: '' }} ajouter="Ajouter une ligne" apres={texte('texte', 'Remarque (facultatif)', 600, { placeholder: 'Ex. : ouvert les jours fériés' })} />;
+    case 'carte':
+      return (
+        <>
+          {texte('titre', 'Titre', 80)}
+          {texte('adresse', 'Adresse ou quartier', 200, { placeholder: 'Avenue …, quartier …, ville' })}
+          {texte('lien', 'Lien Google Maps (facultatif)', 300, { placeholder: 'https://maps.app.goo.gl/…', aide: 'Sans lien, le bouton « Itinéraire » cherche votre adresse dans Google Maps.' })}
+          {texte('texte', 'Repère (facultatif)', 600, { placeholder: 'Ex. : en face de la pharmacie' })}
+        </>
+      );
+    case 'faq':
+      return <ReglagesLignes bloc={bloc} changer={changer} champTitre={texte('titre', 'Titre', 80)} cle="questions" max={20}
+        champs={[['q', 'Question', 160, 'Livrez-vous à domicile ?'], ['r', 'Réponse', 600, 'Oui, dans tout Pointe-Noire.']]}
+        vide={{ q: '', r: '' }} ajouter="Ajouter une question" />;
+    case 'coupon':
+      return (
+        <>
+          {texte('titre', 'L’offre', 80, { placeholder: '-10 % sur votre première visite' })}
+          {texte('texte', 'Comment en profiter', 600, { placeholder: 'Montrez ce coupon à la caisse.' })}
+          {texte('code', 'Code (facultatif)', 30, { placeholder: 'BIENVENUE' })}
+          {texte('validite', 'Validité (facultatif)', 60, { placeholder: 'jusqu’au 31 décembre' })}
+          <p className="texte-doux petit">Le client montre le coupon sur son téléphone : c’est vous qui l’acceptez à la caisse.</p>
+        </>
+      );
     default:
       return null;
   }
+}
+
+// Galerie : photos réduites sur le téléphone (720 px, JPEG) avant l'enregistrement, 6 au plus.
+function ReglagesGalerie({ bloc, changer, champTitre }) {
+  const photos = Array.isArray(bloc.photos) ? bloc.photos : [];
+  const [erreur, setErreur] = useState('');
+  const ajouterPhotos = async (fichiers) => {
+    setErreur('');
+    const place = MAX_PHOTOS_GALERIE - photos.length;
+    const choisis = [...fichiers].filter((f) => f.type.startsWith('image/')).slice(0, place);
+    try {
+      const nouvelles = [];
+      for (const f of choisis) {
+        let image = await lireImageReduite(f, 720);
+        if (image.length > 150000) image = await lireImageReduite(f, 480);
+        if (image.length <= 150000) nouvelles.push(image);
+      }
+      changer({ photos: [...photos, ...nouvelles] });
+      if (fichiers.length > place) setErreur(`${MAX_PHOTOS_GALERIE} photos au plus.`);
+    } catch (e) {
+      setErreur(e.message);
+    }
+  };
+  return (
+    <>
+      {champTitre}
+      <div className="bloc-galerie-photos">
+        {photos.map((src, i) => (
+          <figure key={i}>
+            <img src={src} alt={`Photo ${i + 1}`} />
+            <button type="button" className="lien" onClick={() => changer({ photos: photos.filter((_, k) => k !== i) })}>Enlever</button>
+          </figure>
+        ))}
+      </div>
+      {photos.length < MAX_PHOTOS_GALERIE && (
+        <label className="bouton">
+          <input type="file" accept="image/*" multiple className="sr-only" aria-label="Ajouter des photos" onChange={(e) => { ajouterPhotos(e.target.files ?? []); e.target.value = ''; }} />
+          Ajouter des photos ({photos.length}/{MAX_PHOTOS_GALERIE})
+        </label>
+      )}
+      <Erreur message={erreur} />
+    </>
+  );
+}
+
+// Lignes répétées (horaires, questions) : chaque ligne a les mêmes champs, on en ajoute ou on en enlève.
+function ReglagesLignes({ bloc, changer, champTitre, cle, champs, vide, max, ajouter: libelleAjouter, apres }) {
+  const lignes = Array.isArray(bloc[cle]) ? bloc[cle] : [];
+  const ecrire = (liste) => changer({ [cle]: liste });
+  return (
+    <>
+      {champTitre}
+      {lignes.map((l, j) => (
+        <div key={j} className="bloc-liste-ligne">
+          {champs.map(([c, libelle, taille, exemple]) => (
+            c === 'r'
+              ? <textarea key={c} className="bloc-liste-detail" rows={2} aria-label={`${libelle}, ligne ${j + 1}`} maxLength={taille} value={l[c] ?? ''} placeholder={exemple} onChange={(e) => ecrire(lignes.map((x, k) => (k === j ? { ...x, [c]: e.target.value } : x)))} />
+              : <input key={c} aria-label={`${libelle}, ligne ${j + 1}`} maxLength={taille} value={l[c] ?? ''} placeholder={exemple} list={c === 'jour' ? 'jours-semaine' : undefined} onChange={(e) => ecrire(lignes.map((x, k) => (k === j ? { ...x, [c]: e.target.value } : x)))} />
+          ))}
+          <button type="button" className="lien" aria-label={`Enlever la ligne ${j + 1}`} onClick={() => ecrire(lignes.filter((_, k) => k !== j))}>Enlever</button>
+        </div>
+      ))}
+      <datalist id="jours-semaine">{JOURS_SEMAINE.map((j) => <option key={j} value={j} />)}</datalist>
+      <Bouton type="button" icone="plus" disabled={lignes.length >= max} onClick={() => ecrire([...lignes, { ...vide }])}>{libelleAjouter}</Bouton>
+      {apres}
+    </>
+  );
 }
 
 // Liste avec prix (tarifs, services, menu écrit à la main) : des parties, chacune avec ses lignes nom / prix / détail.
@@ -319,9 +423,9 @@ export function ConstructeurPageQr({ qr, onFermer, onFait, pleinePage = false })
             </ol>
             {code && (
               <details className="mode-code">
-                <summary><strong>Mode code</strong> <small className="texte-doux">HTML et CSS, sous vos blocs</small>{!donnees.codePermis && <span className="mode-code-premium">Premium</span>}</summary>
+                <summary><strong>Mode code</strong> <small className="texte-doux">HTML et CSS, sous vos blocs</small>{!donnees.codePermis && <span className="mode-code-premium">À activer</span>}</summary>
                 {!donnees.codePermis ? (
-                  <p className="texte-doux">Écrivez une partie de votre page en HTML et CSS, pour un design tout à fait à vous. Le mode code fait partie de QR Point Premium. <a href="#/demande-acces?offre=premium">Demander Premium</a></p>
+                  <p className="texte-doux">Écrivez une partie de votre page en HTML et CSS, pour un design tout à fait à vous. Le mode code est compris dans l’offre QR Point : s’il n’est pas encore actif dans votre espace, écrivez-nous. <a href="#/demande-acces">Nous écrire</a></p>
                 ) : (
                   <>
                     <p className="texte-doux petit">Pour les personnes qui savent écrire du HTML. Le JavaScript est interdit : le code s’affiche dans un cadre isolé, pour la sécurité de vos clients. Les liens s’ouvrent dans un nouvel onglet.</p>

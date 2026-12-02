@@ -450,3 +450,11 @@
   body.qp-impression-rapport .stat-card { break-inside: avoid; box-shadow: none; }
   body.qp-impression-rapport button.lien { color: inherit; text-decoration: none; }
 }
+
+/* Équipe (version finale, 2026-12-02) */
+.qp-equipe-tete { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.qp-equipe-tete h2 { margin: 0; }
+.qp-equipe-liste { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.qp-equipe-liste li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--bordure, #e5e7eb); border-radius: 12px; }
+.qp-equipe-liste li > span { display: grid; gap: 2px; min-width: 0; }
+.qp-equipe-liste li.inactif { opacity: .6; }

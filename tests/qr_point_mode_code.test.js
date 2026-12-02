@@ -36,6 +36,9 @@ const DANGEREUX = [
 
 beforeAll(async () => {
   db = await creerBase();
+  // Offre unique (migration 20261202000100) : tout est permis à QR Point. Le verrou par fonction reste dans la base
+  // (au cas où une fonction serait un jour réservée) : on le vérifie ici en réservant de nouveau les fonctions.
+  await db.query("update qrpoint_fonctions set plan_min = 'premium'");
   sa = (await db.query("insert into auth.users(email) values('sa@code.test') returning id")).rows[0].id;
   awa = (await db.query("insert into auth.users(email) values('awa@code.test') returning id")).rows[0].id;
   bob = (await db.query("insert into auth.users(email) values('bob@code.test') returning id")).rows[0].id;

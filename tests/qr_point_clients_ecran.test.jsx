@@ -48,10 +48,10 @@ describe('Avis malins', () => {
     await noter(5, 'https://g.page/awa');
     expect(screen.getByRole('link', { name: 'Laisser un avis sur Google' }).getAttribute('href')).toBe('https://g.page/awa');
   });
-  test('mauvaise note : pas de demande d’avis Google (l’avis reste privé)', async () => {
+  test('mauvaise note : le même lien Google est proposé (pas de tri des avis, règles de Google)', async () => {
     const d = await noter(2, 'https://g.page/awa');
-    expect(screen.queryByRole('link', { name: /Google/ })).toBeNull();
-    expect(d.rpc).not.toHaveBeenCalledWith('qrpoint_lien_avis_google', expect.anything());
+    expect(screen.getByRole('link', { name: 'Laisser un avis sur Google' }).getAttribute('href')).toBe('https://g.page/awa');
+    expect(d.rpc).toHaveBeenCalledWith('qrpoint_lien_avis_google', { p_jeton: 'abc' });
   });
   test('pas de lien (offre Agence Elite, ou base pas à jour) : merci simple', async () => {
     await noter(5, null);

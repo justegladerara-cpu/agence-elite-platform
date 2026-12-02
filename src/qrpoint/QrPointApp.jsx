@@ -51,6 +51,7 @@ const Fidelite = lazy(() => import('./Fidelite.jsx'));
 const Avis = lazy(() => import('./Avis.jsx'));
 const PagesMobiles = lazy(() => import('./PagesMobiles.jsx'));
 const Reglages = lazy(() => import('./Reglages.jsx'));
+const EquipeQrPoint = lazy(() => import('./Equipe.jsx'));
 
 // Menu de QR Point : id de route, libellé, icône, titre et phrase d'aide de la page.
 export const PAGES_QRPOINT = [
@@ -62,6 +63,7 @@ export const PAGES_QRPOINT = [
   { id: 'avis-clients', libelle: 'Avis des clients', icone: 'etoile', titre: 'Avis des clients', aide: 'Les notes et les mots laissés par vos clients, sans nom ni numéro.' },
   { id: 'inscrits', libelle: 'Mes clients', icone: 'contacts', titre: 'Mes clients', aide: 'Les clients qui ont laissé leurs coordonnées, un par personne, avec un message WhatsApp tout prêt.' },
   { id: 'fidelite', libelle: 'Fidélité', icone: 'carte', titre: 'Carte de fidélité', aide: 'Un tampon à chaque visite, un cadeau au bout. La carte est sur le téléphone du client.' },
+  { id: 'equipe', libelle: 'Équipe', icone: 'membres', titre: 'Équipe', aide: 'Les personnes qui travaillent avec vous sur QR Point, chacune avec son identifiant.' },
   { id: 'reglages', libelle: 'Réglages', icone: 'parametres', titre: 'Réglages', aide: 'Le style de vos QR codes, votre logo et votre compte.' },
 ];
 
@@ -213,6 +215,7 @@ function Coquille({ peutAjouter = false }) {
   else if (page.id === 'pages-mobiles') contenu = <PagesMobiles naviguer={aller} />;
   else if (page.id === 'vitrine') contenu = <MaVitrine key={etablissement.id} />;
   else if (page.id === 'fidelite') contenu = <Fidelite key={etablissement.id} />;
+  else if (page.id === 'equipe') contenu = <EquipeQrPoint key={etablissement.id} />;
   else if (page.id === 'avis-clients') contenu = <Avis naviguer={aller} />;
   else contenu = <Reglages naviguer={aller} />;
 

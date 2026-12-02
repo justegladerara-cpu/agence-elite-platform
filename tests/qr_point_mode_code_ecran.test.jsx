@@ -48,7 +48,7 @@ describe('Panneau Mode code', () => {
     preparer(false);
     render(<ConstructeurPageQr qr={qr} onFermer={() => {}} onFait={() => {}} pleinePage />);
     expect(await screen.findByText('Mode code')).toBeTruthy();
-    expect(screen.getByText('Premium')).toBeTruthy();
+    expect(screen.getByText('À activer')).toBeTruthy();
     expect(screen.queryByLabelText(/^HTML/)).toBeNull();
   });
 

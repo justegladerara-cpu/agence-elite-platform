@@ -1,3 +1,7 @@
+MISE À JOUR DU 2026-12-02 : ce fichier décrit l'état du 2026-12-01. Depuis, tout est repris dans la branche
+claude/project-thread-98m6q2 (PR #134) avec l'offre unique 25 000 FCFA / 12 mois ; voir docs/QR_POINT.md
+« Offre unique et version finale ». Le P0 Google (§F) est corrigé.
+
 QR POINT — BRAIN (MÉMOIRE DE TRAVAIL ET REPRISE)
 ===============================================
 Écrit le 2026-12-01 vers 07:00 UTC, sur la branche claude/qr-point-sprint8, depuis l'état réel de Git, de GitHub

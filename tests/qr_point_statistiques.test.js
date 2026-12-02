@@ -36,6 +36,9 @@ const jourAvant = (n) => new Date(Date.now() - 86400000 * n).toISOString().slice
 
 beforeAll(async () => {
   db = await creerBase();
+  // Offre unique (migration 20261202000100) : tout est permis à QR Point. Le verrou par fonction reste dans la base
+  // (au cas où une fonction serait un jour réservée) : on le vérifie ici en réservant de nouveau les fonctions.
+  await db.query("update qrpoint_fonctions set plan_min = 'premium'");
   sa = await utilisateur('sa@stats.test');
   awa = await utilisateur('awa@stats.test');
   bob = await utilisateur('bob@stats.test');
