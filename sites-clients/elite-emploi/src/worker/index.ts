@@ -5,10 +5,13 @@ import { routesCommunes } from './routes-communs'
 import { routesPubliques } from './routes-public'
 import { routesRecruteur } from './routes-recruteur'
 import { routesStudio } from './routes-studio'
+import { automatisationsCandidats, routesTalents } from './routes-talents'
+import { routesVeille } from './routes-veille'
+import { tachesPlanifiees } from './veille'
 import { compiler, trouver } from './routeur'
 import { Ctx, Env, ErreurHttp, json, utilisateurSession } from './noyau'
 
-const ROUTES = compiler([...routesPubliques, ...routesCandidat, ...routesRecruteur, ...routesStudio, ...routesCommunes, ...routesAdmin])
+const ROUTES = compiler([...routesPubliques, ...routesCandidat, ...routesRecruteur, ...routesStudio, ...routesCommunes, ...routesAdmin, ...routesVeille, ...routesTalents])
 
 const SECURITE: Record<string, string> = {
   'x-content-type-options': 'nosniff',
@@ -65,7 +68,28 @@ export async function traiterApi(req: Request, env: Env): Promise<Response> {
   }
 }
 
+// Tâches planifiées (toutes les heures) : expiration, collecte de la source la plus en retard, automatisations.
+export async function planifie(env: Env) {
+  const r: Record<string, unknown> = {}
+  try {
+    r.veille = await tachesPlanifiees(env)
+  } catch (e) {
+    console.error('Veille planifiée', e)
+    r.veille = { erreur: (e as Error).message }
+  }
+  try {
+    r.automatisations = await automatisationsCandidats(env)
+  } catch (e) {
+    console.error('Automatisations', e)
+    r.automatisations = { erreur: (e as Error).message }
+  }
+  return r
+}
+
 export default {
+  async scheduled(_e: unknown, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }) {
+    ctx.waitUntil(planifie(env))
+  },
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
     const res = url.pathname.startsWith('/api/') ? await traiterApi(req, env) : env.ASSETS ? await env.ASSETS.fetch(req) : new Response('Introuvable', { status: 404 })

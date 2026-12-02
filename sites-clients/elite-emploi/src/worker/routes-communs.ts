@@ -11,11 +11,13 @@ const TYPES: Record<string, Record<string, string>> = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
   },
   logo: { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' },
+  flyer: { 'image/png': 'png', 'image/jpeg': 'jpg' },
 }
 const TAILLE_MAX = 5 * 1024 * 1024
 
 async function peutLireFichier(c: Ctx, f: any) {
-  if (f.nature === 'logo') return true
+  // Logos et flyers d'offres sont faits pour être partagés publiquement.
+  if (f.nature === 'logo' || f.nature === 'flyer') return true
   const u = c.user
   if (!u) return false
   if (u.id === f.proprietaire_id || u.role === 'admin') return true
@@ -38,6 +40,7 @@ export const routesCommunes: Route[] = [
       const nature = c.url.searchParams.get('nature') ?? 'cv'
       if (!TYPES[nature]) throw invalide('Type de fichier inconnu.')
       if (nature === 'cv' && u.role !== 'candidat') throw invalide('Seuls les candidats déposent un CV.')
+      if (nature === 'flyer' && u.role === 'candidat') throw invalide('Réservé aux recruteurs et à l’administration.')
       const type = (c.req.headers.get('content-type') ?? '').split(';')[0].trim()
       if (!TYPES[nature][type]) throw invalide(nature === 'cv' ? 'Format refusé : envoyez un PDF ou un document Word.' : 'Format refusé : PNG, JPEG ou WebP.')
       const donnees = await c.req.arrayBuffer()
@@ -76,7 +79,7 @@ export const routesCommunes: Route[] = [
         headers: {
           'content-type': f.type,
           'content-disposition': `${telecharger ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(f.nom)}`,
-          'cache-control': f.nature === 'logo' ? 'public, max-age=86400' : 'private, no-store',
+          'cache-control': f.nature === 'logo' || f.nature === 'flyer' ? 'public, max-age=86400' : 'private, no-store',
           'x-content-type-options': 'nosniff',
         },
       })
