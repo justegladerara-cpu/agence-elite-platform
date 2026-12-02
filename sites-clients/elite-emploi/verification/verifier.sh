@@ -42,7 +42,7 @@ echo "offres avec rubriques détaillées : $(grep -o '"details":{"[a-z]' "$SORTI
 echo "offres « Postuler avec Elite Emploi » : $(grep -o '"mode_candidature":"elite"' "$SORTIE/offres-externes.json" | wc -l)" >> "$SORTIE/controles.txt"
 echo "entreprises au répertoire : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/repertoire | grep -o '"total":[0-9]*' | head -1 | cut -d: -f2)" >> "$SORTIE/controles.txt"
 # Contrôles rapides du site en ligne (codes HTTP uniquement).
-for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt /repertoire /api/repertoire /recruteur/demandes /api/recruteur/demandes /api/admin/demandes /admin/repertoire; do
+for chemin in / /offres /api/offres /api/catalogue-tests /api/offres-externes /legal/veille /admin/veille /api/admin/veille/sources /connexion /espace /robots.txt /repertoire /api/repertoire /recruteur/demandes /api/recruteur/demandes /api/admin/demandes /admin/repertoire /api/offres/charge-accueil-stage /offres/charge-accueil-stage /affiches/charge-accueil-a4.jpg /documents/conditions-generales-utilisation.pdf; do
   echo "$chemin $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://emploi.agence-elite.fr$chemin")" >> "$SORTIE/controles.txt"
 done
 echo "tests publics : $(curl -s --max-time 20 https://emploi.agence-elite.fr/api/catalogue-tests | grep -o '"id":' | wc -l)" >> "$SORTIE/controles.txt"
