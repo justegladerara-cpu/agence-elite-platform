@@ -54,7 +54,17 @@ export const routesAdmin: Route[] = [
         un<any>(c.env, "SELECT COUNT(*) AS n, SUM(CASE WHEN etape != 'nouvelle' THEN 1 ELSE 0 END) AS traitees FROM candidatures WHERE cree_le >= ?", depuis30),
       ])
       const aujourdHui = await un<any>(c.env, 'SELECT COUNT(*) AS n FROM offres_externes WHERE detectee_le >= ? AND doublon_de IS NULL', debutJour)
+      // Sourcing : répertoire, missions des entreprises, retours sur les profils présentés, sources en erreur.
+      const [repertoire, demandes, honoraires, retours, etapesSourcing, sourcesErreur] = await Promise.all([
+        un<any>(c.env, "SELECT COUNT(*) AS n, SUM(nb_offres_actives > 0) AS actives, SUM(statut = 'verifiee') AS verifiees, SUM(completude < 60) AS incompletes, SUM(relation = 'cliente') AS clientes, SUM(relation IN ('prospect','contactee')) AS prospects FROM repertoire_entreprises WHERE statut != 'masquee'"),
+        tous(c.env, 'SELECT statut, COUNT(*) AS n, SUM(nb_postes) AS postes FROM demandes_recrutement GROUP BY statut'),
+        tous(c.env, 'SELECT honoraires_statut AS statut, COUNT(*) AS n, SUM(honoraires) AS montant FROM demandes_recrutement WHERE honoraires IS NOT NULL GROUP BY honoraires_statut'),
+        tous(c.env, 'SELECT decision, COUNT(*) AS n FROM dossiers_retours GROUP BY decision'),
+        tous(c.env, 'SELECT etape, COUNT(*) AS n FROM candidatures_externes GROUP BY etape'),
+        tous(c.env, "SELECT id, nom, derniere_erreur, nb_erreurs FROM sources_veille WHERE statut = 'active' AND nb_erreurs > 0 ORDER BY nb_erreurs DESC LIMIT 5"),
+      ])
       return {
+        sourcing: { repertoire, demandes, honoraires, retours, etapes: etapesSourcing, sourcesErreur },
         comptes, entreprises, offres, candidatures, passages, inscriptions, candParJour, aValider, journal,
         veille: { externes, sources, collectes, aujourdHui: aujourdHui?.n ?? 0, candidatures: externesCand },
         talents, dossiers, villes, secteurs, metiers, competences, tauxReponse,

@@ -28,7 +28,7 @@ function lireSource(b: any) {
     pays: (texte(b.pays, 'Le pays', { max: 2 }) ?? 'CG').toUpperCase(),
     secteurs: JSON.stringify(listeTextes(b.secteurs, 'Les secteurs', 20, 60)),
     methode,
-    config: JSON.stringify({ motif_liens: config.motif_liens ? String(config.motif_liens).slice(0, 200) : undefined, max: config.max ? Math.min(Number(config.pages) > 1 ? 200 : 40, Number(config.max) || 25) : undefined, pages: Number(config.pages) > 1 ? Math.min(15, Math.round(Number(config.pages))) : undefined, parametre_page: config.parametre_page ? String(config.parametre_page).replace(/[^\w-]/g, '').slice(0, 30) || undefined : undefined, analyse: config.analyse === 'fiche' ? 'fiche' : undefined, nom_court: config.nom_court ? String(config.nom_court).slice(0, 60) : undefined, observation: config.observation ? String(config.observation).slice(0, 600) : undefined, appname: config.appname ? String(config.appname).slice(0, 80) : undefined, pays_iso3: config.pays_iso3 ? String(config.pays_iso3).slice(0, 3) : undefined }),
+    config: JSON.stringify({ motif_liens: config.motif_liens ? String(config.motif_liens).slice(0, 200) : undefined, max: config.max ? Math.min(Number(config.pages) > 1 ? 200 : 40, Number(config.max) || 25) : undefined, pages: Number(config.pages) > 1 ? Math.min(15, Math.round(Number(config.pages))) : undefined, parametre_page: config.parametre_page ? String(config.parametre_page).replace(/[^\w-]/g, '').slice(0, 30) || undefined : undefined, analyse: config.analyse === 'fiche' ? 'fiche' : undefined, nom_court: config.nom_court ? String(config.nom_court).slice(0, 60) : undefined, observation: config.observation ? String(config.observation).slice(0, 600) : undefined, appname: config.appname ? String(config.appname).slice(0, 80) : undefined, candidature: config.candidature === 'elite' ? 'elite' : undefined, pays_iso3: config.pays_iso3 ? String(config.pays_iso3).slice(0, 3) : undefined }),
     frequence_heures: entier(b.frequence_heures ?? 24, 'La fréquence', { min: 0, max: 24 * 14 }) ?? 24,
     conditions: texte(b.conditions, 'Les conditions', { max: 2000 }),
     publication_auto: b.publication_auto ? 1 : 0,
@@ -62,6 +62,10 @@ const publique = (o: any) => ({
   source_nom: o.source_id === 'src-manuelle' ? 'annonce publique (lien d’origine)' : o.source_nom,
   source_manuelle: o.source_id === 'src-manuelle',
   mode_candidature: o.mode_candidature,
+  details: lireJson(o.details, {}),
+  nb_postes: o.nb_postes ?? null,
+  verifiee_le: o.verifiee_le ?? null,
+  entreprise_slug: o.entreprise_slug ?? null,
   externe: true,
 })
 
@@ -308,6 +312,7 @@ export const routesVeille: Route[] = [
       if (q.get('pays')) (where.push('oe.pays = ?'), p.push(q.get('pays')))
       if (q.get('contrat')) (where.push('oe.contrat = ?'), p.push(q.get('contrat')))
       if (q.get('metier')) (where.push('oe.metier = ?'), p.push(q.get('metier')))
+      if (q.get('entreprise')) (where.push('oe.repertoire_id = (SELECT id FROM repertoire_entreprises WHERE slug = ?)'), p.push(q.get('entreprise')))
       const page = Math.max(1, Number(q.get('page') ?? 1) || 1)
       const [items, total] = await Promise.all([
         tous<any>(c.env, `SELECT oe.*, s.nom AS source_nom FROM offres_externes oe JOIN sources_veille s ON s.id = oe.source_id WHERE ${where.join(' AND ')} ORDER BY COALESCE(oe.publiee_le, oe.detectee_le) DESC LIMIT 20 OFFSET ?`, ...p, (page - 1) * 20),
@@ -320,9 +325,9 @@ export const routesVeille: Route[] = [
     'GET',
     '/api/offres-externes/:id',
     async (c) => {
-      const o = await un<any>(c.env, "SELECT oe.*, s.nom AS source_nom FROM offres_externes oe JOIN sources_veille s ON s.id = oe.source_id WHERE oe.id = ? AND (oe.statut = 'publiee' OR ? = 'admin')", c.params.id, c.user?.role ?? '')
+      const o = await un<any>(c.env, "SELECT oe.*, s.nom AS source_nom, r.slug AS entreprise_slug FROM offres_externes oe JOIN sources_veille s ON s.id = oe.source_id LEFT JOIN repertoire_entreprises r ON r.id = oe.repertoire_id AND r.statut != 'masquee' WHERE oe.id = ? AND (oe.statut = 'publiee' OR ? = 'admin')", c.params.id, c.user?.role ?? '')
       if (!o) throw introuvable('Cette offre n’est plus disponible.')
-      const candidature = c.user ? await un(c.env, 'SELECT id, statut, cree_le FROM candidatures_externes WHERE offre_externe_id = ? AND candidat_id = ?', o.id, c.user.id) : null
+      const candidature = c.user ? await un(c.env, 'SELECT id, statut, etape, cree_le FROM candidatures_externes WHERE offre_externe_id = ? AND candidat_id = ?', o.id, c.user.id) : null
       return { offre: publique(o), candidature }
     },
   ],
@@ -351,7 +356,7 @@ export const routesVeille: Route[] = [
     '/api/candidat/candidatures-externes',
     async (c) => {
       const u = exigerRole(c, 'candidat')
-      return tous(c.env, 'SELECT ce.id, ce.statut, ce.cree_le, ce.transmise_le, oe.id AS offre_id, oe.titre, oe.entreprise, oe.ville, oe.url_origine, oe.statut AS statut_offre FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id WHERE ce.candidat_id = ? ORDER BY ce.cree_le DESC', u.id)
+      return tous(c.env, 'SELECT ce.id, ce.statut, ce.etape, ce.maj_le, ce.cree_le, ce.transmise_le, oe.id AS offre_id, oe.titre, oe.entreprise, oe.ville, oe.url_origine, oe.statut AS statut_offre FROM candidatures_externes ce JOIN offres_externes oe ON oe.id = ce.offre_externe_id WHERE ce.candidat_id = ? ORDER BY ce.cree_le DESC', u.id)
     },
   ],
 ]

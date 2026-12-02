@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ExternalLink, Pause, Pencil, Play, Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
+import { ETAPES_SOURCING } from '../../../commun/referentiels'
 import { api, useDonnees } from '../../api'
 import { SupportsOffre } from '../../composants/supports'
 import { Badge, Bascule, Bouton, Carte, Champ, EnTete, Entree, Erreur, Etiquettes, Fenetre, Onglets, PageChargement, Pagination, Selection, Vide, Zone } from '../../composants/ui'
@@ -20,7 +21,7 @@ export const STATUTS_EXT: Record<string, [string, string]> = {
 const STATUT_SOURCE: Record<string, [string, string]> = { active: ['Active', 'vert'], suspendue: ['Suspendue', 'gris'], a_verifier: ['À vérifier', 'orange'] }
 const METHODES: Record<string, string> = { liens: 'Page de liste + annonces', jsonld: 'Données structurées (JobPosting)', rss: 'Flux RSS', api_reliefweb: 'API ReliefWeb' }
 const STATUT_COLLECTE: Record<string, [string, string]> = { reussie: ['Réussie', 'vert'], partielle: ['Partielle', 'orange'], echec: ['Échec', 'rouge'] }
-const STATUT_CAND: Record<string, [string, string]> = { enregistree: ['À transmettre', 'orange'], transmise: ['Transmise', 'vert'], a_realiser_externe: ['Sur le site d’origine', 'violet'] }
+const STATUT_CAND: Record<string, [string, string]> = { enregistree: ['Reçue', 'orange'], transmise: ['Transmise', 'vert'], a_realiser_externe: ['Sur le site d’origine', 'violet'] }
 
 type Onglet = 'offres' | 'sources' | 'collectes' | 'candidatures'
 
@@ -588,6 +589,15 @@ function CandidaturesExternesAdmin() {
       toast((e as Error).message, 'erreur')
     }
   }
+  const etape = async (id: string, valeur: string) => {
+    try {
+      await api.put(`/api/admin/candidatures-externes/${id}/etape`, { etape: valeur })
+      toast('Étape enregistrée.')
+      recharger()
+    } catch (e) {
+      toast((e as Error).message, 'erreur')
+    }
+  }
   if (!data.length)
     return (
       <Carte>
@@ -596,7 +606,7 @@ function CandidaturesExternesAdmin() {
     )
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">« À transmettre » : le candidat a postulé via Elite Emploi. Envoyez son dossier à l’entreprise, puis marquez-la « transmise ». Rien n’est envoyé automatiquement.</p>
+      <p className="text-sm text-slate-600">Candidatures reçues avec « Postuler avec Elite Emploi ». Faites avancer chaque dossier d’étape en étape (le candidat est prévenu à partir de la présélection). Si vous envoyez le dossier à l’entreprise, marquez-le « transmise ». Rien n’est envoyé automatiquement.</p>
       <Carte pad={false}>
         <table className="tableau">
           <thead>
@@ -605,6 +615,7 @@ function CandidaturesExternesAdmin() {
               <th>Offre</th>
               <th>Date</th>
               <th>Statut</th>
+              <th>Étape</th>
               <th />
             </tr>
           </thead>
@@ -622,6 +633,15 @@ function CandidaturesExternesAdmin() {
                 <td className="whitespace-nowrap">{dateCourte(c.cree_le)}</td>
                 <td>
                   <Badge ton={STATUT_CAND[c.statut]?.[1]}>{STATUT_CAND[c.statut]?.[0]}</Badge>
+                </td>
+                <td>
+                  <Selection aria-label="Étape" className="h-8 min-w-[150px] text-xs" value={c.etape ?? 'recue'} onChange={(e) => etape(c.id, e.target.value)}>
+                    {Object.entries(ETAPES_SOURCING).map(([k, l]) => (
+                      <option key={k} value={k}>
+                        {l}
+                      </option>
+                    ))}
+                  </Selection>
                 </td>
                 <td className="whitespace-nowrap text-right">
                   {c.cv_fichier_id && (

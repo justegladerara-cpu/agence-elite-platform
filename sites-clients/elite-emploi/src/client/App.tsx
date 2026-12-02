@@ -13,6 +13,16 @@ const Offre = p(() => import('./pages/public/Offre'), 'Offre')
 const OffreExterne = p(() => import('./pages/public/OffreExterne'), 'OffreExterne')
 const Entreprises = p(() => import('./pages/public/Entreprises'), 'Entreprises')
 const Entreprise = p(() => import('./pages/public/Entreprises'), 'Entreprise')
+const Repertoire = p(() => import('./pages/public/Repertoire'), 'Repertoire')
+const FicheRepertoire = p(() => import('./pages/public/Repertoire'), 'FicheRepertoire')
+const DemandesRecruteur = p(() => import('./pages/recruteur/Sourcing'), 'DemandesRecruteur')
+const FormulaireDemande = p(() => import('./pages/recruteur/Sourcing'), 'FormulaireDemande')
+const DemandeRecruteur = p(() => import('./pages/recruteur/Sourcing'), 'DemandeRecruteur')
+const DossiersRecus = p(() => import('./pages/recruteur/Sourcing'), 'DossiersRecus')
+const DossierRecu = p(() => import('./pages/recruteur/Sourcing'), 'DossierRecu')
+const DemandesAdmin = p(() => import('./pages/admin/Sourcing'), 'DemandesAdmin')
+const DemandeAdmin = p(() => import('./pages/admin/Sourcing'), 'DemandeAdmin')
+const RepertoireAdmin = p(() => import('./pages/admin/Sourcing'), 'RepertoireAdmin')
 const Recruter = p(() => import('./pages/public/Recruter'), 'Recruter')
 const CatalogueTests = p(() => import('./pages/public/CatalogueTests'), 'CatalogueTests')
 const Connexion = p(() => import('./pages/public/Connexion'), 'Connexion')
@@ -102,6 +112,8 @@ export function App() {
           <Route path="offres/externe/:id" element={<Attente><OffreExterne /></Attente>} />
           <Route path="entreprises" element={<Attente><Entreprises /></Attente>} />
           <Route path="entreprises/:slug" element={<Attente><Entreprise /></Attente>} />
+          <Route path="repertoire" element={<Attente><Repertoire /></Attente>} />
+          <Route path="repertoire/:slug" element={<Attente><FicheRepertoire /></Attente>} />
           <Route path="recruter" element={<Attente><Recruter /></Attente>} />
           <Route path="tests" element={<Attente><CatalogueTests /></Attente>} />
           <Route path="connexion" element={<Attente><Connexion /></Attente>} />
@@ -135,6 +147,12 @@ export function App() {
           <Route path="candidatures" element={<Attente><Pipeline /></Attente>} />
           <Route path="candidatures/:id" element={<Attente><FicheCandidature /></Attente>} />
           <Route path="entretiens" element={<Attente><EntretiensRecruteur /></Attente>} />
+          <Route path="demandes" element={<Attente><DemandesRecruteur /></Attente>} />
+          <Route path="demandes/nouvelle" element={<Attente><FormulaireDemande /></Attente>} />
+          <Route path="demandes/:id" element={<Attente><DemandeRecruteur /></Attente>} />
+          <Route path="demandes/:id/modifier" element={<Attente><FormulaireDemande /></Attente>} />
+          <Route path="dossiers" element={<Attente><DossiersRecus /></Attente>} />
+          <Route path="dossiers/:id" element={<Attente><DossierRecu /></Attente>} />
           <Route path="messages" element={<Attente><Messages /></Attente>} />
           <Route path="messages/:id" element={<Attente><Messages /></Attente>} />
           <Route path="studio" element={<Attente><Studio /></Attente>} />
@@ -154,6 +172,9 @@ export function App() {
           <Route path="entreprises" element={<Attente><EntreprisesAdmin /></Attente>} />
           <Route path="offres" element={<Attente><OffresAdmin /></Attente>} />
           <Route path="veille" element={<Attente><Veille /></Attente>} />
+          <Route path="demandes" element={<Attente><DemandesAdmin /></Attente>} />
+          <Route path="demandes/:id" element={<Attente><DemandeAdmin /></Attente>} />
+          <Route path="repertoire" element={<Attente><RepertoireAdmin /></Attente>} />
           <Route path="talents" element={<Attente><TalentPool /></Attente>} />
           <Route path="match" element={<Attente><Match /></Attente>} />
           <Route path="dossiers" element={<Attente><Dossiers /></Attente>} />

@@ -10,7 +10,12 @@ export function Entreprises() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-semibold">Entreprises qui recrutent</h1>
-      <p className="mt-1 text-sm text-slate-500">Entreprises vérifiées par Agence Elite.</p>
+      <p className="mt-1 text-sm text-slate-500">
+        Entreprises inscrites et vérifiées par Agence Elite.{' '}
+        <Link to="/repertoire" className="lien">
+          Voir le répertoire de toutes les entreprises qui recrutent au Congo
+        </Link>
+      </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {!data
           ? [0, 1, 2].map((i) => (

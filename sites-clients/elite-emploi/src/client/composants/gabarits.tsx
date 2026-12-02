@@ -1,7 +1,7 @@
 // Gabarits : site public (barre de navigation + pied de page) et espaces connectés (barre latérale).
 import { ReactNode, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Bell, Briefcase, Building2, CalendarClock, ClipboardCheck, FileText, Gauge, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, ScrollText, Search, Settings, ShieldCheck, Star, UserRound, Users, X, BellRing, FlaskConical, KanbanSquare, Radar, Sparkles, FolderOpen, UsersRound } from 'lucide-react'
+import { Bell, Briefcase, Building2, CalendarClock, ClipboardCheck, FileText, Gauge, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, ScrollText, Search, Settings, ShieldCheck, Star, UserRound, Users, X, BellRing, FlaskConical, KanbanSquare, Radar, Sparkles, FolderOpen, UsersRound, ClipboardList, Library } from 'lucide-react'
 import { useSession } from '../session'
 import { useDonnees } from '../api'
 import { Avatar, cx } from './ui'
@@ -41,7 +41,7 @@ export function GabaritPublic() {
   const { data: infos } = useDonnees<Record<string, string>>('/api/parametres-publics')
   const liens = [
     ['/offres', 'Offres d’emploi'],
-    ['/entreprises', 'Entreprises'],
+    ['/repertoire', 'Entreprises'],
     ['/tests', 'Tests de compétences'],
     ['/recruter', 'Recruter'],
   ]
@@ -152,6 +152,7 @@ function PiedDePage({ infos }: { infos: Record<string, string> | null }) {
             <li><Link to="/recruter" className="hover:text-white">Recruter avec Elite Emploi</Link></li>
             <li><Link to="/inscription?type=recruteur" className="hover:text-white">Ouvrir un compte entreprise</Link></li>
             <li><Link to="/entreprises" className="hover:text-white">Entreprises qui recrutent</Link></li>
+            <li><Link to="/repertoire" className="hover:text-white">Répertoire des entreprises au Congo</Link></li>
           </ul>
         </div>
         <div>
@@ -219,6 +220,13 @@ const MENUS: Record<string, { titre: string; groupes: { titre?: string; liens: L
         ],
       },
       {
+        titre: 'Recruter avec Agence Elite',
+        liens: [
+          { to: '/recruteur/demandes', label: 'Demandes de recrutement', icone: <ClipboardList className="h-4 w-4" /> },
+          { to: '/recruteur/dossiers', label: 'Profils présentés', icone: <FolderOpen className="h-4 w-4" /> },
+        ],
+      },
+      {
         titre: 'Outils',
         liens: [
           { to: '/recruteur/studio', label: 'Studio de tests', icone: <FlaskConical className="h-4 w-4" /> },
@@ -237,7 +245,9 @@ const MENUS: Record<string, { titre: string; groupes: { titre?: string; liens: L
           { to: '/admin/utilisateurs', label: 'Comptes', icone: <Users className="h-4 w-4" /> },
           { to: '/admin/entreprises', label: 'Entreprises', icone: <Building2 className="h-4 w-4" /> },
           { to: '/admin/offres', label: 'Offres', icone: <FileText className="h-4 w-4" /> },
+          { to: '/admin/demandes', label: 'Missions de recrutement', icone: <ClipboardList className="h-4 w-4" /> },
           { to: '/admin/veille', label: 'Veille emploi', icone: <Radar className="h-4 w-4" /> },
+          { to: '/admin/repertoire', label: 'Répertoire entreprises', icone: <Library className="h-4 w-4" /> },
           { to: '/admin/talents', label: 'Talent Pool', icone: <UsersRound className="h-4 w-4" /> },
           { to: '/admin/match', label: 'Elite Match', icone: <Sparkles className="h-4 w-4" /> },
           { to: '/admin/dossiers', label: 'Dossiers candidats', icone: <FolderOpen className="h-4 w-4" /> },

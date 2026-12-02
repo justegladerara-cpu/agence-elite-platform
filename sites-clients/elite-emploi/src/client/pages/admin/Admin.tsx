@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertCircle, Building2, ClipboardCheck, Copy, KeyRound, Plus, Search, Star, Users } from 'lucide-react'
-import { CONTRATS, STATUTS_OFFRE } from '../../../commun/referentiels'
+import { CONTRATS, ETAPES_SOURCING, STATUTS_DEMANDE, STATUTS_OFFRE } from '../../../commun/referentiels'
 import { api, useDonnees } from '../../api'
 import { Badge, Bouton, Carte, Champ, EnTete, Entree, Erreur, Fenetre, Onglets, PageChargement, Selection, Stat, Vide, Zone, Bascule } from '../../composants/ui'
 import { dateCourte, dateHeure, ilYa, lieu } from '../../format'
@@ -87,6 +87,33 @@ function BlocVeille({ data }: { data: any }) {
   )
 }
 
+function BlocSourcing({ s }: { s: any }) {
+  const r = s.repertoire ?? {}
+  const d = s.demandes ?? []
+  const ouvertes = d.filter((x: any) => !['pourvue', 'annulee', 'suspendue'].includes(x.statut)).reduce((t: number, x: any) => t + x.n, 0)
+  const montant = (st: string[]) => s.honoraires.filter((x: any) => st.includes(x.statut)).reduce((t: number, x: any) => t + (x.montant ?? 0), 0)
+  const fcfa = (v: number) => `${v.toLocaleString('fr-FR')} FCFA`
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Stat label="Demandes de recrutement" valeur={ouvertes} detail={`ouvertes · ${n(d, 'statut', 'analysee')} à valider par l’entreprise · ${n(d, 'statut', 'pourvue')} pourvue(s)`} />
+        <Stat label="Honoraires" valeur={fcfa(montant(['accepte', 'facture', 'paye']))} detail={`acceptés ou facturés · ${fcfa(montant(['paye']))} payés · ${fcfa(montant(['devis']))} en devis`} />
+        <Stat label="Répertoire entreprises" valeur={r.n ?? 0} detail={`${r.actives ?? 0} recrutent · ${r.verifiees ?? 0} vérifiée(s) · ${r.incompletes ?? 0} à compléter`} />
+        <Stat label="Retours des entreprises" valeur={somme(s.retours)} detail={`${n(s.retours, 'decision', 'retenu') + n(s.retours, 'decision', 'recrute')} retenu(s) · ${n(s.retours, 'decision', 'entretien')} entretien(s) · ${n(s.retours, 'decision', 'refuse')} refus`} />
+      </div>
+      {s.sourcesErreur?.length > 0 && (
+        <Link to="/admin/veille?onglet=sources" className="flex items-center gap-2 rounded-md border border-accent-100 bg-accent-50 px-4 py-2.5 text-sm text-accent-700">
+          <AlertCircle className="h-4 w-4 shrink-0" /> Source(s) en erreur : {s.sourcesErreur.map((x: any) => `${x.nom} (${x.nb_erreurs})`).join(', ')}
+        </Link>
+      )}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Classement titre="Missions par statut" lignes={d.map((x: any) => ({ cle: STATUTS_DEMANDE[x.statut] ?? x.statut, n: x.n }))} vide="Aucune demande de recrutement." />
+        <Classement titre="Candidatures Elite Emploi par étape" lignes={s.etapes.map((x: any) => ({ cle: ETAPES_SOURCING[x.etape] ?? x.etape, n: x.n }))} vide="Aucune candidature reçue." />
+      </div>
+    </>
+  )
+}
+
 export function TableauAdmin() {
   const { data, erreur, recharger } = useDonnees('/api/admin/tableau-de-bord')
   if (erreur) return <Erreur texte={erreur} reessayer={recharger} />
@@ -115,6 +142,7 @@ export function TableauAdmin() {
         <Stat label="Offres en ligne" valeur={n(data.offres, 'statut', 'publiee')} detail={`${somme(data.offres)} au total`} />
         <Stat label="Tests passés" valeur={data.passages?.n ?? 0} detail={data.passages?.moyenne !== null && data.passages?.moyenne !== undefined ? `moyenne ${data.passages.moyenne} %` : undefined} icone={<ClipboardCheck className="h-4 w-4" />} />
       </div>
+      {data.sourcing && <BlocSourcing s={data.sourcing} />}
       {data.veille && <BlocVeille data={data} />}
       <div className="grid gap-6 lg:grid-cols-2">
         <Courbe titre="Inscriptions" points={data.inscriptions} />
