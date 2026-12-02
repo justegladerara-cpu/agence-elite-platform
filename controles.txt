@@ -1,8 +1,8 @@
-robot : "veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T09:38:40.714Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":25,"trouvees":111,"erreurs":0,"journal":"[\"111 annonce(s) lue(s), 25 nouvelle(s), 3 doublon(s), 83 déjà connue(s).\",\"Budget de requêtes atteint : la suite sera lue à la prochaine collecte.\"]"}]}
-offres repérées publiées : 108
+robot : "veille":[{"id":"src-acpe","statut":"active","derniere_collecte":"2026-12-02T17:08:06.620Z","derniere_erreur":"Échec : D1_ERROR: too many SQL variables at offset 262: SQLITE_ERROR","dernier_statut":"reussie","nouvelles":0,"trouvees":120,"erreurs":0,"journal":"[\"120 annonce(s) lue(s), 0 nouvelle(s), 3 doublon(s), 117 déjà connue(s).\"]"}]}
+offres repérées publiées : 119
 offres avec rubriques détaillées : 20
 offres « Postuler avec Elite Emploi » : 20
-entreprises au répertoire : 28
+entreprises au répertoire : 30
 / 200
 /offres 200
 /api/offres 200
@@ -20,4 +20,8 @@ entreprises au répertoire : 28
 /api/recruteur/demandes 401
 /api/admin/demandes 401
 /admin/repertoire 200
+/api/offres/charge-accueil-stage 404
+/offres/charge-accueil-stage 200
+/affiches/charge-accueil-a4.jpg 200
+/documents/conditions-generales-utilisation.pdf 200
 tests publics : 17

@@ -1,5 +1,5 @@
 HTTP/2 200 
-date: Wed, 02 Dec 2026 09:42:42 GMT
+date: Wed, 02 Dec 2026 17:33:07 GMT
 content-type: text/html
 content-length: 1609
 cf-cache-status: HIT
@@ -11,9 +11,9 @@ permissions-policy: camera=(), microphone=(), geolocation=()
 referrer-policy: strict-origin-when-cross-origin
 x-content-type-options: nosniff
 x-frame-options: DENY
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=NGcH18t7GGUGQEUSUkmdpxWHEmxdf7ZFLX7SiiwCiN7SCD2%2Be53o71LOwk8AtJ4mF6aCKsvGgKOyNt7oyzkUUqXoh0FeWnqimcWmdWeZ5MUmwFCLK7%2FiTMpi3Qb3uNCgVkuKU%2BYL%2B5hQ"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=2UWwSvtcDgZsoChkkvrOyhlfumxjr3eikYbRZp4zXj0iEaBFK%2F8cR2KtNtxZC5V89RZ3YFaJBa33%2FGOHCu78TfsX14wQYErsjRrKsmEpVzdtQgmyHS7eAglDNaqjJkvZ%2Bepgzn6wK8nK"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 server: cloudflare
-cf-ray: a63962104fb61c75-IAD
+cf-ray: a63c132ab8463488-CMH
 alt-svc: h3=":443"; ma=86400
 
