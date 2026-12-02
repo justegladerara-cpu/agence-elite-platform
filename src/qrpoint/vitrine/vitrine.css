@@ -324,7 +324,7 @@ body.qpl-menu-ouvert { overflow: hidden; }
 .qpl-sol-panneau .qpl-btn.principal { background: #fff; color: var(--encre) !important; border-color: #fff; }
 
 /* ---------- Tarifs ---------- */
-.qpl-offres { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); justify-content: center; gap: 24px; align-items: start; }
+.qpl-offres { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 460px)); justify-content: center; gap: 24px; align-items: start; }
 .qpl-offre { position: relative; background: #fff; border: 1px solid var(--trait); border-radius: 26px; padding: 34px; display: flex; flex-direction: column; gap: 14px; }
 .qpl-offre.premium { background: var(--encre); color: #fff; border-color: var(--encre); box-shadow: var(--ombre-forte); }
 .qpl-offre.premium h3, .qpl-offre.premium .qpl-prix b { color: #fff; }

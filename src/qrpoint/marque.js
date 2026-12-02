@@ -4,7 +4,7 @@
 export const NOM_QRPOINT = 'QR Point';
 export const EDITEUR_QRPOINT = 'Agence Elite';
 export const SITE_QRPOINT = 'https://qr-point.agence-elite.fr';
-export const DESCRIPTION_QRPOINT = 'QR codes, pages mobiles, avis des clients et statistiques de scans. Gratuit, pour tous les métiers.';
+export const DESCRIPTION_QRPOINT = 'QR codes, pages mobiles, avis des clients et statistiques de scans. 25 000 FCFA pour 12 mois, pour tous les métiers.';
 export const COULEUR_QRPOINT = '#5b2bd9';
 // Droit qui ouvre un établissement dans QR Point : gérer les QR codes.
 export const DROIT_QRPOINT = 'caisse.menu_qr';

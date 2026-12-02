@@ -3,7 +3,7 @@ import { Icone } from '../../ui/composants.jsx';
 import { lireParametres } from '../../noyau/routes.js';
 import { LogoQrPoint } from '../Signature.jsx';
 import { EDITEUR_QRPOINT } from '../marque.js';
-import { OFFRES_QRPOINT } from '../offres.js';
+import { OFFRE_QRPOINT, OFFRES_QRPOINT, prixQrPoint } from '../offres.js';
 import { CONTACT_QRPOINT, SOLUTIONS } from './contenu.js';
 import { PiedDePage } from './Vitrine.jsx';
 import './vitrine.css';
@@ -41,10 +41,10 @@ function Cadre({ titre, sousTitre, children, etroit = false }) {
 
 // Texte du message préparé pour l'équipe (e-mail). Aucune donnée n'est envoyée sans l'action de la personne.
 export function messageDemande(f) {
-  const offre = OFFRES_QRPOINT[f.offre]?.nom ?? 'Free';
+  const offre = OFFRES_QRPOINT[f.offre]?.nom ?? OFFRE_QRPOINT.nom;
   const metier = SOLUTIONS.find((s) => s.id === f.metier)?.nom ?? (f.metier || '—');
   return [
-    f.contact ? 'Bonjour, j’ai une question sur QR Point.' : `Bonjour, je souhaite un accès QR Point (offre ${offre}).`,
+    f.contact ? 'Bonjour, j’ai une question sur QR Point.' : `Bonjour, je souhaite un accès ${offre} (25 000 FCFA pour 12 mois).`,
     '',
     `Nom : ${f.nom || '—'}`,
     `Établissement : ${f.etablissement || '—'}`,
@@ -75,14 +75,14 @@ export function DemandeAcces({ contact = false }) {
   const [f, setF] = useState(() => ({
     nom: '', etablissement: '', metier: SOLUTIONS.some((s) => s.id === params.get('metier')) ? params.get('metier') : '',
     ville: '', telephone: '', email: '', message: '',
-    offre: OFFRES_QRPOINT[params.get('offre')] ? params.get('offre') : 'free', contact,
+    offre: OFFRES_QRPOINT[params.get('offre')] ? params.get('offre') : OFFRE_QRPOINT.id, contact,
   }));
   const [erreurs, setErreurs] = useState({});
   const [pret, setPret] = useState(false);
   const [copie, setCopie] = useState(false);
   const maj = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const texte = messageDemande(f);
-  const sujet = contact ? 'Question sur QR Point' : `Demande d’accès QR Point (${OFFRES_QRPOINT[f.offre].nom})`;
+  const sujet = contact ? 'Question sur QR Point' : 'Demande d’accès QR Point (25 000 FCFA / 12 mois)';
   const mailto = `mailto:${CONTACT_QRPOINT.email}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(texte)}`;
 
   const envoyer = (e) => {
@@ -127,7 +127,7 @@ export function DemandeAcces({ contact = false }) {
               {Object.values(OFFRES_QRPOINT).map((o) => (
                 <label key={o.id} className={f.offre === o.id ? 'choisie' : ''}>
                   <input type="radio" name="offre" value={o.id} checked={f.offre === o.id} onChange={maj('offre')} />
-                  <b>{o.nom}</b> <span>{o.prix ? `${o.prix.toLocaleString('fr-FR')} FCFA / mois` : 'Gratuit'}</span>
+                  <b>{o.nom}</b> <span>{prixQrPoint(o)} {o.periode}</span>
                 </label>
               ))}
             </fieldset>
@@ -196,7 +196,7 @@ export function Conditions() {
         <h2>4. Vos contenus</h2>
         <p>Vos textes, logos et images restent à vous. Vous nous autorisez seulement à les afficher pour faire marcher vos QR codes et vos pages.</p>
         <h2>5. Les offres</h2>
-        <p>L’offre Free est gratuite. L’offre Premium coûte 5 000 FCFA par mois ; elle peut être arrêtée à tout moment. Aucun paiement en ligne n’est demandé pour le moment : l’équipe {EDITEUR_QRPOINT} vous indique comment payer. Les fonctions marquées « Bientôt » ne sont pas encore disponibles.</p>
+        <p>QR Point coûte 25 000 FCFA pour 12 mois, le même prix pour tous les métiers. Le paiement se fait en une fois, à la commande (espèces contre reçu ou Mobile Money) ; aucun paiement en ligne n’est demandé. Le renouvellement coûte 25 000 FCFA par an. Sans renouvellement, l’accès est suspendu, sans que vos données soient effacées. Les fonctions marquées « Bientôt » ne sont pas encore disponibles.</p>
         <h2>6. Disponibilité</h2>
         <p>Nous faisons le maximum pour que vos QR codes marchent tout le temps, mais une coupure reste possible (réseau, hébergeur). Nous ne pouvons pas promettre un service sans aucune interruption.</p>
         <h2>7. Contact</h2>

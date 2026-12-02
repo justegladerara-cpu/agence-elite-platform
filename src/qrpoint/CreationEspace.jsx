@@ -4,7 +4,7 @@ import { CadreQrPoint } from './Connexion.jsx';
 
 const ACTIVITES = ['Restaurant', 'Bar ou lounge', 'Hôtel', 'Boutique ou commerce', 'Salon (coiffure, beauté)', 'Entreprise ou bureau', 'Église ou association', 'Autre'];
 
-// Création d'un établissement QR Point (gratuit) : nom, activité, ville. Fonction de base qrpoint_creer_espace.
+// Création d'un établissement QR Point : nom, activité, ville. Fonction de base qrpoint_creer_espace.
 export function CreationEspace({ donnees, premiere = false, onFait, onAnnuler, onDeconnexion }) {
   const [nom, setNom] = useState('');
   const [activite, setActivite] = useState(ACTIVITES[0]);
@@ -50,7 +50,7 @@ export function CreationEspace({ donnees, premiere = false, onFait, onAnnuler, o
   );
   if (premiere) {
     return (
-      <CadreQrPoint titre="Votre établissement" sousTitre="C’est gratuit. Vous pourrez changer ces informations plus tard.">
+      <CadreQrPoint titre="Votre établissement" sousTitre="Vous pourrez changer ces informations plus tard.">
         {formulaire}
       </CadreQrPoint>
     );

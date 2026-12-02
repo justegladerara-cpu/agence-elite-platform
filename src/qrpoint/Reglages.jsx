@@ -86,7 +86,7 @@ function MonEtablissement() {
           <dl className="qp-infos">
             <dt>Nom</dt><dd>{etablissement.nom}</dd>
             {etablissement.ville && <><dt>Ville</dt><dd>{etablissement.ville}</dd></>}
-            <dt>Formule</dt><dd>{qrPoint ? `${NOM_QRPOINT} gratuit` : `Comprise dans votre logiciel ${EDITEUR_QRPOINT}`}</dd>
+            <dt>Formule</dt><dd>{qrPoint ? `${NOM_QRPOINT} · 25 000 FCFA pour 12 mois` : `Comprise dans votre logiciel ${EDITEUR_QRPOINT}`}</dd>
           </dl>
           <small className="texte-doux">{qrPoint ? 'Seul le responsable peut changer ces informations.' : 'Le nom et le logo se changent dans votre logiciel (ils servent aussi aux reçus).'}</small>
         </>

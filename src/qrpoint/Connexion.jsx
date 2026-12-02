@@ -17,7 +17,7 @@ export function CadreQrPoint({ titre, sousTitre, children }) {
           <li><Icone nom="graphique" /> Le nombre de scans par jour, par heure et par appareil</li>
           <li><Icone nom="repeter" /> On change la destination sans réimprimer le QR code</li>
         </ul>
-        <small>Gratuit · pour tous les métiers · un produit {EDITEUR_QRPOINT}</small>
+        <small>25 000 FCFA pour 12 mois · pour tous les métiers · un produit {EDITEUR_QRPOINT}</small>
       </section>
       <section className="qp-porte-droite">
         <div className="qp-porte-carte">
@@ -105,7 +105,7 @@ export function Connexion({ donnees, message, onConnecte }) {
         <button type="button" className="lien" onClick={() => setVue('oubli')}>Mot de passe oublié ?</button>
       </form>
       <p className="qp-acces-note">
-        Pas encore d’accès ? <a className="lien" href="#/demande-acces">Demander un accès gratuit</a>
+        Pas encore d’accès ? <a className="lien" href="#/demande-acces">Demander un accès</a>
       </p>
       <p className="qp-acces-note"><a className="lien" href="#/">Découvrir QR Point</a></p>
       {local && comptes.length > 0 && (

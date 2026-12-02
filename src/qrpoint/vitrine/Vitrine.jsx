@@ -11,7 +11,7 @@ import './vitrine.css';
 
 // Page d'accueil publique de QR Point (visiteur non connecté). Chargée à part : un scan de QR code (#/q/…) ne la
 // charge jamais. Les ancres sont des routes « #/tarifs », « #/faq »… : un lien partagé ouvre la bonne section.
-// Aucune inscription libre : « Commencer gratuitement » mène à la demande d'accès (#/demande-acces).
+// Aucune inscription libre : « Demander mon accès » mène à la demande d'accès (#/demande-acces).
 
 const allerSection = (id, e) => {
   e?.preventDefault();
@@ -128,7 +128,7 @@ export default function Vitrine({ section = '', connecte = false }) {
               : (
                 <>
                   <a className="qpl-nav-connexion" href="#/connexion">Connexion</a>
-                  <a className="qpl-btn principal petit" href="#/demande-acces">Commencer gratuitement</a>
+                  <a className="qpl-btn principal petit" href="#/demande-acces">Commencer</a>
                 </>
               )}
             <button type="button" className="qpl-burger" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} aria-expanded={menu} aria-controls="qpl-tiroir" onClick={() => setMenu((x) => !x)}>
@@ -141,7 +141,7 @@ export default function Vitrine({ section = '', connecte = false }) {
           <div className="qpl-tiroir-actions">
             {connecte ? <a className="qpl-btn principal" href="#/accueil">Mon espace</a> : (
               <>
-                <a className="qpl-btn principal" href="#/demande-acces">Commencer gratuitement</a>
+                <a className="qpl-btn principal" href="#/demande-acces">Commencer</a>
                 <a className="qpl-btn" href="#/connexion">Connexion</a>
               </>
             )}
@@ -179,11 +179,11 @@ function Hero() {
           <h1 id="qpl-hero-titre">Votre QR code ne montre plus seulement un lien. <em>Il fait revenir vos clients.</em></h1>
           <p className="qpl-hero-sous">Créez un QR code, imprimez-le une seule fois, et changez ce qu’il affiche quand vous voulez. Une page à vos couleurs, WhatsApp en un geste, des avis, et le nombre de scans chaque jour.</p>
           <div className="qpl-hero-actions">
-            <a className="qpl-btn principal grand" href="#/demande-acces">Commencer gratuitement <Icone nom="chevron" taille={18} /></a>
+            <a className="qpl-btn principal grand" href="#/demande-acces">Demander mon accès <Icone nom="chevron" taille={18} /></a>
             <Lien vers="parcours" className="qpl-btn grand fantome">Voir comment ça marche</Lien>
           </div>
           <ul className="qpl-hero-preuves">
-            <li><Icone nom="coche" taille={16} /> 0 FCFA pour commencer</li>
+            <li><Icone nom="coche" taille={16} /> 25 000 FCFA pour 12 mois</li>
             <li><Icone nom="coche" taille={16} /> Rien à installer pour vos clients</li>
             <li><Icone nom="coche" taille={16} /> Pour tous les métiers</li>
           </ul>
@@ -570,7 +570,7 @@ function Solutions() {
           <div id="qpl-sol-panneau" className="qpl-sol-panneau" role="tabpanel" aria-labelledby={`qpl-sol-${s.id}`} key={s.id}>
             <h3>{s.phrase}</h3>
             <ul>{s.points.map((p) => <li key={p}><Icone nom="coche" taille={18} /> {p}</li>)}</ul>
-            <a className="qpl-btn principal" href={`#/demande-acces?metier=${s.id}`}>Commencer gratuitement</a>
+            <a className="qpl-btn principal" href={`#/demande-acces?metier=${s.id}`}>Demander mon accès</a>
           </div>
         </div>
       </div>
@@ -584,17 +584,17 @@ function Tarifs({ connecte }) {
       <div className="qpl-cadre">
         <div className="qpl-tete-section centre qpl-apparait">
           <p className="qpl-surtitre">Tarifs</p>
-          <h2 id="qpl-tarifs-titre">Une offre gratuite. Une offre Premium. C’est tout.</h2>
-          <p className="qpl-intro">Pas de choix compliqué entre cinq formules. Premium réunit toutes les fonctions professionnelles.</p>
+          <h2 id="qpl-tarifs-titre">Un seul prix : 25 000 FCFA pour 12 mois.</h2>
+          <p className="qpl-intro">Pas d’abonnement mensuel, pas de formule compliquée. Le même prix pour un restaurant, un salon, un hôtel ou une boutique.</p>
         </div>
         <div className="qpl-offres">
           {Object.values(OFFRES_QRPOINT).map((o) => (
-            <article key={o.id} className={`qpl-offre ${o.id} qpl-apparait`}>
-              {o.id === 'premium' && <span className="qpl-offre-ruban">Pour les professionnels</span>}
+            <article key={o.id} className={`qpl-offre premium ${o.id} qpl-apparait`}>
+              <span className="qpl-offre-ruban">Pour tous les métiers</span>
               <h3>{o.nom}</h3>
               <p className="qpl-prix"><b>{prixQrPoint(o)}</b> <span>{o.periode}</span></p>
               <p className="qpl-offre-phrase">{o.phrase}</p>
-              <a className={`qpl-btn ${o.id === 'premium' ? 'principal' : 'contour'} large`} href={connecte && o.id === 'free' ? '#/accueil' : `#/demande-acces?offre=${o.id}`}>{connecte && o.id === 'free' ? 'Ouvrir mon espace' : o.action}</a>
+              <a className="qpl-btn principal large" href={connecte ? '#/accueil' : `#/demande-acces?offre=${o.id}`}>{connecte ? 'Ouvrir mon espace' : o.action}</a>
               <ul>
                 {o.fonctions.map((f) => (
                   <li key={f.texte} className={estBientot(f) ? 'bientot' : ''}>
@@ -605,7 +605,7 @@ function Tarifs({ connecte }) {
             </article>
           ))}
         </div>
-        <p className="qpl-tarifs-note">Aucun paiement en ligne pour le moment : l’équipe Agence Elite ouvre votre accès et vous accompagne. Arrêt de Premium possible à tout moment.</p>
+        <p className="qpl-tarifs-note">Paiement en une fois, en espèces contre reçu ou par Mobile Money. Aucun paiement en ligne : l’équipe Agence Elite ouvre votre accès sous 48 heures après le paiement. Sans renouvellement, l’accès est suspendu ; rien n’est effacé.</p>
       </div>
     </section>
   );
@@ -639,11 +639,11 @@ function Final({ connecte }) {
       <div className="qpl-cadre qpl-final-in qpl-apparait">
         <div>
           <h2 id="qpl-final-titre">Votre premier QR code peut être collé demain matin.</h2>
-          <p>Demandez votre accès gratuit. On vous ouvre votre espace et vous créez votre premier QR code en quelques minutes.</p>
+          <p>Demandez votre accès : 25 000 FCFA pour 12 mois. On vous ouvre votre espace et vous créez votre premier QR code en quelques minutes.</p>
           <div className="qpl-hero-actions">
             {connecte
               ? <a className="qpl-btn blanc grand" href="#/accueil">Ouvrir mon espace</a>
-              : <a className="qpl-btn blanc grand" href="#/demande-acces">Commencer gratuitement <Icone nom="chevron" taille={18} /></a>}
+              : <a className="qpl-btn blanc grand" href="#/demande-acces">Demander mon accès <Icone nom="chevron" taille={18} /></a>}
             <a className="qpl-btn grand fantome-clair" href="#/connexion">J’ai déjà un accès</a>
           </div>
         </div>

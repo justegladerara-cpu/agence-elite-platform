@@ -110,3 +110,12 @@ comptes classiques intacts, passage d'offre, verrou), `tests/qr_point_ecrans.tes
 `tests/qr_point_limites.test.js` (limites de taille, menu et tables refusés, profils, clients classiques intacts,
 signature par jeton, tables de gestion remplies et invisibles, balayage de toutes les fonctions de la base) et
 `tests/qr_point_corrections.test.jsx` (signature, retour après l'e-mail, en-tête de partage serveur, type « Menu »).
+
+## Page d'accueil en ligne et prix unique (2026-12-02)
+Décision de Juste : **une seule offre, 25 000 FCFA pour 12 mois**, paiement annuel unique (espèces contre reçu ou
+Mobile Money, rien en ligne), même prix pour tous les métiers, renouvellement 25 000 FCFA. Les offres Free (0 F) et
+Premium (5 000 F/mois) de la PR #109 sont retirées ; le mot « Gratuit » est retiré de l'écran de connexion, de la
+création d'établissement, des réglages et de l'aperçu de partage (`DESCRIPTION_QRPOINT`). Source unique du prix :
+`src/qrpoint/offres.js`. La base garde l'offre technique `qrpoint-gratuit` (aucune migration) : l'encaissement et
+l'échéance sont suivis par Agence Elite, et le compte est suspendu dans le CRM si le renouvellement n'est pas payé.
+Les sprints 1 à 8 (PR #110 à #117) ne sont pas fusionnés.

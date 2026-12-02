@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// QR Point : page d'accueil publique (vitrine), demande d'accès, pages légales, offres Free / Premium.
+// QR Point : page d'accueil publique (vitrine), demande d'accès, pages légales, offre unique 25 000 FCFA / 12 mois.
 import React from 'react';
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -44,18 +44,18 @@ describe('Vitrine (page d’accueil publique)', () => {
   test('pas d’inscription libre : les boutons « Commencer » mènent à la demande d’accès', () => {
     const { container } = render(<Vitrine />);
     expect(container.textContent).not.toMatch(/Créer un compte|Créer mon compte/);
-    const commencer = screen.getAllByRole('link', { name: /Commencer gratuitement/ });
+    const commencer = screen.getAllByRole('link', { name: /^(Commencer|Demander mon accès)/ });
     expect(commencer.length).toBeGreaterThan(2);
     for (const a of commencer) expect(a.getAttribute('href')).toMatch(/^#\/demande-acces/);
     expect(screen.getAllByRole('link', { name: 'Connexion' })[0].getAttribute('href')).toBe('#/connexion');
   });
 
-  test('les deux offres sont affichées : Free 0 FCFA et Premium 5 000 FCFA', () => {
-    render(<Vitrine />);
-    expect(screen.getAllByText('0 FCFA').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('5 000 FCFA').length).toBeGreaterThan(0);
-    expect(prixQrPoint('premium')).toBe('5 000 FCFA');
-    expect(Object.keys(OFFRES_QRPOINT)).toEqual(['free', 'premium']);
+  test('une seule offre : 25 000 FCFA pour 12 mois, jamais « gratuit » ni Premium', () => {
+    const { container } = render(<Vitrine />);
+    expect(screen.getAllByText('25 000 FCFA').length).toBeGreaterThan(0);
+    expect(prixQrPoint('annuel')).toBe('25 000 FCFA');
+    expect(Object.keys(OFFRES_QRPOINT)).toEqual(['annuel']);
+    expect(container.textContent).not.toMatch(/gratuit|Premium|par mois/i);
   });
 
   test('ce qui n’existe pas encore est toujours marqué « Bientôt »', () => {
@@ -99,15 +99,15 @@ describe('Demande d’accès', () => {
   });
 
   test('message préparé avec l’offre choisie', () => {
-    const m = messageDemande({ nom: 'Aya', etablissement: 'Chez Aya', metier: 'restaurants', offre: 'premium', telephone: '06' });
-    expect(m).toMatch(/offre Premium/);
+    const m = messageDemande({ nom: 'Aya', etablissement: 'Chez Aya', metier: 'restaurants', offre: 'annuel', telephone: '06' });
+    expect(m).toMatch(/accès QR Point \(25 000 FCFA pour 12 mois\)/);
     expect(m).toMatch(/Restaurants et bars/);
   });
 
-  test('l’offre et le métier viennent du lien (#/demande-acces?offre=premium&metier=salons)', () => {
-    window.location.hash = '#/demande-acces?offre=premium&metier=salons';
+  test('l’offre et le métier viennent du lien (#/demande-acces?offre=annuel&metier=salons)', () => {
+    window.location.hash = '#/demande-acces?offre=annuel&metier=salons';
     render(<PageInfo page="demande-acces" />);
-    expect(screen.getByRole('radio', { name: /Premium/ }).checked).toBe(true);
+    expect(screen.getByRole('radio', { name: /QR Point/ }).checked).toBe(true);
     expect(screen.getByRole('combobox').value).toBe('salons');
   });
 
