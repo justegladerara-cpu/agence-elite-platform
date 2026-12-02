@@ -2,6 +2,11 @@
 /offres 200
 /api/offres 200
 /api/catalogue-tests 200
+/api/offres-externes 404
+/legal/veille 200
+/admin/veille 200
+/api/admin/veille/sources 404
 /connexion 200
 /espace 200
 /robots.txt 200
+tests publics : 13
