@@ -14,7 +14,7 @@
 }
 .page-qr.apercu { min-height: 0; padding: 14px 12px 24px; }
 .page-qr-bloc { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); }
-.page-qr h1 { margin: 6px 0 4px; font-size: 1.45rem; }
+.page-qr h1, .page-qr .page-qr-entete h2 { margin: 6px 0 4px; font-size: 1.45rem; }
 .page-qr h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .page-qr h3 { margin: 10px 0 6px; font-size: .95rem; color: var(--page-qr-couleur); }
 .page-qr p { margin: 0 0 8px; line-height: 1.45; }
@@ -86,3 +86,39 @@
 .bloc-liste-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 110px) auto; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px dashed var(--bordure); }
 .bloc-liste-ligne .bloc-liste-detail { grid-column: 1 / -1; }
 .bloc-liste-ligne input { min-width: 0; }
+.page-qr-section-code { padding: 0; overflow: hidden; }
+.vitrine-publique-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vitrine-publique-liste a { display: block; padding: 12px 14px; border-radius: 12px; background: #f6f4fb; color: inherit; font-weight: 600; text-decoration: none; }
+.page-qr.vitrine-publique { align-content: start; }
+.carte-fidelite-tampons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 12px; }
+.carte-fidelite-tampons span { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #d4cde6; display: grid; place-items: center; font-size: 1.3rem; color: #fff; }
+.carte-fidelite-tampons span.plein { border: 0; background: var(--page-qr-couleur); }
+.carte-fidelite-texte { font-size: 1.05rem; }
+
+/* Version finale QR Point (2026-12-02) : galerie, vidéo, horaires, adresse, questions, coupon. */
+.page-qr-galerie-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.page-qr-galerie-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; background: #eef1f6; }
+.page-qr-video-lien { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #111; color: #fff; text-decoration: none; aspect-ratio: 16 / 9; }
+.page-qr-video-lien img, .page-qr-video-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .8; }
+.page-qr-video-fond { background: linear-gradient(135deg, var(--page-qr-couleur), #111); }
+.page-qr-video-jouer { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); width: 58px; height: 58px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #111; display: grid; place-items: center; font-size: 1.4rem; padding-left: 4px; box-sizing: border-box; }
+.page-qr-video-texte { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; font-weight: 700; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
+.page-qr-horaires dl { margin: 0; }
+.page-qr-horaires dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eef1f6; }
+.page-qr-horaires dl > div:last-child { border-bottom: 0; }
+.page-qr-horaires dt { font-weight: 600; }
+.page-qr-horaires dd { margin: 0; text-align: right; }
+.page-qr-horaires .ferme dd { color: #9aa3b2; }
+.page-qr-adresse { margin: 0 0 10px; font-weight: 600; }
+.page-qr-faq details { border-bottom: 1px solid #eef1f6; padding: 10px 0; }
+.page-qr-faq details:last-child { border-bottom: 0; }
+.page-qr-faq summary { cursor: pointer; font-weight: 600; }
+.page-qr-faq details p { margin: 8px 0 0; white-space: pre-line; }
+.page-qr-coupon { border: 2px dashed var(--page-qr-couleur); text-align: center; }
+.page-qr-coupon-etiquette { margin: 0; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--page-qr-couleur); font-weight: 700; }
+.page-qr-coupon-code { display: inline-flex; align-items: center; gap: 10px; margin: 6px 0; padding: 10px 16px; border: 0; border-radius: 10px; background: #f3f5f9; font: inherit; cursor: pointer; }
+.page-qr-coupon-code strong { font-family: ui-monospace, monospace; font-size: 1.15rem; letter-spacing: .06em; }
+.page-qr-coupon-code small { color: var(--page-qr-couleur); font-weight: 600; }
+.bloc-galerie-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.bloc-galerie-photos figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.bloc-galerie-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }

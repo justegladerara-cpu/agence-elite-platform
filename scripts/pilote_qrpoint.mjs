@@ -190,7 +190,7 @@ if (SITE_URL) {
     const page = await navigateur.newPage({ viewport: { width: 390, height: 844 } });
     const base = SITE_URL.replace(/\/?$/, '/');
     await etape('site : page de connexion QR Point sans inscription', async () => {
-      await page.goto(`${base}qrpoint`);
+      await page.goto(`${base}qrpoint#/connexion`);
       await page.getByRole('button', { name: 'Se connecter' }).waitFor({ timeout: 30000 });
       verifier(!(await page.getByText(/Créer un compte|Créer mon compte/).count()), 'un formulaire d’inscription est visible');
       return 'connexion seule';

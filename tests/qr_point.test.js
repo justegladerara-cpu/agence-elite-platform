@@ -12,7 +12,8 @@ let espace;
 let classique;
 let jeton;
 
-const LISTE_BLANCHE = ['caisse.menu_qr', 'etablissement.lire', 'etablissement.modifier'];
+// Version finale (migration 20261202000100) : membres.lire et membres.gerer pour l'équipe QR Point.
+const LISTE_BLANCHE = ['caisse.menu_qr', 'etablissement.lire', 'etablissement.modifier', 'membres.gerer', 'membres.lire'];
 const utilisateur = async (email) => (await db.query('insert into auth.users(email) values($1) returning id', [email])).rows[0].id;
 const comme = (user, sql, params = []) => commeRole(db, 'authenticated', user, async (tx) => (await tx.query(sql, params)).rows);
 const valeur = async (user, sql, params = []) => Object.values((await comme(user, sql, params))[0])[0];
@@ -94,7 +95,7 @@ describe('QR Point : liste blanche (deny by default)', () => {
     ];
     for (const [sql, params] of appels) await expect(comme(awa, sql, params), sql).rejects.toThrow(REFUS);
     for (const p of ['caisse.utiliser', 'ventes.lire', 'ventes.annuler', 'cloture.cloturer', 'paiements.encaisser', 'stock.lire', 'stock.ajuster',
-      'articles.gerer', 'contacts.gerer', 'facturation.emettre', 'membres.gerer', 'etablissement.gerer_hubs']) {
+      'articles.gerer', 'contacts.gerer', 'facturation.emettre', 'etablissement.gerer_hubs']) {
       expect(await valeur(awa, 'select a_permission($1, $2)', [espace, p]), p).toBe(false);
     }
   });
@@ -119,7 +120,7 @@ describe('QR Point : liste blanche (deny by default)', () => {
     expect(await droits(awa, espace)).toEqual(LISTE_BLANCHE);
     expect((await db.query('select solution_id from etablissements where id = $1', [espace])).rows[0].solution_id).toBe('qrpoint');
     expect((await db.query("select liste_blanche from solutions where id = 'qrpoint'")).rows[0].liste_blanche).toBe(true);
-    expect((await db.query("select count(*)::int n from solution_permissions_autorisees where solution_id = 'qrpoint'")).rows[0].n).toBe(3);
+    expect((await db.query("select count(*)::int n from solution_permissions_autorisees where solution_id = 'qrpoint'")).rows[0].n).toBe(5);
   });
 
   test('isolation : une autre personne et un autre établissement ne voient rien', async () => {

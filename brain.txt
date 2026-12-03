@@ -1,0 +1,228 @@
+MISE À JOUR DU 2026-12-02 : ce fichier décrit l'état du 2026-12-01. Depuis, tout est repris dans la branche
+claude/project-thread-98m6q2 (PR #134) avec l'offre unique 25 000 FCFA / 12 mois ; voir docs/QR_POINT.md
+« Offre unique et version finale ». Le P0 Google (§F) est corrigé.
+
+QR POINT — BRAIN (MÉMOIRE DE TRAVAIL ET REPRISE)
+===============================================
+Écrit le 2026-12-01 vers 07:00 UTC, sur la branche claude/qr-point-sprint8, depuis l'état réel de Git, de GitHub
+et des fichiers. Produit et architecture : README.txt. Détail technique par sprint : docs/QR_POINT.md.
+RIEN N'EST EN PRODUCTION de ce qui est décrit ici (aucune PR fusionnée, aucune migration appliquée, aucun déploiement).
+
+
+A. ÉTAT EXACT DE LA MISSION
+---------------------------
+Instructions reçues (Juste, 2026-11-30 ~23:20 UTC, prompt maître) : transformer QR Point en SaaS premium
+international. Ordre : audit -> page d'accueil -> tests -> lien de preview -> sprints 1 à 8 sans s'arrêter -> tests
+finaux -> rapport. Statuts : Terminé / Fonctionnel / À améliorer / En cours / Non commencé / Bloqué. Français très
+simple (Congo-Brazzaville), mots techniques entre parenthèses. Ne jamais inventer un résultat de test.
+Interdit sans autorisation explicite : déploiement, merge, migration en production, données clients, suppression,
+Auth globale, autres applications, DNS, secrets, facturation réelle, messages à de vrais clients.
+Ne jamais : désactiver RLS, exposer des données ou la service role key, contourner les permissions, migrations
+destructives, réécrire des fonctions partagées sans nécessité.
+
+Compris : tout faire en code + tests sur des branches et des PR en brouillon, s'arrêter avant toute action en
+production, et attendre le « go » de Juste.
+
+Fait :
+- Page d'accueil QR Point + 8 sprints codés, chacun sur sa branche, en 9 PR brouillon empilées (#109 -> #117).
+- 6 migrations écrites (20261201000100 à 600), testées en PGlite, NON appliquées nulle part (ni prod ni dev).
+- docs/QR_POINT.md mis à jour à chaque sprint. Rapport final (Claude Doc) :
+  https://claude.ai/artifact/7P7beEBxNS3dm3SCDvBfqN
+Tests (faits réellement) :
+- 2026-12-01 ~00:20 UTC, branche sprint8 : suite complète vitest 1 865 / 1 865 OK ; tests/qr_point* 195 OK ;
+  npm run build OK.
+- CI GitHub « tests » + « reconstruction-supabase » : VERTS sur les 9 PR après relance à 00:20 UTC. Les échecs de
+  ~23:00 UTC venaient de tests de dates hors QR Point (cockpit, caisse_unique_serveurs, donnees_locales, ecommerce,
+  espace_client, fidelite (caisse), noyau Hôtel/Rapports, qr_logo_scans, rapport_du_soir) qui dépendent de l'heure.
+- « Workers Builds: agence-elite-platform » rouge sur toutes les branches sauf main (connu). Commentaire posé une
+  fois sur chaque PR.
+- Démo locale (npm run build:demo + vite preview + Playwright, compte gérant de démo sur un établissement Commerce),
+  0 erreur console : statistiques 1280 px et 375 px, créateur de pages, vitrine (enregistrer + page publique),
+  fidélité (réglages, tampon, carte client), aperçu impression du rapport.
+- PAS vu à l'écran : comparaison d'établissements (démo à 1 établissement), panneaux réservés à QR Point (modèles,
+  mode code) car le compte démo est Commerce. Couverts seulement par tests jsdom.
+Incomplet : voir §F et NEXT ACTIONS.
+
+
+B. ÉTAT GIT (relevé le 2026-12-01)
+----------------------------------
+Dépôt : justegladerara-cpu/agence-elite-platform (public). Branche courante : claude/qr-point-sprint8.
+Working tree : propre avant l'ajout de README.txt et brain.txt (ces deux fichiers sont commités sur sprint8).
+Chaîne de commits (du plus récent) :
+  8f2fbe4 sprint 8 · 7be2a36 sprint 7 · dd418ef sprint 6 · acbc2ba sprint 5 · fff80ad sprint 4 ·
+  41e775a merge sprint2->sprint3 · cae827a merge sprint1->sprint2 · cfc8d3b tests (listes attendues) ·
+  9a19357 sprint 3 · 3664d36 sprint 2 · b72c0e6 sprint 1 · acef82e page d'accueil (sur main)
+Branches créées : claude/qr-point-landing, claude/qr-point-sprint1 … claude/qr-point-sprint8.
+Chaque branche contient toutes les précédentes : sprint8 = TOUT le travail.
+PR : toutes OUVERTES, en brouillon, NON fusionnées, assignées à Juste. Aucune PR QR Point de cette mission fusionnée.
+(Antérieur et déjà en production : PR #106/#107 QR Point de base, 2026-11-30.)
+Reprendre : depuis claude/qr-point-sprint8.
+
+
+C. SPRINTS 1 À 8
+----------------
+Page d'accueil (PR #109, sans migration) — État : fonctionnel, à vérifier en ligne.
+  Fichiers : src/qrpoint/vitrine/*, src/qrpoint/offres.js. Tests qr_point_vitrine*. Login déplacé à #/connexion.
+
+Sprint 1 — offres, limites, campagnes, lien court (PR #110, migration 100) — État : fonctionnel, à vérifier en ligne.
+  Implémenté : qrpoint_plans/fonctions/abonnements (Free/Premium, limites), qrpoint_demandes + formulaire
+  #/demande-acces (repli e-mail si la fonction manque), campagnes + favoris + recherche, pays/ville/source des
+  scans, qr_redirection + functions/m/[jeton].js (lien court /m/<jeton>).
+  Reste : onglet CRM des demandes (autre dépôt, RPC admin prêtes).
+
+Sprint 2 — statistiques (PR #111, migration 200, lecture seule) — État : fonctionnel.
+  Fichiers : src/qrpoint/Statistiques.jsx. RPC qrpoint_statistiques, qrpoint_historique_scans. Free 30 j, Premium
+  366 j. Repli sur l'ancien écran si la fonction manque. Tests qr_point_statistiques(_ecran).
+
+Sprint 3 — créateur de pages (PR #112, sans migration) — État : fonctionnel.
+  Fichiers : src/qrpoint/modelesPages.js, src/noyau/pageQr.js (deplacerVers, dupliquer),
+  src/modules/caisse/ConstructeurPageQr.jsx. 7 modèles, glisser-déposer, copier. Tests qr_point_modeles_pages,
+  qr_point_constructeur_ecran. Nouveaux blocs (galerie, vidéo…) NON faits.
+
+Sprint 4 — lien court imprimé + mode code (PR #113, migration 300) — État : fonctionnel, à vérifier sur prod.
+  Fichiers : src/noyau/qrContenus.js (lienQrImprime : /m/<jeton> seulement sur hôte qr-point.* et jeton 20 hex),
+  QrCodes.jsx, PagesMobiles.jsx, src/public/SectionCode.jsx, src/qrpoint/codePage.js. Tests qr_point_mode_code(_ecran),
+  qr_point_lien_imprime. Risque : migration renomme page_qr_publique (voir §E).
+
+Sprint 5 — vitrine publique (PR #114, migration 400) — État : fonctionnel.
+  Fichiers : src/qrpoint/MaVitrine.jsx, src/public/VitrinePublique.jsx (#/p/<adresse>). Tests qr_point_vitrines(_ecran).
+
+Sprint 6 — avis et contacts (PR #115, migration 500) — État : À CORRIGER (non conforme Google, §F P0).
+  Fichiers : src/public/AvisPublic.jsx (ligne ~29 : bouton Google seulement si note >= 4), src/qrpoint/Clients.jsx
+  (« Mes clients », regroupement par personne, message WhatsApp). Tests qr_point_avis_malins, qr_point_clients_ecran.
+
+Sprint 7 — fidélité (PR #116, migration 600) — État : fonctionnel.
+  Fichiers : src/qrpoint/Fidelite.jsx, src/public/CarteFidelite.jsx (#/carte/<jeton>). Tests qr_point_fidelite(_ecran).
+
+Sprint 8 — comparaison + rapport (PR #117, sans migration) — État : fonctionnel, comparaison pas vue à l'écran.
+  Fichiers : src/qrpoint/Comparaison.jsx, Statistiques.jsx (imprimerRapport, bouton Premium), qrpoint.css (@media
+  print). Test tests/qr_point_business_ecran.test.jsx (7 tests).
+
+
+D. PULL REQUESTS (toutes : ouvertes, brouillon, non fusionnées, CI tests verte, Workers Builds rouge connu)
+--------------------------------------------------------------------------------------------------------
+  #109 claude/qr-point-landing  <- main            page d'accueil, demande d'accès, pages légales
+  #110 claude/qr-point-sprint1  <- landing          offres, demandes, campagnes, lien court      (migr. 100)
+  #111 claude/qr-point-sprint2  <- sprint1          statistiques avancées                         (migr. 200)
+  #112 claude/qr-point-sprint3  <- sprint2          modèles de pages, glisser-déposer
+  #113 claude/qr-point-sprint4  <- sprint3          lien court imprimé, mode code                 (migr. 300)
+  #114 claude/qr-point-sprint5  <- sprint4          page vitrine                                  (migr. 400)
+  #115 claude/qr-point-sprint6  <- sprint5          avis Google, mes clients                      (migr. 500)
+  #116 claude/qr-point-sprint7  <- sprint6          carte de fidélité                             (migr. 600)
+  #117 claude/qr-point-sprint8  <- sprint7          comparaison, rapport imprimable
+Aperçus Cloudflare Pages (publiés d'après le bot, NON ouverts par Claude car le conteneur bloque pages.dev) :
+  https://claude-qr-point-landing.agence-elite-saas.pages.dev/qrpoint (vu par Juste le 2026-11-30)
+  https://claude-qr-point-sprint1 … sprint8.agence-elite-saas.pages.dev (même schéma)
+  Ces aperçus parlent à la base de PRODUCTION, où les migrations 100-600 n'existent pas : les nouveaux écrans y
+  tombent sur leur « repli » ou une erreur de fonction absente. Ce n'est pas un test valable des sprints.
+Stratégie de consolidation (sans toucher main) : claude/qr-point-sprint8 contient déjà tout. Option propre :
+  créer claude/qr-point-consolidation depuis sprint8, y corriger le P0, ouvrir UNE PR vers main (brouillon) et
+  fermer #110-#117 en renvoyant vers elle — ou garder la chaîne et fusionner dans l'ordre. Décision à prendre avec
+  Juste ; rien n'est fait.
+
+
+E. MIGRATIONS (statut : créées, testées en PGlite, CI verte ; appliquées en dev : NON ; en prod : NON)
+-----------------------------------------------------------------------------------------------------
+Ordre obligatoire. Toutes additives, aucune suppression, aucun objet stp2i_*, RLS activé sur chaque table créée.
+1. supabase/migrations/20261201000100_qr_point_premium.sql
+   Tables : qrpoint_plans, qrpoint_fonctions (lecture anon+auth), qrpoint_abonnements, qrpoint_abonnements_journal,
+   qrpoint_demandes, qr_campagnes. Colonnes : qr_codes.campagne_id, qr_codes.favori, qr_scans.pays/ville/source.
+   Index : qrpoint_abonnements_journal_idx, qrpoint_demandes_statut_idx/empreinte_idx, qr_codes_campagne_idx.
+   RPC : qrpoint_plan_de, qrpoint_permise_de, qrpoint_limite_de, qrpoint_mon_offre, qrpoint_fonction_permise,
+   qrpoint_admin_definir_offre, qrpoint_limite_qr_codes, qrpoint_demander_acces (anon), qrpoint_admin_demandes,
+   qrpoint_admin_traiter_demande, qr_codes_verifier_campagne, qr_campagnes_permises, qr_enregistrer_campagne,
+   qr_ranger, qr_scans_origine, qr_redirection (anon). Risque : ajoute des colonnes à qr_codes/qr_scans (tables en
+   service pour The Dream) — colonnes nullables/par défaut, sans effet sur l'existant.
+2. 20261201000200_qr_point_statistiques.sql — lecture seule. RPC : qr_stats_avancees_permises, qr_periode_stats,
+   qrpoint_statistiques, qrpoint_historique_scans. Dépend de 100.
+3. 20261201000300_qr_point_mode_code.sql — table pages_qr_code (+ index, RLS, triggers), qrpoint_fonctions
+   'pages.code'. RPC : code_page_qr_permis, code_page_qr_refus, enregistrer_code_page_qr. RENOMME
+   page_qr_publique(qr_codes) en page_qr_publique_blocs et crée une nouvelle page_qr_publique qui l'appelle puis
+   ajoute { code } : risque le plus élevé (fonction utilisée par les pages mobiles en service) ; résultat identique
+   sans code, testé. Dépend de 100.
+4. 20261201000400_qr_point_vitrines.sql — table qrpoint_vitrines (adresse unique, RLS, triggers). RPC :
+   qrpoint_adresse_reservee, enregistrer_vitrine_qrpoint, vitrine_qrpoint (anon). Dépend de 100.
+5. 20261201000500_qr_point_avis_malins.sql — RPC qrpoint_lien_avis_google(jeton) (anon). Voir P0 Google.
+6. 20261201000600_qr_point_fidelite.sql — tables qrpoint_fidelite_reglages, qrpoint_cartes (jeton 24 hex),
+   qrpoint_cartes_journal (+ index, RLS). RPC : qrpoint_fidelite_permise, qrpoint_exiger_fidelite,
+   qrpoint_regler_fidelite, qrpoint_tamponner (1/h sauf forcer), qrpoint_donner_recompense,
+   carte_fidelite_qrpoint (anon). Fonction 'fidelite' = premium.
+Listes de tests à tenir à jour si on ajoute une table ou une fonction anon : tests/audit_offensif.test.js (liste
+triée des fonctions anon), tests/migrations.test.js (tables), tests/qr_point_limites.test.js (PERMISES_QRPOINT).
+
+
+F. BUGS, RISQUES, PROBLÈMES CONNUS
+----------------------------------
+P0 — AVIS GOOGLE NON CONFORME : src/public/AvisPublic.jsx n'affiche « Laisser un avis sur Google » qu'après une
+  note >= 4. C'est du filtrage d'avis (« review gating »), interdit par les règles Google. À corriger avant toute
+  mise en ligne : proposer le lien Google à tout le monde (ou à personne), indépendamment de la note ; mettre à jour
+  tests/qr_point_avis_malins.test.js et le texte de docs/QR_POINT.md / offres. La fonction SQL 500 ne lit pas la
+  note (elle renvoie le lien), mais son commentaire d'en-tête décrit ce filtrage : corriger l'écran, et le commentaire
+  par une nouvelle migration seulement si elle a déjà été appliquée (sinon le fichier peut encore être modifié).
+- Aperçus de branche branchés sur la base de prod sans les migrations : écrans nouveaux non testables en ligne.
+- Comparaison d'établissements et panneaux QR Point-only jamais vus dans un vrai navigateur.
+- Lien court /m/ : pays/ville viennent de Cloudflare (en-têtes) ; jamais testé en vrai sur qr-point.agence-elite.fr.
+- Tests dépendants de l'heure (hors QR Point) : rouges vers 23 h UTC, verts après minuit.
+- Workers Builds rouge hors main (configuration Cloudflare, pas QR Point).
+- Demandes d'accès : stockées en base mais aucun écran CRM pour les lire.
+- Limites 100/2000 et choix « QR imprimés en /m/ », « mode code sans JS » : décidés par le coordinateur, PAS par
+  Juste ; à faire confirmer.
+- Aucune fonction simulée présentée comme disponible : les lignes « Bientôt » de offres.js sont exactes.
+
+
+G. ENVIRONNEMENTS ET URLS
+-------------------------
+Production QR Point : https://qr-point.agence-elite.fr (en ligne depuis 2026-11-30, version SANS ces sprints).
+Production plateforme : https://saas.agence-elite.fr (Cloudflare Pages agence-elite-saas, branche main).
+Aperçus : voir §D (non vérifiés par Claude).
+GitHub : https://github.com/justegladerara-cpu/agence-elite-platform/pulls (PR #109-#117).
+Canal commun avec STP2i (base partagée) : issue #83 du même dépôt — à lire et écrire AVANT toute migration.
+Supabase prod : projet xrlfedosaqtffraadmgk (pas d'environnement de dev Supabase pour QR Point ; les tests utilisent
+PGlite en mémoire).
+Démo locale : npm run build:demo puis npx vite preview --port 4173 -> http://localhost:4173/qrpoint#/connexion
+(comptes de démo fictifs listés à l'écran).
+Rapport final de la mission : https://claude.ai/artifact/7P7beEBxNS3dm3SCDvBfqN
+Aucun secret dans ce fichier.
+
+
+H. RÈGLES ABSOLUES
+------------------
+- Ne jamais modifier la production, merger dans main ou appliquer une migration en prod sans le « go » explicite
+  de Juste. Écriture en prod uniquement par le workflow GitHub « Déploiement de la base » (jamais par connecteur).
+- Base d'abord, site ensuite (sinon « Could not find the function … in the schema cache »).
+- Une migration déjà appliquée ou sur main ne se modifie jamais : on en écrit une nouvelle.
+- Ne jamais modifier les données réelles, Auth/Supabase globaux, le DNS, les secrets.
+- Ne jamais toucher aux objets stp2i_* ni au dépôt agence-elite-crm depuis ce travail.
+- Ne jamais casser The Dream, Hôtel 2i, STP2i, ni les QR déjà distribués (#/q, #/avis, #/menu).
+- Préserver l'isolation des établissements et les politiques RLS.
+- Changements additifs, réversibles, testés ; branches de dev et aperçus isolés.
+- Pas de push --force, pas de rebase sur main, pas de test désactivé.
+- Ne jamais dire qu'une fonction marche sans l'avoir vérifiée.
+
+
+# NEXT ACTIONS — REPRISE IMMÉDIATE
+==================================
+TOUTE PROCHAINE ACTION :
+  cd agence-elite-platform && git fetch origin claude/qr-point-sprint8 && git checkout claude/qr-point-sprint8
+  Lire README.txt, brain.txt, CLAUDE.md, docs/QR_POINT.md. Puis corriger le P0 Google dans
+  src/public/AvisPublic.jsx (montrer le lien Google sans condition de note) et tests/qr_point_avis_malins.test.js,
+  sur une nouvelle branche claude/qr-point-consolidation créée depuis sprint8.
+  Vérifier : npx vitest run tests/qr_point && npm run build
+
+P0 — Critique
+  1. Conformité avis Google (ci-dessus).
+  2. Relire migration 300 (renommage page_qr_publique) contre le chemin de The Dream ; vérifier en démo une page
+     mobile existante sans code.
+  3. Ne rien appliquer en prod ; préparer la liste des 6 migrations pour le workflow, avec sauvegarde et simulation.
+P1 — Consolidation
+  4. Décider avec Juste : une PR unique depuis claude/qr-point-consolidation, ou fusion de la chaîne #109 -> #117.
+  5. Mettre à jour docs/QR_POINT.md et offres.js après le P0.
+P2 — Validation
+  6. npm test (suite complète, éviter 22:30-00:15 UTC à cause des tests de dates), npm run build, build:demo +
+     Playwright sur stats, constructeur, vitrine, fidélité, rapport, à 1280 px et 375 px.
+  7. Tester la comparaison avec un compte démo à 2 établissements ; tester les panneaux QR Point-only avec un compte
+     de solution 'qrpoint'.
+  8. Régression The Dream : caisse, reçu, ticket Z, factures, page QR.
+P3 — Finalisation (seulement après le « go » de Juste)
+  9. Lire/écrire l'issue #83, sauvegarde, simulation, appliquer 100 -> 600 par le workflow, fusionner, vérifier
+     qr-point.agence-elite.fr et saas.agence-elite.fr, mettre à jour la doc et la mémoire du projet.

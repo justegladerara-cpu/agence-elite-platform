@@ -1,7 +1,8 @@
-import React, { lazy, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
 import { nomUtilisateur, useEspace } from '../noyau/espace.jsx';
 import { Bouton, Champ, Erreur, lireImageReduite } from '../ui/composants.jsx';
 import { EDITEUR_QRPOINT, NOM_QRPOINT, SITE_QRPOINT } from './marque.js';
+import { OFFRE_QRPOINT, prixQrPoint } from './offres.js';
 
 const QrCodes = lazy(() => import('../modules/caisse/QrCodes.jsx'));
 
@@ -27,6 +28,8 @@ export default function Reglages({ naviguer }) {
   };
   return (
     <div className="qp-reglages">
+      <MonOffre />
+      <MaMarque />
       <QrCodes key={etablissement.id} naviguer={naviguer} integre vue="style" sansTables />
       <div className="qp-deux">
         <MonEtablissement />
@@ -86,7 +89,7 @@ function MonEtablissement() {
           <dl className="qp-infos">
             <dt>Nom</dt><dd>{etablissement.nom}</dd>
             {etablissement.ville && <><dt>Ville</dt><dd>{etablissement.ville}</dd></>}
-            <dt>Formule</dt><dd>{qrPoint ? `${NOM_QRPOINT} gratuit` : `Comprise dans votre logiciel ${EDITEUR_QRPOINT}`}</dd>
+            <dt>Formule</dt><dd>{qrPoint ? `${NOM_QRPOINT} · 25 000 FCFA pour 12 mois` : `Comprise dans votre logiciel ${EDITEUR_QRPOINT}`}</dd>
           </dl>
           <small className="texte-doux">{qrPoint ? 'Seul le responsable peut changer ces informations.' : 'Le nom et le logo se changent dans votre logiciel (ils servent aussi aux reçus).'}</small>
         </>
@@ -113,6 +116,82 @@ function MonEtablissement() {
           <Bouton type="submit" variante="principal" chargement={enCours}>Enregistrer</Bouton>
         </form>
       )}
+    </section>
+  );
+}
+
+// Mon offre : l'offre unique QR Point (25 000 FCFA pour 12 mois), avec la liste des fonctions lue dans la base.
+// Avant la mise à jour de la base, la liste vient de offres.js.
+export function MonOffre() {
+  const { api, etablissement } = useEspace();
+  const [offre, setOffre] = useState(null);
+  useEffect(() => {
+    let actif = true;
+    api.rpc('qrpoint_mon_offre', { p_etablissement_id: etablissement.id })
+      .then((o) => actif && setOffre(o))
+      .catch(() => actif && setOffre({ fonctions: null }));
+    return () => { actif = false; };
+  }, [api, etablissement.id]);
+  // Seulement pour un établissement QR Point (pas pour un client d'une offre Agence Elite).
+  if (!offre || (etablissement.solution_id && etablissement.solution_id !== 'qrpoint')) return null;
+  const fonctions = offre.fonctions ?? OFFRE_QRPOINT.fonctions.map((f) => ({ id: f.texte, libelle: f.texte, permise: true, etat: f.etat }));
+  return (
+    <section className="qp-carte qp-offre" aria-labelledby="qp-offre-titre">
+      <h2 id="qp-offre-titre">Mon offre</h2>
+      <div className="qp-offre-tete">
+        <span className="qp-offre-nom">{OFFRE_QRPOINT.nom}</span>
+        <span className="qp-offre-badge premium">{prixQrPoint(OFFRE_QRPOINT)} {OFFRE_QRPOINT.periode}</span>
+      </div>
+      {offre.limites?.qr_codes != null && <p className="texte-doux">{offre.qr_codes ?? 0} QR code(s) sur {offre.limites.qr_codes} possibles.</p>}
+      <ul>
+        {fonctions.map((f) => (
+          <li key={f.id} className={f.permise ? '' : 'non'}>
+            <span aria-hidden="true">{f.permise ? '✓' : '○'}</span> {f.libelle}
+            {!f.permise && <small>à activer</small>}
+          </li>
+        ))}
+      </ul>
+      <p className="texte-doux">Renouvellement : {prixQrPoint(OFFRE_QRPOINT)} par an. Besoin d’aide ? L’équipe {EDITEUR_QRPOINT} vous répond.</p>
+    </section>
+  );
+}
+
+// Votre marque seule : retirer la petite signature « Fait avec QR Point » des pages vues par les clients.
+export function MaMarque() {
+  const { api, etablissement } = useEspace();
+  const [sans, setSans] = useState(null);
+  const [erreur, setErreur] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  useEffect(() => {
+    let actif = true;
+    Promise.resolve()
+      .then(() => api.lire('qrpoint_marque', { eq: { etablissement_id: etablissement.id } }))
+      .then((r) => actif && setSans(Boolean((Array.isArray(r) ? r[0] : r)?.sans_signature)))
+      .catch(() => actif && setSans(false));
+    return () => { actif = false; };
+  }, [api, etablissement.id]);
+  if (sans === null || (etablissement.solution_id && etablissement.solution_id !== 'qrpoint')) return null;
+  const changer = async (valeur) => {
+    setEnvoi(true);
+    setErreur('');
+    try {
+      await api.rpc('qrpoint_regler_signature', { p_etablissement_id: etablissement.id, p_sans_signature: valeur });
+      setSans(valeur);
+    } catch (e) {
+      setErreur(e.message);
+    } finally {
+      setEnvoi(false);
+    }
+  };
+  return (
+    <section className="qp-carte" aria-labelledby="qp-marque-titre">
+      <h2 id="qp-marque-titre">Votre marque seule</h2>
+      <label className="case">
+        <input type="checkbox" checked={sans} disabled={envoi} onChange={(e) => changer(e.target.checked)} />
+        {' '}Retirer la mention « Fait avec QR Point » de mes pages
+      </label>
+      <p className="texte-doux">Vos clients ne voient plus que votre nom, votre logo et vos couleurs.</p>
+      <Erreur message={erreur} />
     </section>
   );
 }

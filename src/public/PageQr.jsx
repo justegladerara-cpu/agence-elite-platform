@@ -1,8 +1,9 @@
 // Page mobile d'un QR code, telle que la voit le client qui scanne (et l'aperçu du constructeur).
 // Blocs : en-tête, texte, boutons, menu, inscription (envoyer_inscription_qr, sans compte).
 import React, { useEffect, useState } from 'react';
+import { SectionCode } from './SectionCode.jsx';
 import { formatMontant } from '../noyau/format.js';
-import { chercherMenu, lienBouton, liensReseaux, partiesListe, pictoRayon, rayonsMenu } from '../modules/caisse/pageQr.js';
+import { chercherMenu, idYoutube, lienBouton, lienCarte, liensReseaux, lienVideoValide, lignesHoraires, partiesListe, pictoRayon, questionsFaq, rayonsMenu, sourceVideo } from '../modules/caisse/pageQr.js';
 import './page-qr.css';
 import { SignatureQrPoint } from '../qrpoint/Signature.jsx';
 
@@ -151,8 +152,29 @@ function MenuPage({ bloc, menu, devise, apercu, chargerPhotos }) {
   );
 }
 
+// Coupon : l'offre, son code (à copier) et sa validité. Le client le montre à la caisse : rien n'est vérifié en ligne.
+function Coupon({ bloc, apercu }) {
+  const [copie, setCopie] = useState(false);
+  if (!bloc.titre && !apercu) return null;
+  return (
+    <section className="page-qr-bloc page-qr-coupon">
+      <p className="page-qr-coupon-etiquette">Coupon</p>
+      <h2>{bloc.titre || 'Votre offre'}</h2>
+      {bloc.texte && <p>{bloc.texte}</p>}
+      {bloc.code && (
+        <button type="button" className="page-qr-coupon-code" disabled={apercu}
+          onClick={async () => { try { await navigator.clipboard.writeText(bloc.code); setCopie(true); } catch { setCopie(false); } }}>
+          <strong>{bloc.code}</strong> <small>{copie ? 'Copié' : 'Copier'}</small>
+        </button>
+      )}
+      {bloc.validite && <p className="page-qr-doux">Valable : {bloc.validite}</p>}
+    </section>
+  );
+}
+
 // signature : petite mention « Fait avec QR Point », seulement pour un établissement QR Point.
-export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom, chargerPhotos, signature = false }) {
+export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom, chargerPhotos, signature = false, niveauTitre = 1 }) {
+  const TitrePage = niveauTitre === 1 ? 'h1' : 'h2';
   const couleur = page.couleur || '#1F6FEB';
   const devise = page.devise ?? 'XAF';
   return (
@@ -163,7 +185,7 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
           return (
             <header key={cle} className="page-qr-bloc page-qr-entete">
               {b.logo && page.logo && <img src={page.logo} alt="" />}
-              <h1>{b.titre || nom}</h1>
+              <TitrePage>{b.titre || nom}</TitrePage>
               {b.texte && <p>{b.texte}</p>}
             </header>
           );
@@ -249,8 +271,86 @@ export function PageQr({ page, reponse, origine, onInscrire, apercu = false, nom
             </section>
           );
         }
+        if (b.type === 'galerie') {
+          const photos = (b.photos ?? []).filter((x) => typeof x === 'string' && x.startsWith('data:image/'));
+          if (!photos.length && !apercu) return null;
+          return (
+            <section key={cle} className="page-qr-bloc page-qr-galerie">
+              {b.titre && <h2>{b.titre}</h2>}
+              {b.texte && <p className="page-qr-texte">{b.texte}</p>}
+              {!photos.length && <p className="page-qr-doux">Ajoutez vos photos : elles s’afficheront ici.</p>}
+              <div className="page-qr-galerie-photos">
+                {photos.map((src, k) => <img key={k} src={src} alt={`${b.titre || 'Photo'} ${k + 1}`} loading="lazy" decoding="async" />)}
+              </div>
+            </section>
+          );
+        }
+        if (b.type === 'video') {
+          const valide = lienVideoValide(b.lien);
+          if (!valide && !apercu) return null;
+          const id = idYoutube(b.lien);
+          const source = sourceVideo(b.lien);
+          return (
+            <section key={cle} className="page-qr-bloc page-qr-video">
+              {b.titre && <h2>{b.titre}</h2>}
+              {b.texte && <p className="page-qr-texte">{b.texte}</p>}
+              <a className="page-qr-video-lien" href={apercu || !valide ? undefined : b.lien.trim()} target="_blank" rel="noopener noreferrer"
+                onClick={apercu ? (e) => e.preventDefault() : undefined}>
+                {id ? <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" /> : <span className="page-qr-video-fond" aria-hidden="true" />}
+                <span className="page-qr-video-jouer" aria-hidden="true">▶</span>
+                <span className="page-qr-video-texte">{valide ? `Regarder la vidéo${source ? ` sur ${source}` : ''}` : 'Collez le lien de votre vidéo'}</span>
+              </a>
+            </section>
+          );
+        }
+        if (b.type === 'horaires') {
+          const lignes = lignesHoraires(b);
+          if (!lignes.length && !apercu) return null;
+          return (
+            <section key={cle} className="page-qr-bloc page-qr-horaires">
+              {b.titre && <h2>{b.titre}</h2>}
+              <dl>
+                {lignes.map((l, k) => (
+                  <div key={k} className={/^ferm/i.test(l.heures) ? 'ferme' : ''}><dt>{l.jour}</dt><dd>{l.heures}</dd></div>
+                ))}
+              </dl>
+              {b.texte && <p className="page-qr-doux">{b.texte}</p>}
+            </section>
+          );
+        }
+        if (b.type === 'carte') {
+          const lien = lienCarte(b);
+          if (!lien && !apercu) return null;
+          return (
+            <section key={cle} className="page-qr-bloc page-qr-carte">
+              {b.titre && <h2>{b.titre}</h2>}
+              <p className="page-qr-adresse">📍 {b.adresse || 'Votre adresse'}</p>
+              {b.texte && <p className="page-qr-doux">{b.texte}</p>}
+              <a className="page-qr-bouton" href={apercu ? undefined : lien ?? undefined} target="_blank" rel="noopener noreferrer"
+                onClick={apercu ? (e) => e.preventDefault() : undefined}>Itinéraire</a>
+            </section>
+          );
+        }
+        if (b.type === 'faq') {
+          const questions = questionsFaq(b);
+          if (!questions.length && !apercu) return null;
+          return (
+            <section key={cle} className="page-qr-bloc page-qr-faq">
+              {b.titre && <h2>{b.titre}</h2>}
+              {!questions.length && <p className="page-qr-doux">Ajoutez vos questions : elles s’afficheront ici.</p>}
+              {questions.map((x, k) => (
+                <details key={k}>
+                  <summary>{x.q}</summary>
+                  {x.r && <p>{x.r}</p>}
+                </details>
+              ))}
+            </section>
+          );
+        }
+        if (b.type === 'coupon') return <Coupon key={cle} bloc={b} apercu={apercu} />;
         return null;
       })}
+      <SectionCode code={page.code} />
       <SignatureQrPoint className="page-qr-signature" visible={signature} />
     </div>
   );

@@ -28,6 +28,17 @@ export function lienQr(jeton, origine = origineCourante()) {
   return `${origine}#/q/${jeton}`;
 }
 
+// Lien court « /m/<jeton> » (QR Point, 2026-12-01) : seulement sur l'adresse de QR Point (qr-point.…), où la racine
+// du site est QR Point. Plus court (QR plus simple à lire), ouvre plus vite, donne le pays et la ville du scan. Le
+// serveur renvoie vers « #/q/<jeton> » dès qu'il ne peut pas rediriger : rien ne casse. Ailleurs (offres Agence
+// Elite, aperçus /qrpoint), on garde « #/q/ ». Les QR déjà imprimés marchent toujours.
+export function lienQrImprime(jeton, lieu = typeof window !== 'undefined' ? window.location : null) {
+  if (lieu && /^qr-?point\./i.test(lieu.hostname ?? '') && /^[a-f0-9]{20}$/.test(String(jeton ?? ''))) {
+    return `${lieu.origin}/m/${jeton}`;
+  }
+  return lienQr(jeton, lieu ? `${lieu.origin}${lieu.pathname}` : undefined);
+}
+
 // Numéro : chiffres seuls, indicatif du pays compris (« 00 » de tête retiré).
 export function numeroWhatsapp(numero) {
   return String(numero ?? '').replace(/\D/g, '').replace(/^00/, '');

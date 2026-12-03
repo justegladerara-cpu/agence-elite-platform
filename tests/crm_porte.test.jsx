@@ -25,7 +25,9 @@ describe('CRM Agence Elite (porte unique)', () => {
   });
 
   test('le menu ne montre plus que l’administration dans le CRM ; les autres écrans restent en secours', () => {
-    expect(MENU_EDITEUR.filter((m) => !m.secours).map((m) => m.id)).toEqual(['editeur']);
+    // Exception voulue (02/12) : le suivi QR Point (inscriptions, paiements, reçus), réservé au super admin.
+    expect(MENU_EDITEUR.filter((m) => !m.secours).map((m) => m.id)).toEqual(['editeur', 'editeur/qrpoint']);
+    expect(MENU_EDITEUR.find((m) => m.id === 'editeur/qrpoint')?.superAdmin).toBe(true);
     expect(MENU_EDITEUR.filter((m) => m.secours).map((m) => m.id)).toContain('editeur/clients');
   });
 

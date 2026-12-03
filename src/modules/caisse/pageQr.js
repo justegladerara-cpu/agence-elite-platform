@@ -12,7 +12,53 @@ export const TYPES_BLOCS = {
   formulaire: { libelle: 'Inscription des clients', detail: 'Nom, prénom, WhatsApp… pour vos offres' },
   reseaux: { libelle: 'Réseaux sociaux', detail: 'Instagram, Facebook, TikTok…' },
   wifi: { libelle: 'Code Wi-Fi', detail: 'Nom du Wi-Fi et mot de passe' },
+  // Version finale QR Point (migration 20261202000100) : six blocs de plus, pour toutes les pages mobiles.
+  galerie: { libelle: 'Galerie photos', detail: 'Jusqu’à 6 photos de votre lieu ou de vos produits' },
+  video: { libelle: 'Vidéo', detail: 'Lien YouTube, TikTok, Facebook ou Instagram' },
+  horaires: { libelle: 'Horaires', detail: 'Vos jours et heures d’ouverture' },
+  carte: { libelle: 'Adresse et carte', detail: 'Votre adresse, avec un bouton « Itinéraire »' },
+  faq: { libelle: 'Questions fréquentes', detail: 'Les réponses aux questions de vos clients' },
+  coupon: { libelle: 'Coupon', detail: 'Une offre de bienvenue avec son code' },
 };
+
+export const MAX_PHOTOS_GALERIE = 6;
+export const JOURS_SEMAINE = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const LIEN_HTTPS = /^https?:\/\/[^\s/?#.][^\s]*$/i;
+
+// Vidéo : identifiant YouTube (pour l'image d'aperçu) si le lien est un lien YouTube, sinon null.
+export function idYoutube(lien) {
+  const t = String(lien ?? '').trim();
+  const m = t.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+// Nom de la plateforme d'une vidéo (texte du bouton).
+export function sourceVideo(lien) {
+  const t = String(lien ?? '').toLowerCase();
+  if (/youtu\.?be/.test(t)) return 'YouTube';
+  if (/tiktok\.com/.test(t)) return 'TikTok';
+  if (/facebook\.com|fb\.watch/.test(t)) return 'Facebook';
+  if (/instagram\.com/.test(t)) return 'Instagram';
+  return null;
+}
+
+export const lienVideoValide = (lien) => LIEN_HTTPS.test(String(lien ?? '').trim());
+
+// Adresse : le lien donné (Google Maps…) ou, à défaut, une recherche Google Maps sur l'adresse écrite.
+export function lienCarte(bloc) {
+  const lien = String(bloc?.lien ?? '').trim();
+  if (LIEN_HTTPS.test(lien)) return lien;
+  const adresse = String(bloc?.adresse ?? '').trim();
+  return adresse ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresse)}` : null;
+}
+
+// Horaires et questions prêts à afficher (lignes vides ignorées).
+export const lignesHoraires = (bloc) => (Array.isArray(bloc?.lignes) ? bloc.lignes : [])
+  .filter((l) => String(l?.jour ?? '').trim())
+  .map((l) => ({ jour: String(l.jour).trim(), heures: String(l.heures ?? '').trim() || 'Fermé' }));
+export const questionsFaq = (bloc) => (Array.isArray(bloc?.questions) ? bloc.questions : [])
+  .filter((x) => String(x?.q ?? '').trim())
+  .map((x) => ({ q: String(x.q).trim(), r: String(x.r ?? '').trim() }));
 
 // Réseaux sociaux proposés (bloc « reseaux ») : lien https, WhatsApp par numéro. Ordre d'affichage.
 export const RESEAUX = [
@@ -43,6 +89,12 @@ export function nouveauBloc(type) {
     case 'reseaux': return { type, titre: 'Suivez-nous' };
     case 'wifi': return { type, titre: 'Notre Wi-Fi', reseau: '', mot_de_passe: '' };
     case 'liste': return { type, titre: 'Nos tarifs', sections: [{ titre: '', lignes: [{ nom: '', prix: '', detail: '' }] }] };
+    case 'galerie': return { type, titre: 'En images', photos: [] };
+    case 'video': return { type, titre: 'Notre vidéo', lien: '' };
+    case 'horaires': return { type, titre: 'Nos horaires', lignes: JOURS_SEMAINE.map((jour) => ({ jour, heures: jour === 'Dimanche' ? 'Fermé' : '08:00 – 20:00' })) };
+    case 'carte': return { type, titre: 'Nous trouver', adresse: '', lien: '' };
+    case 'faq': return { type, titre: 'Questions fréquentes', questions: [{ q: '', r: '' }] };
+    case 'coupon': return { type, titre: '-10 % sur votre première visite', texte: 'Montrez ce coupon à la caisse.', code: 'BIENVENUE', validite: '' };
     default: return null;
   }
 }
@@ -72,6 +124,23 @@ export function deplacer(blocs, i, sens) {
 }
 
 export const retirer = (blocs, i) => blocs.filter((_, k) => k !== i);
+
+// Glisser-déposer (QR Point, sprint 3) : le bloc « de » prend la place « vers ».
+export function deplacerVers(blocs, de, vers) {
+  if (de === vers || de < 0 || vers < 0 || de >= blocs.length || vers >= blocs.length) return blocs;
+  const copie = [...blocs];
+  const [bloc] = copie.splice(de, 1);
+  copie.splice(vers, 0, bloc);
+  return copie;
+}
+
+// Copie d'un bloc, placée juste après (pas pour le formulaire : un seul par page).
+export function dupliquer(blocs, i) {
+  if (blocs.length >= MAX_BLOCS || !blocs[i] || blocs[i].type === 'formulaire') return blocs;
+  const copie = [...blocs];
+  copie.splice(i + 1, 0, JSON.parse(JSON.stringify(blocs[i])));
+  return copie;
+}
 
 // Liens d'un bloc « reseaux » prêts à afficher (les réseaux mal remplis sont ignorés).
 export function liensReseaux(bloc) {
