@@ -135,10 +135,13 @@ function PiedDePage({ infos }: { infos: Record<string, string> | null }) {
             <span className="block text-xs uppercase tracking-wider text-marine-400">Recrutement</span>
             <a href="mailto:recrutement@agence-elite.fr" className="block hover:text-white">recrutement@agence-elite.fr</a>
           </p>
-          {(infos?.contact_email || infos?.contact_telephone) && (
-            <p className="mt-3 space-y-1 text-sm">
-              {infos?.contact_email && <a href={`mailto:${infos.contact_email}`} className="block hover:text-white">{infos.contact_email}</a>}
-              {infos?.contact_telephone && <a href={`tel:${infos.contact_telephone.replace(/\s/g, '')}`} className="block hover:text-white">{infos.contact_telephone}</a>}
+          <p className="mt-3 text-sm">
+            <span className="block text-xs uppercase tracking-wider text-marine-400">Téléphone et WhatsApp</span>
+            <a href="tel:+242055222968" className="block hover:text-white">+242 05 522 29 68</a>
+          </p>
+          {infos?.contact_email && (
+            <p className="mt-3 text-sm">
+              <a href={`mailto:${infos.contact_email}`} className="block hover:text-white">{infos.contact_email}</a>
             </p>
           )}
         </div>

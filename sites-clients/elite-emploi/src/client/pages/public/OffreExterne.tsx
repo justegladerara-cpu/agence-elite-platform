@@ -172,6 +172,12 @@ export function OffreExterne() {
               </Bouton>
             )}
             <p className="text-xs leading-relaxed text-slate-500">Votre profil et votre CV sont étudiés par l’équipe Elite Emploi, qui présente les meilleurs profils à l’entreprise. Vous recevez un numéro de candidature et suivez chaque étape dans votre espace.</p>
+            <p className="text-center text-xs text-slate-500">
+              Une question ? Appelez ou écrivez sur WhatsApp au{' '}
+              <a className="lien whitespace-nowrap" href="tel:+242055222968">
+                +242 05 522 29 68
+              </a>
+            </p>
           </div>
         </aside>
       </div>

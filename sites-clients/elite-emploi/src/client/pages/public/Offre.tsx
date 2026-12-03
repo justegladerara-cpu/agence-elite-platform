@@ -239,6 +239,12 @@ export function Offre() {
                 {o.reference && <span className="block">en indiquant la référence {o.reference} dans l’objet</span>}
               </p>
             )}
+            <p className="mt-3 text-center text-xs text-slate-500">
+              Une question ? Appelez ou écrivez sur WhatsApp au{' '}
+              <a className="lien whitespace-nowrap" href="tel:+242055222968">
+                +242 05 522 29 68
+              </a>
+            </p>
             <dl className="mt-5 space-y-2.5 text-sm">
               <div className="flex justify-between gap-2">
                 <dt className="text-slate-500">Publiée le</dt>
