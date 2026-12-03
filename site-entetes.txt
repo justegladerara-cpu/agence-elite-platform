@@ -1,19 +1,19 @@
 HTTP/2 200 
-date: Wed, 02 Dec 2026 23:25:45 GMT
+date: Thu, 03 Dec 2026 00:22:36 GMT
 content-type: text/html
 content-length: 1609
-cf-cache-status: HIT
+cf-cache-status: MISS
 cache-control: public, max-age=0, must-revalidate
-etag: "1b176d336feee5168ccf87a1bd0e513c"
+etag: "33b20925ebe7ed7b01371179529a34be"
 strict-transport-security: max-age=31536000
 content-security-policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 permissions-policy: camera=(), microphone=(), geolocation=()
 referrer-policy: strict-origin-when-cross-origin
 x-content-type-options: nosniff
 x-frame-options: DENY
-report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=7N8feD8iGxDT8NC81vaZj0%2FHK5pZUeZ0ku5lPNLKTCcIaZvBQH6v4953RZk%2FibsvMtLoyA8VS9cnGo9rLXu2C0yzTR1KMEyf%2BTMBkSMYM3%2BRruTSqQlhAtMQpVkA%2B3xqoZ0FybllIeHU"}]}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=go4CbEfdySNGfG%2FZRMImSaH37RBObbpy%2FnFgfXg%2F5HTIUSzqBzJUD8USnMCrkCzwbsFDxER4Pysbw3qiwj9SoP7VM659NI%2F3VwhLdpvvP0OgEzTkE8Pv4lsrcex4xfSWSZttwWq%2F0ITu"}]}
 nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
 server: cloudflare
-cf-ray: a63e17b54f54c89a-LAX
+cf-ray: a63e6afa9c4f27b0-SEA
 alt-svc: h3=":443"; ma=86400
 
