@@ -1,5 +1,10 @@
 # Journal de Claude (manager / architecte)
 
+## 2026-12-09 — Mes documents (PDF remis au client)
+- Demande de Juste : un endroit où The Dream voit et télécharge ses PDF (reçus, factures…) ; seul Juste (super admin) ajoute.
+- Constaté en production (lecture seule, workflow « Vérifier un établissement ») : The Dream = 1 gérant (patrondream) + employés ; base au niveau de `main` (dernière migration 20261202000200).
+- Migration `20261209150000_mes_documents.sql`, écran `src/modules/etablissement/MesDocuments.jsx`, coffre `documents-clients`, doc `docs/MES_DOCUMENTS.md`.
+
 ## 2026-10-13 — Dream : une seule caisse, alerte ticket Z, serveurs, Encaisser sur tablette
 - Demande de Juste (fil « caissières du Dream ») : caissières après minuit, une seule caisse ouverte, rien chez une autre caissière, suivi en direct, alerte Z non tiré, serveurs choisis à la commande, bouton Encaisser peu visible sur tablette. Réponses : une caisse physique, ouvert 24 h/24, serveur facultatif.
 - Constaté en production (lecture seule) : 1 point de vente, fermeture automatique déjà « jamais », une caisse ouverte depuis le 12/10 02:51 UTC sans ticket Z.

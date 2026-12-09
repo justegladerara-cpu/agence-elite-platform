@@ -4101,3 +4101,14 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); }
 .saisie-code-licence input:focus { border-color: var(--accent, #1f4fd1); outline: none; }
 .saisie-code-licence .erreur { color: var(--rouge, #c62828); margin: 0; }
 .ecran-licence-expiree-code { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--bordure, #e5e5e5); }
+
+/* Mes documents (documents remis par Agence Elite) */
+.mes-documents .puce-filtre.actif { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.mes-documents .liste-documents { margin-top: 12px; }
+.mes-documents .document-infos { min-width: 0; }
+.mes-documents .document-infos strong { overflow-wrap: anywhere; }
+.mes-documents .document-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .mes-documents .liste-documents .liste-ligne { flex-wrap: wrap; }
+  .mes-documents .document-actions { width: 100%; justify-content: flex-start; }
+}
