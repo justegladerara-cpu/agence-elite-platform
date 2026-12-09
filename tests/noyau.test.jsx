@@ -24,10 +24,13 @@ describe('registre des écrans', () => {
     const espace = (modules, permissions) => ({ moduleActif: (m) => modules.includes(m), peut: (p) => permissions.includes(p) });
     expect(pagesAccessibles(espace(['caisse'], ['caisse.utiliser'])).map((p) => p.id)).toEqual(['caisse', 'commandes-qr']);
     expect(pagesAccessibles(espace([], ['caisse.utiliser']))).toEqual([]);
-    const tout = espace(PAGES.map((p) => p.module), PAGES.map((p) => p.permission));
+    const tout = { ...espace(PAGES.map((p) => p.module), PAGES.map((p) => p.permission)), roleEditeur: 'super_admin' };
     expect(pagesAccessibles({ ...tout, nouvelleVersion: true })).toHaveLength(PAGES.length);
-    // Sans la nouvelle version, ses écrans restent cachés.
-    expect(pagesAccessibles(tout)).toHaveLength(PAGES.filter((p) => !p.seulementSi).length);
+    // Sans la nouvelle version, ses écrans restent cachés (« Mes documents » dépend seulement du rôle).
+    expect(pagesAccessibles(tout)).toHaveLength(PAGES.filter((p) => !p.seulementSi || p.id === 'mes-documents').length);
+    // « Mes documents » : jamais pour une caissière.
+    const caisse = { ...espace(PAGES.map((p) => p.module), PAGES.map((p) => p.permission)), etablissement: { role: 'employe' } };
+    expect(pagesAccessibles(caisse).map((p) => p.id)).not.toContain('mes-documents');
   });
 });
 

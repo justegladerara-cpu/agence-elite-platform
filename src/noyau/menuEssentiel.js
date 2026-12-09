@@ -7,7 +7,7 @@ export const PAGES_ESSENTIELLES = [
   'mise-en-service', 'accueil', 'tableau-de-bord',
   'caisse', 'salle', 'cuisine', 'hotel', 'chambres', 'boutique',
   'ventes', 'z-et-rapports', 'clotures', 'qui-me-doit', 'factures',
-  'articles', 'stock', 'depenses', 'contacts', 'parametres',
+  'articles', 'stock', 'depenses', 'contacts', 'mes-documents', 'parametres',
 ];
 
 const CLE_RECENTS = 'menu-recents';

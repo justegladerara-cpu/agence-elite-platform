@@ -24,6 +24,22 @@ export function creerApiSupabase(supabase) {
       echouer(error);
       return data;
     },
+    // Coffre de fichiers privé (Supabase Storage) : envoi, lien signé de courte durée, retrait.
+    stockage: {
+      async envoyer(coffre, chemin, fichier, typeMime) {
+        const { error } = await supabase.storage.from(coffre).upload(chemin, fichier, { contentType: typeMime, upsert: false });
+        echouer(error);
+      },
+      async lienSigne(coffre, chemin, secondes = 300, telecharger = false) {
+        const { data, error } = await supabase.storage.from(coffre).createSignedUrl(chemin, secondes, telecharger ? { download: telecharger } : undefined);
+        echouer(error);
+        return data.signedUrl;
+      },
+      async retirer(coffre, chemins) {
+        const { error } = await supabase.storage.from(coffre).remove(chemins);
+        echouer(error);
+      },
+    },
   };
 }
 
